@@ -46,6 +46,9 @@ public sealed class TerrainRules
     public float CropsCrouchedConcealment { get; set; } = 0.5f;
     /// <summary>How far a man lying flat in crops can see. To see further (and shoot) he has to get up on a knee.</summary>
     public float CropsProneViewRange { get; set; } = 12f;
+    /// <summary>How much faster a column marches along a road / a track than across open grass (commander routes).</summary>
+    public float RoadSpeedFactor { get; set; } = 1.4f;
+    public float TrackSpeedFactor { get; set; } = 1.15f;
     /// <summary>How much being higher than the target helps the commander's choice of a support position (per metre).</summary>
     public float HighGroundBonus { get; set; } = 0.15f;
 }

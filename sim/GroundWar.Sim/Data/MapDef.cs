@@ -16,6 +16,16 @@ public sealed class MapDef
     public List<AreaDef> Areas { get; set; } = new();
     /// <summary>Single trees outside the woods.</summary>
     public List<float[]> Trees { get; set; } = new();
+    /// <summary>Roads and tracks, each a line through points. Roads meet where they share a point (within 2 m).
+    /// Used by the commanders' route planning (docs/systems/map-bake.md).</summary>
+    public List<RoadDef> Roads { get; set; } = new();
+}
+
+public sealed class RoadDef
+{
+    /// <summary>"road" (metalled) or "track" (dirt).</summary>
+    public string Kind { get; set; } = "road";
+    public List<float[]> Points { get; set; } = new();
 }
 
 public sealed class HillDef
