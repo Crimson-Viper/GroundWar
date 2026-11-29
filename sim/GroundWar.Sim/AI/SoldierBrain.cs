@@ -137,9 +137,15 @@ public sealed class SoldierBrain
         // 5. Told to hold, in position, nobody to shoot and nobody shooting at him: dig in.
         if (s.Task == TaskMode.Hold && s.Group.Order == GroupOrder.Hold && s.Group.Tactic == Tactic.Defend && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
             s.MoraleState is MoraleState.Steady or MoraleState.Shaken &&
-            _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !(s.InCover && s.Cover!.Kind == CoverKind.Foxhole) &&
-            !s.Group.HoldingFire) // lying in wait: no digging, no noise
-            Consider(Option.Dig, 40f, SoldierAction.Dig);
+            _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !s.Group.HoldingFire) // lying in wait: no digging, no noise
+        {
+            // No hole yet (or his has caved in): dig one. In a hole that isn't yet deep: keep working on it, the
+            // longer the position is held the deeper it gets (docs/systems/positions.md).
+            var hole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
+            bool inHole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole && hole is not { CavedIn: true };
+            if (!inHole) Consider(Option.Dig, 40f, SoldierAction.Dig);
+            else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth < 1f) Consider(Option.Dig, 36f, SoldierAction.Dig);
+        }
 
         long et = Core.Profile.Start();
         Execute(s, best, bestCover, taskDest, taskCover, curProt, realThreats);
@@ -307,8 +313,17 @@ public sealed class SoldierBrain
                 if (Vector2.DistanceSquared(s.DigSpot, s.Position) > 1f) { s.DigSpot = s.Position; s.DigProgress = 0f; }
                 if (_threats.Count > 0) s.Facing = Geo.SafeNormalize(_threats[0] - s.Position, s.Facing);
                 s.Stance = Stance.Crouched;
-                SetAction(s, SoldierAction.Dig, "Digging a foxhole");
-                s.Thought = $"Digging a foxhole ({100f * s.DigProgress / Ai.DigTime:0}%)";
+                var hole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
+                if (hole is { CavedIn: false })
+                {
+                    SetAction(s, SoldierAction.Dig, "Deepening his foxhole");
+                    s.Thought = $"Deepening his foxhole ({100f * hole.Depth:0}% deep)";
+                }
+                else
+                {
+                    SetAction(s, SoldierAction.Dig, "Digging a foxhole");
+                    s.Thought = $"Digging a foxhole ({100f * s.DigProgress / Ai.DigTime:0}%)";
+                }
                 return;
             }
             case Option.HugCover:

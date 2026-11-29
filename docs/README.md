@@ -26,6 +26,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Morale and suppression](systems/morale-and-suppression.md) | Steady, shaken, pinned, broken; what raises and lowers a man's nerve; squad cohesion; rallying |
 | [Risk tolerance](systems/risk-tolerance.md) | Bravery, tolerance and danger: when staying alive beats orders, and how a man chooses between going to ground, crawling, falling back or freezing |
 | [Tiredness](systems/tiredness.md) | Men tire marching, running, assaulting and taking ground; tired men shoot worse and give up sooner; worn-out squads stop their attack |
+| [Positions](systems/positions.md) | Foxholes deepen while held (more protection the longer a man works on his hole) and decay when left, in the end caving in |
 | [Squad AI](systems/squad-ai.md) | Orders, teams and tactics: travel, bounding, fire and movement, flank, assault, suppress, defend, fall back |
 | [Squad drill](systems/squad-drill.md) | Men keep their spacing: places 5 m apart in the open, not the cover next to a squad mate, keeping the interval on the move; a squad ambushed on the move assaults through or breaks contact, and an ambush party lies still and lets the enemy walk in; machine guns do the heavy work and rifles hit little at range; grenades within 30 m and an SMG for the squad leader |
 | [Squad routes](systems/squad-routes.md) | The squad leader plans long moves on the map bake, with ground known enemies can see costing more |

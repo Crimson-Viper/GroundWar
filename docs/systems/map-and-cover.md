@@ -76,7 +76,7 @@ from 0 (open) to 1 (completely hidden):
 | A high wall is between them | 1.0 (can't be seen or hit) | |
 | Behind a low wall within 1.8 m, and the line of fire crosses it | 0.7 | `lowWallProtection`, `coverCheckDistance` |
 | Inside a crater, shooter outside it | 0.6 | `craterProtection` |
-| Inside a foxhole, shooter outside it | 0.75 | `foxholeProtection` |
+| Inside a foxhole, shooter outside it | 0.75 (a fresh scrape) to 0.9 (dug deep) | `foxholeProtection`, `deepFoxholeProtection` |
 
 Against bullets, cover is worth less when the shooter is close: full worth from 20 m out, only 30% of it at 3 m or
 less (foxholes a bit more). Blasts and grenades don't fade. See [Close quarters](close-quarters.md).
@@ -97,6 +97,9 @@ behind a wall can still be shot from the side: that's why flanking works.
 While digging he crouches and his thought reads "Digging a foxhole (40%)". After 90 seconds of digging
 (`ai.digTime`) a foxhole appears where he stands (`BattleMap.AddFoxhole`) and he is in it. If he's interrupted,
 he keeps his progress as long as he comes back to the same spot. Attackers never dig.
+
+Once in his hole he keeps working on it while things stay quiet, and it deepens and protects more; a hole left
+empty loses its depth and in the end caves in. See [Positions](positions.md).
 
 **Why it matters:** a foxhole protects from every direction, better than a crater, so a defence that has had
 time to dig in is much harder to crack. Adding it lowered Blue's win rate in "Squad attack" from about 88% to

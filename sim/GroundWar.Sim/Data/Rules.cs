@@ -28,6 +28,7 @@ public sealed class Rules
     public PatrolRules Patrol { get; set; } = new();
     public FatigueRules Fatigue { get; set; } = new();
     public ReadinessRules Readiness { get; set; } = new();
+    public PositionRules Positions { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -153,6 +154,9 @@ public sealed class CombatRules
     public float CraterProtection { get; set; } = 0.6f;
     /// <summary>A dug foxhole: all-round protection, better than a crater.</summary>
     public float FoxholeProtection { get; set; } = 0.75f;
+    /// <summary>A foxhole dug all the way down (held and worked on for a long time): what it rises to from
+    /// <see cref="FoxholeProtection"/>. See docs/systems/positions.md.</summary>
+    public float DeepFoxholeProtection { get; set; } = 0.9f;
     public float CoverCheckDistance { get; set; } = 1.8f;
     public float StandingHitFactor { get; set; } = 1f;
     public float CrouchedHitFactor { get; set; } = 0.6f;
@@ -824,4 +828,21 @@ public sealed class ReadinessRules
     public float PrepLossCut { get; set; } = 0.2f;
     /// <summary>Fully prepared companies need this much less local advantage from battalion before he sends them.</summary>
     public float PrepThresholdCut { get; set; } = 0.2f;
+}
+
+/// <summary>Dug positions deepen while held and decay when left alone (Core AI spec, "Who decides to dig in" and
+/// "Fortifications need supply"). See docs/systems/positions.md.</summary>
+public sealed class PositionRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Seconds of digging in his own hole to take it from a fresh scrape to fully deep.</summary>
+    public float DeepenTime { get; set; } = 3600f;
+    /// <summary>Seconds for an empty hole to lose all its depth (from fully deep back to a scrape).</summary>
+    public float DecayTime { get; set; } = 3600f;
+    /// <summary>Seconds an empty hole with no depth left lasts before it caves in and is no better than a crater.</summary>
+    public float CaveInAfter { get; set; } = 1800f;
+    /// <summary>How often (seconds) the holes are checked for who is in them.</summary>
+    public float CheckInterval { get; set; } = 5f;
+    /// <summary>A man this close to a hole's centre (metres) is in it, and keeps it up.</summary>
+    public float ManRadius { get; set; } = 1.2f;
 }

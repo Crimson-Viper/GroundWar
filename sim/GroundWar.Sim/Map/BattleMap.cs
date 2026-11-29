@@ -15,6 +15,12 @@ public sealed class BattleMap
     public float Height { get; }
     public IReadOnlyList<Wall> Walls => _walls;
     public IReadOnlyList<Crater> Craters => _craters;
+    /// <summary>The foxholes dug in this battle (also in <see cref="Craters"/>).</summary>
+    public IReadOnlyList<Crater> Foxholes => _foxholes;
+
+    /// <summary>What a foxhole gives: from a fresh scrape's protection up to a deep hole's, by its depth.</summary>
+    public float HoleProtection(Crater c) =>
+        _combat.FoxholeProtection + (_combat.DeepFoxholeProtection - _combat.FoxholeProtection) * Math.Clamp(c.Depth, 0f, 1f);
     /// <summary>Every cover point on the map. Makes the cover for every chunk not yet made, so it is for drawing
     /// and tests on battle-sized maps; the sim uses <see cref="CoverNear"/>, which makes cover only where it looks.</summary>
     public IReadOnlyList<CoverPoint> CoverPoints { get { EnsureAllCover(); return _cover; } }
@@ -32,6 +38,7 @@ public sealed class BattleMap
     private readonly List<Wall> _walls = new();
     private readonly List<Wall> _highWalls = new();
     private readonly List<Crater> _craters = new();
+    private readonly List<Crater> _foxholes = new();
     private readonly List<CoverPoint> _cover = new();
     private readonly int _bucketsX, _bucketsY;
     private readonly SparseBuckets<Wall> _wallBuckets;
@@ -254,8 +261,9 @@ public sealed class BattleMap
                 if (Vector2.DistanceSquared(pos, c.Center) < c.Radius * c.Radius &&
                     Vector2.Distance(from, c.Center) > c.Radius + 2f)
                 {
-                    float cp = c.Foxhole ? _combat.FoxholeProtection : _combat.CraterProtection;
-                    if (cp > prot) { prot = cp; inFoxhole = c.Foxhole; }
+                    bool hole = c.Foxhole && !c.CavedIn;
+                    float cp = hole ? HoleProtection(c) : _combat.CraterProtection;
+                    if (cp > prot) { prot = cp; inFoxhole = hole; }
                 }
             }
         }
@@ -355,10 +363,11 @@ public sealed class BattleMap
     {
         var c = new Crater { Id = _craters.Count, Center = pos, Radius = 0.9f, Foxhole = true };
         _craters.Add(c);
+        _foxholes.Add(c);
         AddToBuckets(_craterBuckets, c, pos.X - c.Radius, pos.Y - c.Radius, pos.X + c.Radius, pos.Y + c.Radius);
         var chunk = EnsureCoverChunkAt(pos); // the map's own cover here first, so nothing depends on when it was dug
         var cp = new CoverPoint { Id = _cover.Count, Position = pos, Kind = CoverKind.Foxhole, Facing = Vector2.Zero,
-            Strength = _combat.FoxholeProtection, CanFire = true };
+            Strength = _combat.FoxholeProtection, CanFire = true, Hole = c };
         _cover.Add(cp);
         AddToChunkBucket(chunk, cp);
         return cp;

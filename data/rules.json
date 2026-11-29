@@ -24,7 +24,7 @@
     "muzzleFlashRevealChance": 0.35
   },
   "combat": {
-    "lowWallProtection": 0.7, "craterProtection": 0.6, "foxholeProtection": 0.75, "coverCheckDistance": 1.8,
+    "lowWallProtection": 0.7, "craterProtection": 0.6, "foxholeProtection": 0.75, "deepFoxholeProtection": 0.9, "coverCheckDistance": 1.8,
     "standingHitFactor": 1.0, "crouchedHitFactor": 0.6, "proneHitFactor": 0.35,
     "movingTargetFactor": 0.5, "shakenAccuracy": 0.8,
     "suppressionAccuracyLoss": 0.75, "coverSuppressionShield": 0.3,
@@ -306,6 +306,13 @@
   },
   "patrol": {                    // a squad sent to go and look at a suspected contact: see docs/systems/patrols.md
     "minMen": 5, "arriveRadius": 25, "timeLimit": 360
+  },
+  "positions": {                 // dug holes deepen while held, decay when left: see docs/systems/positions.md
+    "enabled": true,
+    "deepenTime": 3600,          // an hour of digging in his own hole takes it from a scrape to fully deep (combat.deepFoxholeProtection)
+    "decayTime": 3600,           // seconds for an empty hole to lose all its depth
+    "caveInAfter": 1800,         // ...and then this long before it caves in (no better than a shell crater)
+    "checkInterval": 5, "manRadius": 1.2 // how often holes are checked; a man this close to one is in it
   },
   "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
     "enabled": true,
