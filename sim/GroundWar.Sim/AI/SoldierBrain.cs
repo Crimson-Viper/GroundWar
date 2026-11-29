@@ -144,7 +144,7 @@ public sealed class SoldierBrain
             var hole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
             bool inHole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole && hole is not { CavedIn: true };
             if (!inHole) Consider(Option.Dig, 40f, SoldierAction.Dig);
-            else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth < 1f) Consider(Option.Dig, 36f, SoldierAction.Dig);
+            else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth < 1f && (s.Group == null || _b.HasStores(s.Group))) Consider(Option.Dig, 36f, SoldierAction.Dig);
         }
 
         long et = Core.Profile.Start();

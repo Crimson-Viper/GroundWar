@@ -91,6 +91,15 @@ public sealed class Group
     public float LossShare { get; set; }
     /// <summary>How tired its fit men are on average (0 to 100), worked out once a tick. See docs/systems/tiredness.md.</summary>
     public float Fatigue { get; set; }
+    /// <summary>Building supplies it holds, 0 to 1 of a full load (wire, timber, sandbags). Keeping dug holes up uses
+    /// them; with none, its holes wear back to scrapes. See docs/systems/supply.md.</summary>
+    public float Stores { get; set; } = 1f;
+    /// <summary>Food and water, 0 to 1 of a full load. Running low caps its company's readiness.</summary>
+    public float Rations { get; set; } = 1f;
+    /// <summary>Supply is reaching it: a depot in reach and no enemy across the line to it.</summary>
+    public bool Supplied { get; set; } = true;
+    /// <summary>Why it is or isn't supplied, in plain words, for the details panel.</summary>
+    public string SupplyNote { get; set; } = "";
     /// <summary>Its attack ran out of steam: the men were too tired to go on.</summary>
     public bool Spent { get; set; }
     /// <summary>Marching as one block (activity LOD): the man who leads it, or null when it isn't.</summary>

@@ -67,6 +67,7 @@ public sealed partial class Battle
         Spawn();
         SetUpCompanies();
         SetUpComms();
+        SetUpSupply();
         SetUpBattalions();
         Hash.Rebuild(_soldiers);
         UpdateGridControl();
@@ -283,6 +284,7 @@ public sealed partial class Battle
         UpdateGrenades();
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
         UpdatePositions();
+        UpdateSupply();
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)
         {

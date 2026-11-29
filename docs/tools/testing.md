@@ -32,6 +32,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `SquadRouterTests.cs` | Squad routes on the bake: straight over open ground, through the only gap, none into walled-off areas, around woods, away from a known enemy's view; the per-tick route budget |
 | `TerrainTests.cs` | The ground: crests, woods, hedgerows and crops hide and protect as they should; flat maps behave as before |
 | `CohesionTests.cs` | The squad's nerve: losses, surprise and flank fire shake it; squads go to ground, give up, break and rally together |
+| `SupplyTests.cs` | Supply: depots at the HQ, refilling slower further out, a line cut by an enemy man across it but not by the enemy in front, holes wearing back to scrapes without stores, rations capping readiness, depots taken |
 | `RealismTests.cs` | The realism report measures properly and doesn't change the battle it watches; each drill is a fight that ends |
 
 GitHub runs these on every pull request (`.github/workflows/ci.yml`), plus 10 headless battles and a build of the

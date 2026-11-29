@@ -30,7 +30,8 @@ public sealed partial class Battle
             }
         }
         if (n == 0) return 0f;
-        return Math.Clamp((rr.RestWeight * rest + rr.NerveWeight * nerve + rr.AmmoWeight * ammo) / n, 0f, 1f);
+        // Supply caps readiness: a company short of rations can't get back to full, however long it rests.
+        return MathF.Min(RationCap(c), Math.Clamp((rr.RestWeight * rest + rr.NerveWeight * nerve + rr.AmmoWeight * ammo) / n, 0f, 1f));
     }
 
     /// <summary>Rounds left over rounds he started with.</summary>

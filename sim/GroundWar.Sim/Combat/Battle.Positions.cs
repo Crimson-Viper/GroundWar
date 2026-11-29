@@ -6,8 +6,9 @@ namespace GroundWar.Sim;
 /// <summary>
 /// Dug positions deepen while held and decay when left (Core AI spec, Agreed 29 Nov 2026). A man holding in his
 /// foxhole with nothing to shoot keeps digging it deeper, a little more protection each minute, up to a deep hole. A
-/// hole nobody is in loses its depth, and in the end caves in, no better than a shell crater. Upkeep from the supply
-/// chain is still to come (there is no logistics yet), so for now a hole a man is in is kept up for free.
+/// hole nobody is in loses its depth, and in the end caves in, no better than a shell crater. Keeping a hole up takes
+/// building supplies (docs/systems/supply.md): a squad out of them can't deepen its holes, and the ones it is in wear
+/// back to scrapes.
 /// See docs/systems/positions.md.
 /// </summary>
 public sealed partial class Battle
@@ -18,7 +19,7 @@ public sealed partial class Battle
     private void Deepen(Soldier s, Crater hole)
     {
         var pr = Rules.Positions;
-        if (!pr.Enabled || hole.Depth >= 1f) { s.Action = SoldierAction.Idle; return; }
+        if (!pr.Enabled || hole.Depth >= 1f || (s.Group != null && !HasStores(s.Group))) { s.Action = SoldierAction.Idle; return; }
         hole.Depth = MathF.Min(1f, hole.Depth + Dt / pr.DeepenTime);
         hole.BareFor = 0f;
         if (hole.Depth >= 1f)
@@ -38,18 +39,25 @@ public sealed partial class Battle
         foreach (var h in Map.Foxholes)
         {
             if (h.CavedIn) continue;
-            if (Manned(h, pr.ManRadius)) { h.BareFor = 0f; continue; }
+            if (Manned(h, pr.ManRadius) is { } man)
+            {
+                h.BareFor = 0f;
+                // Kept up only with building supplies: a squad that has run out can't stop it wearing back to a scrape.
+                if (h.Depth > 0f && man.Group != null && !HasStores(man.Group))
+                    h.Depth = MathF.Max(0f, h.Depth - pr.CheckInterval / MathF.Max(1f, Rules.Supply.UnsuppliedDecayTime));
+                continue;
+            }
             if (h.Depth > 0f) { h.Depth = MathF.Max(0f, h.Depth - pr.CheckInterval / pr.DecayTime); continue; }
             h.BareFor += pr.CheckInterval;
             if (h.BareFor >= pr.CaveInAfter) h.CavedIn = true;
         }
     }
 
-    private bool Manned(Crater h, float r)
+    private Soldier? Manned(Crater h, float r)
     {
-        foreach (var o in Hash.Near(Side.Blue, h.Center, r)) if (o.IsEffective) return true;
-        foreach (var o in Hash.Near(Side.Red, h.Center, r)) if (o.IsEffective) return true;
-        return false;
+        foreach (var o in Hash.Near(Side.Blue, h.Center, r)) if (o.IsEffective) return o;
+        foreach (var o in Hash.Near(Side.Red, h.Center, r)) if (o.IsEffective) return o;
+        return null;
     }
 
     /// <summary>For tests: run the hole check now, as if <paramref name="seconds"/> had gone by since the last one.</summary>
