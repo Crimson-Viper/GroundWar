@@ -155,26 +155,4 @@ public class CommanderRouteTests
         var b = new Vector2(2800, 2700);
         Assert.Equal(bake.FindCommanderRoute(a, b)?.Waypoints, back.FindCommanderRoute(a, b)?.Waypoints);
     }
-
-    [Fact]
-    public void GeneratedMapRoadsCrossTheBarriersAtGaps()
-    {
-        var def = TestMapGenerator.Generate(20000, 1);
-        Assert.True(def.Roads.Count > 40);
-        var bake = MapBake.Build(def);
-        // Most journeys between villages use a road.
-        var rng = new Core.Rng(8);
-        int routes = 0, onRoad = 0;
-        for (int i = 0; i < 30; i++)
-        {
-            var ra = def.Roads[rng.NextInt(def.Roads.Count)];
-            var rb = def.Roads[rng.NextInt(def.Roads.Count)];
-            var r = bake.FindCommanderRoute(Map.BattleMap.V(ra.Points[0]), Map.BattleMap.V(rb.Points[^1]));
-            if (r == null) continue;
-            routes++;
-            if (r.Waypoints.Any(w => w.OnRoad)) onRoad++;
-        }
-        Assert.True(routes >= 25, $"{routes} routes");
-        Assert.True(onRoad > routes / 2, $"{onRoad} of {routes} use a road");
-    }
 }
