@@ -9,6 +9,12 @@
 > Updated 29 November 2026 (later the same day): added Defaults for surprise fire, holding fire, order leashes,
 > memory length, how commanders read local strength, and how the brain scales to huge maps (time scale, level of
 > detail, route planning, zoom ladder).
+>
+> Updated again 29 November 2026: added Defaults from the Halo Wars study (goals stacked in tiers that resume after
+> an interruption, a two-part squad plan with the arrival worked out late, marching at the slowest man's pace,
+> "firing at me" in target choice, rules of engagement on orders, a softer leash, shared company orders, enemy groups
+> in the commander's picture, a retreat check on attacks, squads in contact always thinking on time, and a separate
+> random stream for cosmetic effects).
 
 ## Purpose and status
 
@@ -71,6 +77,10 @@ No soldier ever reads the true enemy positions. Everything he does works from th
 position) are remembered for the whole battle until someone sees they are gone. A moving squad is remembered for a
 few minutes. Ground he has just looked at stays "recently seen" for a short while after he looks away, then fades.
 
+**Default.** A fixed position is forgotten only when someone looks at the spot and finds it empty, not after a set
+time. Spotting one man of a dug-in position reveals its outline (where its trenches or foxholes are, not who is in
+them), which rewards scouting.
+
 ### Risk tolerance
 
 **Agreed.** Each soldier has a risk tolerance: how much danger he will accept before self-preservation takes over.
@@ -109,6 +119,12 @@ When danger drops back under his tolerance, his orders take over again.
 catch him, and he is easy to overrun or capture. Going to ground in place and freezing are also built in as
 reactions; the full list stays an open question.
 
+**Default.** His goals are stacked in tiers, highest first: **stay alive**, then **the objective and his leader's
+plan for it**, then **standing habits** (contest from the best cover, go back to his post after a fight). A higher
+tier takes over from a lower one while it lasts. The lower goal is not dropped: it is set aside and picks up again
+by itself when the higher one is done. So a man who dives for cover in the middle of an advance carries on with the
+advance once the danger passes, without anyone ordering it again.
+
 ## Fighting
 
 ### Targets and holding fire
@@ -122,6 +138,13 @@ spotted, then opens up together. This turns any quiet squad in woods or a hedge 
 
 **Default.** A soldier keeps shooting at a target he is about to put down rather than switching to a new one each
 time he looks around.
+
+**Default.** In choosing a target, a man who is firing at him pulls hardest, ahead of a closer or easier target.
+That follows from self-preservation: the man trying to kill you is the one you deal with first.
+
+**Default.** A field commander can attach **rules of engagement** to an order: **hold fire**, **return fire only**,
+or **fire at will** (the normal case). The squad follows them without needing a new order. Rules of engagement
+settle part of open question 3; whether the player can set them too is open question 13.
 
 ### Fire and movement
 
@@ -153,6 +176,11 @@ what, never how. Each soldier chooses how he gets there and how he survives on t
 chasing, flanking or shifting cover as it sees fit. Outside the leash it comes back. A hold order has a short leash;
 an attack order a longer one. After driving off a local enemy push, a squad returns to its position.
 
+**Default.** The leash has three parts so squads don't twitch at its edge: a **notice distance** (how close an enemy
+must come before an idle squad reacts), the **leash** itself (how far from its post it will follow), and a small
+**dead zone** around the post where it doesn't bother moving. After a chase it waits a short while before walking
+back.
+
 **Default.** A squad whose men are badly shaken cannot count as holding or taking an objective. Ground is only won by
 men steady enough to stay on it.
 
@@ -169,6 +197,23 @@ objective into a plan for his squad, and each soldier carries out his part while
 
 What the squad leader's plan contains is only partly decided. Likely parts are the route, the formation and the
 stopping point, but Jimmy was unsure of the detail (see Open questions).
+
+**Default.** The squad leader's plan has two parts, made at two different times:
+
+1. **When the order arrives**: the route and the travel formation. On the way the men hold loose places in it.
+2. **Late, near the objective** (when the leading men come within fighting range of it, or the squad reaches the
+   last leg of its route): the stopping point and who goes where, worked out from what the squad can see then.
+
+Orders in Ground War are written on old information and arrive late; working out the arrival late means an order
+based on a stale picture still ends in a sensible position. This settles most of open question 2.
+
+**Default.** A group on the march moves at the pace of its slowest man (or vehicle). Men who have fallen behind their
+place hurry, men ahead of it ease off, so the group arrives together instead of strung out. A company that moves
+infantry, carriers and guns together splits them into march groups by kind and speed.
+
+**Default.** A company task is one **shared order** held by every squad carrying it out. It counts as done only when
+the last squad has reported done, so the commander knows when the whole company has finished (and learns it with the
+usual report delay).
 
 ### If the squad leader dies
 
@@ -225,6 +270,12 @@ How these are weighed against each other in detail is an open question.
   weights, not how they think.
 - Squads with no task follow standing rules: contest from the best cover, return to post after a fight, help a
   neighbouring squad that is under pressure.
+- **He thinks in enemy groups, not single sightings.** Reports are clustered into known enemy groups, each with a
+  centre, an estimated strength and when it was last seen. Groups that overlap merge; a group nobody can account for
+  any more fades. These groups are what he scores, attacks and defends against.
+- **Attacks keep checking.** While an attack is under way he compares his strength near the target with the enemy's
+  there, and calls it off and pulls back to the nearest friendly position when the ratio drops below a floor.
+- **"Go and look"** is one of his tasks: send a patrol to where an enemy group was last seen.
 
 ## Scale: R.U.S.E.-sized maps
 
@@ -254,6 +305,14 @@ make the map feel smaller.
 - A squad jumps to Contact the moment anything could matter (a shot within earshot, an enemy spotted nearby, a new
   order) and drops back only after a quiet spell.
 - On waking, each man starts from his formation place and decides at once, so nothing visibly pops.
+- **Squads in Contact always think on time.** Any limit on how much thinking is done per tick only ever delays
+  Alert and Moving squads, which take turns. A big army must never react more slowly in a fight because it is big.
+- Path searches share a budget per tick that is split fairly between the two sides, so one side's mass re-plan cannot
+  starve the other. A squad whose route keeps failing tries a few times, then skips ahead to its next coarse
+  waypoint, then reports its route as blocked.
+- **Cosmetic randomness has its own stream.** Random choices that only affect what is seen or heard (voice lines,
+  effects, which animation plays) never draw from the battle's random numbers, so they can never change a battle or
+  break a replay.
 
 ### Route planning
 
@@ -305,6 +364,20 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
 10. **Time scale.** The default is real distances and speeds with a game-speed control. Is that right, or should
     time and distance be compressed so maps feel smaller?
 11. **Zoom ladder.** Are soldiers, squad markers, company counters, then the map table the right four rungs?
+12. **Presentation doc.** Should there be a separate design doc for making battles readable: a tracker that notices
+    when a fight starts, names it and decides how it ended, voice calls driven by soldier state ("pinned!", "man
+    down"), and alerts that merge by place? It would only read the simulation, never change it.
+13. **Rules of engagement.** Should the player be able to set hold fire, return fire only or fire at will on an
+    order, or only the AI commanders?
+
+**Working answers in the prototype** (simplest reasonable choice, written down and easy to change until Jimmy
+decides):
+
+- **Q1, reactions:** go to ground in good cover, crawl to cover within 8 m, fall back to cover behind him, or
+  freeze. Running to the rear only when his nerve breaks. No surrender.
+- **Q4, how much men differ:** built-in bravery on a bell curve, most men close to average; about one in twenty
+  clearly brave and one in twenty clearly shaky.
+- **Q5, leaders:** his own squad sergeant or his company officer counts as a leader nearby. No veterans yet.
 
 ## Gap list: prototype vs this spec
 
@@ -332,4 +405,10 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | All sightings kept 30 s | Fixed positions aren't remembered longer |
 | Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |
+| Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits aren't a tier; company and squad orders aren't kept and resumed after an interruption |
+| Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
+| "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3) | Not "firing at me" specifically; no rules of engagement on orders |
+| Leash parts, shared company order | Squads move to and hold positions; company tracks phases | No notice distance, dead zone or recall delay; no shared order |
+| Enemy groups, retreat check, "go and look" | Company commander works from contacts and a loss estimate | No clustering into enemy groups; no running retreat check; no patrol task |
+| Contact always on time, cosmetic stream | Every soldier thinks on his own timer; sounds and effects drawn in Godot | No thinking budget yet; check that Godot effects never draw from the battle's random numbers |
 | R.U.S.E.-sized maps | Maps 3 to 5 km; every soldier runs the full brain; one battlefield grid for paths; one map-table zoom switch | No level of detail, no commander route level, one zoom rung instead of four. The map bake, squad-level routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)) but the squad AI doesn't call them yet |
