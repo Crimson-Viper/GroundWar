@@ -22,6 +22,12 @@ public sealed class WeaponDef
     /// <summary>How much enemies want to shoot the man carrying this (machine guns first).</summary>
     public float Threat { get; set; } = 1f;
     public bool IsMachineGun { get; set; }
+    /// <summary>Firing gives the shooter away (spec, Agreed 29 Nov 2026). How noticeable firing it is: 1 for a rifle,
+    /// more for a machine gun, most for a mortar or gun. It stretches the range he is picked out from and raises the
+    /// chance the men he shoots at learn roughly where he is.</summary>
+    public float Signature { get; set; } = 1f;
+    /// <summary>Seconds after firing that the shooter stays marked: easy to pick out, and can't lie hidden.</summary>
+    public float MarkedTime { get; set; } = 3f;
     /// <summary>Millimetres of armour this weapon can go through. 0 = can't hurt a tank.</summary>
     public float Penetration { get; set; }
     /// <summary>Radius of the explosion in metres, for shells. 0 = a bullet.</summary>

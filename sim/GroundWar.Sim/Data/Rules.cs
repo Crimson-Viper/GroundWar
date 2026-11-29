@@ -137,6 +137,11 @@ public sealed class PerceptionRules
     public float ContactMemory { get; set; } = 30f;
     public float SharedContactWindow { get; set; } = 2f;
     public float MuzzleFlashRevealChance { get; set; } = 0.35f;
+    /// <summary>Seconds a man who throws a grenade stays exposed, and seconds after running before he can lie hidden.</summary>
+    public float ThrowExposure { get; set; } = 3f;
+    public float RunExposure { get; set; } = 1.5f;
+    /// <summary>A man up on his weapon aiming (engaging, between shots) is this much easier to pick out.</summary>
+    public float AimingMultiplier { get; set; } = 1.5f;
 }
 
 public sealed class CombatRules

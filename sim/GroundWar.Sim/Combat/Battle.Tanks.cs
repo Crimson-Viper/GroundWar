@@ -141,6 +141,7 @@ public sealed partial class Battle
     {
         t.ShotsFired++;
         t.LastFiredTime = Time;
+        Expose(t, gun.Signature, gun.MarkedTime);
         float d = Vector2.Distance(t.Position, aim);
         float p = gun.HitChanceAt(d) * t.Skill * crewAim;
         if (target?.IsTank == true) p *= target.Vehicle!.SizeHitMultiplier * 0.5f;
