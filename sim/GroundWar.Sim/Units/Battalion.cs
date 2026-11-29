@@ -56,6 +56,19 @@ public sealed class CompanyNews
     public float PlanAt { get; set; } = -999f;
 }
 
+/// <summary>A group of enemy the battalion commander knows of: sightings close together, taken as one. It keeps its
+/// last estimate after the sightings go stale, until it fades (see docs/systems/strength-map.md).</summary>
+public sealed class EnemyGroup
+{
+    public Vector2 Centre { get; set; }
+    public int Men { get; set; }
+    public int Mgs { get; set; }
+    public int Tanks { get; set; }
+    /// <summary>Weighted strength: a man counts 1, a machine gun or a tank more.</summary>
+    public float Strength { get; set; }
+    public float LastSeen { get; set; }
+}
+
 /// <summary>A battalion commander and what he believes about the battle (milestone 7, part 2). He orders his
 /// companies, never their squads. See docs/systems/battalion-commander.md.</summary>
 public sealed class Battalion
@@ -75,6 +88,12 @@ public sealed class Battalion
     public Dictionary<KeyPoint, Side?> Held { get; } = new();
     /// <summary>When an attack on a key point last failed.</summary>
     public Dictionary<KeyPoint, float> FailedAt { get; } = new();
+    /// <summary>How many attacks on each key point have failed: each one raises his threshold there.</summary>
+    public Dictionary<KeyPoint, int> Failures { get; } = new();
+    /// <summary>The enemy groups he knows of (his strength map). See docs/systems/strength-map.md.</summary>
+    public List<EnemyGroup> EnemyGroups { get; } = new();
+    /// <summary>When he last said he was waiting for better odds at each place (so he doesn't repeat it every look).</summary>
+    public Dictionary<KeyPoint, float> WaitingSaid { get; } = new();
     /// <summary>True when the computer runs this battalion. The player's own battalion only runs itself if he
     /// hands it over to his staff.</summary>
     public bool Active { get; set; }

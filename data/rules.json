@@ -255,6 +255,21 @@
     "artilleryCooldown": 120, "artilleryMinTargets": 5, "artilleryDangerClose": 110,
     "contactAge": 90             // sightings older than this are too stale to act on
   },
+  // The battalion commander's strength map and attack thresholds (docs/systems/strength-map.md).
+  "strength": {
+    "groupMerge": 80,            // sightings this close together are one enemy group
+    "groupMemory": 600,          // a group nobody has reported for this long fades from his map
+    "sameTime": 60,              // overlapping groups seen this close in time are added; otherwise the fresher wins
+    "machineGunWeight": 3, "tankWeight": 8, // against 1 for a man
+    "assumedGarrison": 20,       // what he assumes holds a place he believes is the enemy's but has seen nobody at
+    "artilleryWeight": 12, "mortarWeight": 6, // what his guns and mortars add to his side
+    "attackThreshold": 2,        // the odds he wants before attacking (his strength over the enemy's there)
+    "personalityStep": 0.15,     // +15% on threshold and floor per point of caution over aggression
+    "failureStep": 0.25,         // +25% on the threshold at a place for each failed attack there
+    "retreatFloor": 0.8,         // he calls off an attack whose odds fall below this...
+    "oddsCheckAfter": 120,       // ...once it has been going this long
+    "waitingSayInterval": 300    // how often he says he's waiting for better odds at a place
+  },
   "terrain": {                   // hills, woods, hedgerows and crops: see docs/systems/terrain.md
     "treeHeight": 8,             // a line of sight that passes above this clears a wood
     "woodsSightDepth": 30,       // metres of woodland you can see through
