@@ -304,7 +304,7 @@ public sealed partial class CompanyCommander
         if (ph == null) { c.State = CompanyState.Holding; return; }
         c.PhaseStarted = Time;
         foreach (var t in ph.Tasks)
-            if (t.Squad.CountEffective > 0) _b.SendCompanyOrder(c, t.Squad, t.Order);
+            if (t.Squad.CountEffective > 0) { GiveMarchRoute(c, t); _b.SendCompanyOrder(c, t.Squad, t.Order); }
         foreach (var f in c.Plan!.Fires)
         {
             if (f.Phase != c.PhaseIndex || !c.PlannedMissions.TryGetValue(f, out var fm) || !fm.Waiting) continue;
@@ -371,6 +371,18 @@ public sealed partial class CompanyCommander
             if (ph.Kind == PhaseKind.MoveUp && arrived > 0 && (arrived * 2 >= live.Count || c.Replans > 0)) { c.PhaseIndex++; StartPhase(c); }
             else Rethink(c, $"{ph.Name.ToLowerInvariant()} has stalled");
         }
+    }
+
+    /// <summary>A long move: he works out the way on the map (roads, bridges, gaps in the hedgerows) and gives it with
+    /// the order, as places to pass through. See docs/systems/commander-routes.md.</summary>
+    private void GiveMarchRoute(Company c, SquadTask t)
+    {
+        var o = t.Order;
+        if (t.Squad.IsVehicles || o.Kind is not (OrderKind.Advance or OrderKind.Attack or OrderKind.Hold or OrderKind.Suppress)) return;
+        var to = o.Kind == OrderKind.Suppress && o.SupportPosition is { } sp ? sp : o.Objective;
+        o.Via = _b.MarchRoute(t.Squad.Centroid, to);
+        if (o.Via != null)
+            _b.Note(c.HqGroup, $"{c.CommanderName}: {t.Squad.Name} to march by {o.Via.Count} point{(o.Via.Count == 1 ? "" : "s")} on the map");
     }
 
     /// <summary>The squad has had its order and done it (or is doing it, for orders with no end).</summary>

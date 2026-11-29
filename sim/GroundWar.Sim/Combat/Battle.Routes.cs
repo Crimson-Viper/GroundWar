@@ -25,6 +25,32 @@ public sealed partial class Battle
         Routes = new RouteQueue(new SquadRouter(Bake), Rules.Routes.BudgetPerTick);
     }
 
+    /// <summary>A commander's march route for a long move (level 1 of the spec's route planning): the places to pass
+    /// through between <paramref name="from"/> and <paramref name="to"/>, from the area-and-road graph, leaving out
+    /// those close to either end. Null for a short move, or when every place on it is close to an end.
+    /// See docs/systems/commander-routes.md.</summary>
+    internal List<Vector2>? MarchRoute(Vector2 from, Vector2 to)
+    {
+        var rr = Rules.Routes;
+        if (Vector2.Distance(from, to) < rr.CommanderBeyond) return null;
+        var route = Bake.FindCommanderRoute(from, to);
+        if (route == null) return null;
+        var via = new List<Vector2>();
+        foreach (var w in route.Waypoints)
+            if (Vector2.Distance(w.Point, from) > rr.ViaTrim && Vector2.Distance(w.Point, to) > rr.ViaTrim) via.Add(w.Point);
+        return via.Count > 0 ? via : null;
+    }
+
+    /// <summary>How far a march is, as a commander reckons it: the cost of his route on the area-and-road graph for a
+    /// long move (metres of open grass; roads make it shorter, detours to a bridge longer), the straight distance for a
+    /// short one or when there is no way at all.</summary>
+    internal float MarchCost(Vector2 from, Vector2 to)
+    {
+        float d = Vector2.Distance(from, to);
+        if (d < Rules.Routes.CommanderBeyond) return d;
+        return Bake.FindCommanderRoute(from, to)?.Cost ?? d * 3f;
+    }
+
     /// <summary>Extra cost per sector for ground the squad's known enemies can see (never the truth: only what the
     /// squad knows). Null when it knows of nobody, so the route is just the quickest.</summary>
     internal Func<int, float>? WatchedGroundFor(Group g)

@@ -41,6 +41,26 @@ public sealed partial class SquadBrain
         return route[g.RouteIndex];
     }
 
+    /// <summary>On a long march with a commander's route: the next place on it to head for (each leg is then planned
+    /// by <see cref="Steer"/>), or the goal itself once past the last one, or for any other goal.</summary>
+    private Vector2 MarchTo(Group g, Vector2 goal)
+    {
+        var via = g.Via;
+        if (via == null || Vector2.Distance(g.ViaGoal, goal) > Rr.ViaGoalMatch) return goal;
+        var centre = g.Centroid;
+        float toGoal = Vector2.Distance(centre, goal);
+        // Past a place once close to it, or once the goal itself is nearer than it is.
+        while (g.ViaIndex < via.Count)
+        {
+            var p = via[g.ViaIndex];
+            float d = Vector2.Distance(centre, p);
+            if (d > Rr.ViaReach && toGoal > Vector2.Distance(p, goal)) break;
+            g.ViaIndex++;
+        }
+        if (g.ViaIndex >= via.Count) { g.Via = null; return goal; }
+        return via[g.ViaIndex];
+    }
+
     private void AskForRoute(Group g, Vector2 goal, bool knowsEnemy)
     {
         int ticket = ++g.RouteRequest;

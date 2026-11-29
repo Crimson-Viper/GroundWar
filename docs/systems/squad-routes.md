@@ -124,9 +124,10 @@ What it says, in plain words:
 
 The route search itself is tested in `SquadRouterTests.cs` (see [Huge maps](map-bake.md)).
 
+On a long move, the company commander's march route (level 1) gives the places to pass through, and the squad
+plans each leg to the next one ([Commander routes](commander-routes.md)).
+
 ## What it doesn't do yet
-- **Commanders don't plan routes yet** (level 1). The company and battalion commanders will plan approach marches
-  on the area-and-road graph when that work comes (company commander step).
 - **The squad doesn't move as a block along its route** when far from the enemy; that is the spec's "Moving"
   level of detail, a later step.
 - A squad whose route keeps failing doesn't yet skip ahead or report its route blocked (spec, Senses at scale).

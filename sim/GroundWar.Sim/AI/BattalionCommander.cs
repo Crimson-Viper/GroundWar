@@ -202,7 +202,7 @@ public sealed class BattalionCommander
     private static float AttackRadius(KeyPoint p) => MathF.Min(p.Radius * 0.6f, p.IsHq ? 20f : 30f);
 
     /// <summary>The fittest company free for a new job (not already attacking, not holding a key point the enemy
-    /// is near), nearest the target.</summary>
+    /// is near), nearest the target by the way he would march there (roads, bridges: Battle.MarchCost).</summary>
     private Company? Pick(Battalion bn, KeyPoint target, bool reserve, IEnumerable<Company>? besides = null)
     {
         Company? best = null;
@@ -210,7 +210,7 @@ public sealed class BattalionCommander
         foreach (var c in bn.Companies)
         {
             if (!Free(bn, c, reserve) || besides != null && besides.Contains(c)) continue;
-            float score = Vector2.Distance(c.Centroid, target.Position) - 300f * bn.StrengthOf(c);
+            float score = _b.MarchCost(c.Centroid, target.Position) - 300f * bn.StrengthOf(c);
             if (score < bestScore) { bestScore = score; best = c; }
         }
         return best;

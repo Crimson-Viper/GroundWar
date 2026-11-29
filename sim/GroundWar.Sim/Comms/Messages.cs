@@ -35,6 +35,11 @@ public sealed class Order
     /// <summary>For Advance: just a place to get to (a start line, a support position), not an objective to take.</summary>
     public bool IsWaypoint { get; init; }
 
+    /// <summary>The commander's march route for a long move: places to pass through on the way (roads, bridges,
+    /// gaps), from his route on the map's area-and-road graph. The squad plans each leg itself. Null = go direct.
+    /// See docs/systems/commander-routes.md.</summary>
+    public List<Vector2>? Via { get; set; }
+
     /// <summary>For FireMission: HE or smoke, and how many rounds.</summary>
     public FireKind Fire { get; init; }
     public int Rounds { get; init; }

@@ -373,6 +373,10 @@ public sealed partial class Battle
         g.OriginalOrder = g.Order;
         g.LastOrderReceived = o;
         g.MoveOnly = o.IsWaypoint;
+        // The commander's march route, if he gave one: the squad passes through these on its way.
+        g.Via = o.Via is { Count: > 0 } && o.Kind is OrderKind.Advance or OrderKind.Attack or OrderKind.Hold or OrderKind.Suppress ? new List<Vector2>(o.Via) : null;
+        g.ViaIndex = 0;
+        g.ViaGoal = g.Order switch { GroupOrder.Hold => g.HoldPosition, GroupOrder.Suppress => g.SupportPosition ?? g.Objective, _ => g.Objective };
         if (o.Kind is OrderKind.Advance or OrderKind.Attack or OrderKind.Suppress) g.EverAttacked = true;
         g.ReportedTaken = false;
         g.ReportedFailed = false;

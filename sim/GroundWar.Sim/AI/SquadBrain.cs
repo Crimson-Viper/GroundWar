@@ -151,7 +151,8 @@ public sealed partial class SquadBrain
         var center = g.Centroid;
         bool contact = _contacts.Count > 0 || UnderFire(g);
         bool close = Vector2.Distance(center, goal) < R.BoundingRange;
-        var via = Steer(g, goal); // the next waypoint of the squad leader's route (Battle.Routes.cs)
+        // On a long march, the commander's route gives the places to pass through; the sergeant plans each leg.
+        var via = Steer(g, MarchTo(g, goal)); // the next waypoint of the squad leader's route (Battle.Routes.cs)
         if (!contact && !close) Travel(g, via);
         else if (contact && EnemyCenter(g, center, R.ContactRange) is Vector2 enemy && Vector2.Distance(center, enemy) < R.AssaultRange * 2.5f)
             FireAndMovement(g, goal, enemy);

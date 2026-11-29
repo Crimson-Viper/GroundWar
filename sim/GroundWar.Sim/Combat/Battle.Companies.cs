@@ -143,6 +143,9 @@ public sealed partial class Battle
             if (!c.CommanderDown && c.State is CompanyState.BriefBack or CompanyState.Executing) return true;
         foreach (var m in _messages)
             if (m.Status == MessageStatus.InTransit && m.Down && m.Order != null) return true;
+        // A squad still on a commander's march route is on its way somewhere: the battle isn't over.
+        foreach (var g in _groups)
+            if (g.Via != null && g.CountEffective > 0) return true;
         return false;
     }
 }

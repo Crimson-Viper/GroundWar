@@ -88,7 +88,12 @@
     "contactMemory": 120,        // enemies seen in the last 2 minutes shape the route
     "maxWatchers": 16,           // ...at most 16 positions, one per 64 m sector, nearest first
     "watchRange": 800, "watchWeight": 3, // ground a known enemy can see within 800 m costs up to 4 times as much
-    "waypointReach": 15          // a waypoint is reached when the squad's middle is within 15 m
+    "waypointReach": 15,         // a waypoint is reached when the squad's middle is within 15 m
+    // Commander level (docs/systems/commander-routes.md): march routes on the area-and-road graph.
+    "commanderBeyond": 600,      // a commander gives a march route for moves longer than this
+    "viaReach": 60,              // a place on the march route counts as passed within 60 m
+    "viaTrim": 150,              // places this close to the start or the goal are left out
+    "viaGoalMatch": 30           // the march route only holds while the squad heads for the goal it was given for
   },
   // Squad battle drill: reacting to an ambush (docs/systems/squad-drill.md).
   "drill": {
@@ -262,6 +267,7 @@
     "cropsProneConcealment": 0.2, "cropsCrouchedConcealment": 0.5,
     "cropsProneViewRange": 12,   // a man flat in the wheat sees no further than this
     "highGroundBonus": 0.15,     // per metre: how much a commander likes higher ground for covering fire and defence
-    "roadSpeedFactor": 1.4, "trackSpeedFactor": 1.15   // marching along a road / track vs open grass (commander routes)
+    "roadSpeedFactor": 1.4, "trackSpeedFactor": 1.15,  // marching along a road / track vs open grass (men and commander routes)
+    "roadWidth": 6, "trackWidth": 4                    // a man within half this of the line is on it
   }
 }

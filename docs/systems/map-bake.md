@@ -8,7 +8,7 @@ routes are planned at three levels instead:
 
 | Level | Who | Plans on | Status |
 |---|---|---|---|
-| 1 | Commanders | A graph of ~1 km areas and roads (kilometres) | Built: baked with the map, route search in this page. Not yet called by the commanders |
+| 1 | Commanders | A graph of ~1 km areas and roads (kilometres) | Built: baked with the map, route search in this page. Company commanders give march routes on it and the battalion commander reckons distance by it ([Commander routes](commander-routes.md)) |
 | 2 | Squad leaders | A coarse grid of 64 m sectors, split into walkable pockets | Built: the bake and the route search, with watched-ground costs and a per-tick budget (this page). Used by squad leaders for every move over 100 m ([Squad routes](squad-routes.md)) |
 | 3 | Soldiers | The 1 m grid, only in a small window around them | Being made to fit big maps in a separate piece of work |
 
@@ -260,12 +260,11 @@ once are spread over many ticks by the budget; journeys between villages mostly 
 - The runner has `--bake` (bake every map in `data/maps`) and `--bake-generated SIZE` (time a made-up map).
 
 ## Known gaps
-- Roads only speed up the commanders' estimates: men on the 1 m grid don't yet move faster on a road (no repo map
-  has roads, so nothing changes in today's battles). Road slopes are ignored.
+- Men on the 1 m grid now move faster on a road ([Commander routes](commander-routes.md)), but no repo map
+  has roads yet, so nothing changes in today's battles. Road slopes are ignored.
 - A road point inside a wall (a house built on the road) isn't linked to its area; the road still works through it.
 - Commander legs are drawn between area middles, so a leg can look as if it crosses a barrier; the squad level
   plans the real way.
-- Nothing calls the commander level yet; the company and battalion commanders will when they plan approach marches.
 - `Openness` is measured from the middle of each sector only, and is "how far you can see", not "who can see you"
   from where; watched-ground costs for squad routes will use the commander's picture of the enemy, not the bake.
 - Pockets are joined diagonally only round wholly open corners; elsewhere routes step straight across sector
