@@ -26,6 +26,7 @@ public sealed partial class Battle
     }
 
     internal void UpdateFatigueForTest(Soldier s) => UpdateFatigue(s);
+    internal void MoveForTest(Soldier s) => Move(s);
 
     /// <summary>How much tiredness is telling on him, 0 to 1. It grows with the square of his fatigue: a little tired
     /// barely shows (25 fatigue is 6%), worn out tells hard (80 fatigue is 64%).</summary>

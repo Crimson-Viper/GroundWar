@@ -228,6 +228,7 @@ public sealed partial class Battle
         float dist = to.Length();
         if (dist > Rules.Activity.BlockSlack) { DropOut(s); return; }
         float speed = Rules.Soldier.WalkSpeed * (lead.MoveMode == MoveMode.Run ? Rules.Soldier.RunSpeed / Rules.Soldier.WalkSpeed : 1f);
+        if (lead.MoveMode != MoveMode.Run) { float tf = s.Group.Fatigue * 0.01f; speed *= 1f - Rules.Fatigue.MarchSlowdown * tf * tf; } // the block marches at its men's pace
         // Catch up a little faster than the leader when behind his place; ease off when there.
         float step = MathF.Min(dist, speed * 1.25f * Dt * Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(to, heading)));
         if (step > 0.001f)

@@ -34,6 +34,31 @@ public class FatigueTests
     }
 
     [Fact]
+    public void ATiredManMarchesSlowerButStillRunsFlatOut()
+    {
+        var b = Load();
+        Run(b, 0.5f);
+        var m = b.Soldiers.First(s => s.Side == Side.Blue && !s.IsTank && s.IsEffective);
+        float Step(MoveMode mode, float fatigue)
+        {
+            var start = m.Position;
+            m.Fatigue = fatigue;
+            m.Path = new List<Vector2> { start, start + new Vector2(0, -50) };
+            m.PathIndex = 1;
+            m.MoveMode = mode;
+            b.MoveForTest(m);
+            float d = Vector2.Distance(start, m.Position);
+            m.Position = start;
+            return d;
+        }
+        float freshWalk = Step(MoveMode.Walk, 0f), tiredWalk = Step(MoveMode.Walk, 100f);
+        Assert.Equal(1f - b.Rules.Fatigue.MarchSlowdown, tiredWalk / freshWalk, 2);
+        Assert.Equal(Step(MoveMode.Run, 0f), Step(MoveMode.Run, 100f), 3); // under fire he still rushes as fast
+        // A little tired barely shows: it grows with the square of his fatigue.
+        Assert.True(Step(MoveMode.Walk, 30f) / freshWalk > 0.97f);
+    }
+
+    [Fact]
     public void ATiredManShootsWorseAndGivesUpSooner()
     {
         var b = Load();

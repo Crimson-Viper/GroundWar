@@ -17,7 +17,8 @@ public sealed partial class Battle
             _ => sr.WalkSpeed,
         };
         if (s.Status == SoldierStatus.Wounded) speed *= Rules.Standing.WoundedCrawlSpeed;
-        else if (s.MoveMode == MoveMode.Run) speed *= 1f - Rules.Fatigue.Slowdown * Tired(s); // a tired man can't sprint as fast (he can still walk)
+        else if (s.MoveMode == MoveMode.Run) speed *= 1f - Rules.Fatigue.Slowdown * Tired(s); // a tired man can't sprint as fast
+        else if (s.MoveMode != MoveMode.Crawl) speed *= 1f - Rules.Fatigue.MarchSlowdown * Tired(s); // a tired man marches slower
         if (Map.InCrater(s.Position)) speed *= sr.CraterSpeedFactor;
         if (s.MoraleState == MoraleState.Shaken && s.Action != SoldierAction.Flee) speed *= 0.9f;
         if (s.IsActive && s.Action != SoldierAction.Flee && MateRightAhead(s)) speed *= Rules.Squad.IntervalSlowdown;

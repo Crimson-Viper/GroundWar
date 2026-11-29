@@ -813,6 +813,8 @@ public sealed class FatigueRules
     public float RestPerSecond { get; set; } = 0.025f;
     /// <summary>At 100 fatigue he moves this much slower, shoots this much worse, and will take this much less danger.</summary>
     public float Slowdown { get; set; } = 0f;
+    /// <summary>At 100 fatigue he walks this much slower (marching, crawling excepted). See docs/systems/tiredness.md.</summary>
+    public float MarchSlowdown { get; set; } = 0.25f;
     public float AccuracyLoss { get; set; } = 0.2f;
     public float ToleranceLoss { get; set; } = 12f;
     /// <summary>A squad whose fit men average this tired stops its attack where it is: it is spent.</summary>
