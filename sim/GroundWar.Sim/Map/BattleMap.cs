@@ -118,6 +118,11 @@ public sealed class BattleMap
         (_smoke.Count > 0 && SmokeBlocks(a, b)) || MasonryBlocked(a, b) || (_hedges.Count > 0 && HedgeBlocks(a, b)) ||
         Terrain.SightBlocked(a, b);
 
+    /// <summary>Sight blocked by the map itself (walls, hedgerows, crests, woods), ignoring smoke. For scores worked out
+    /// lazily (the battle grid's visibility), which must not depend on when they happen to be worked out.</summary>
+    public bool StaticSightBlocked(Vector2 a, Vector2 b) =>
+        MasonryBlocked(a, b) || (_hedges.Count > 0 && HedgeBlocks(a, b)) || Terrain.SightBlocked(a, b);
+
     /// <summary>True if something solid stands between a and b: a high wall or the ground itself. (Smoke, hedges
     /// and woods hide, but don't stop a bullet or a blast.)</summary>
     public bool WallBlocked(Vector2 a, Vector2 b) => MasonryBlocked(a, b) || Terrain.GroundBlocks(a, b);
@@ -332,6 +337,24 @@ public sealed class BattleMap
             if (list == null) continue;
             foreach (var c in list)
                 if (Vector2.DistanceSquared(c.Position, p) <= r2) yield return c;
+        }
+    }
+
+    /// <summary>The map's own cover points (not foxholes dug during the battle) inside the rectangle, minimum edges
+    /// included, maximum edges not. Makes the cover chunks there if needed.</summary>
+    public void MapCoverIn(float minX, float minY, float maxX, float maxY, List<CoverPoint> into)
+    {
+        int x0 = Math.Max(0, (int)(minX / BucketSize)), x1 = Math.Min(_bucketsX - 1, (int)(maxX / BucketSize));
+        int y0 = Math.Max(0, (int)(minY / BucketSize)), y1 = Math.Min(_bucketsY - 1, (int)(maxY / BucketSize));
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+        {
+            var list = EnsureCoverChunk(x / CoverChunkBuckets, y / CoverChunkBuckets)
+                .Buckets[(y % CoverChunkBuckets) * CoverChunkBuckets + x % CoverChunkBuckets];
+            if (list == null) continue;
+            foreach (var c in list)
+                if (c.Kind != CoverKind.Foxhole && c.Position.X >= minX && c.Position.Y >= minY && c.Position.X < maxX && c.Position.Y < maxY)
+                    into.Add(c);
         }
     }
 

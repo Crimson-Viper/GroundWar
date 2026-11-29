@@ -12,7 +12,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | File | Checks |
 |---|---|
 | `MapTests.cs` | Sight lines, wall and crater protection, cover point generation, path finding, the grid |
-| `HugeMapTests.cs` | The fine-level world fits a 20 x 20 km map: the nav grid's memory and build time, path finding in the far corner and across many tiles, tank woods blocking, a 20 km battle map that makes no trees or cover up front, and cover that comes out the same whichever chunk is made first (prints the measured numbers to the test log) |
+| `HugeMapTests.cs` | The fine-level world fits a 20 x 20 km map: the nav grid's memory and build time, path finding in the far corner and across many tiles, tank woods blocking, a 20 km battle map that makes no trees or cover up front, cover that comes out the same whichever chunk is made first, a 20 km battle grid that costs nothing until read and keeps control only round the soldiers, and a small nearby-soldiers lookup (prints the measured numbers to the test log) |
 | `BattleTests.cs` | Same seed = same battle, battles end on time, cover use, suppression fading, broken men flee, sergeants replaced |
 | `SquadTests.cs` | Teams, sight lines, each squad's own picture of the enemy, flanking, suppress order, digging in |
 | `FairnessTests.cs` | Every meeting map is the same from both ends |
@@ -22,7 +22,9 @@ dotnet test sim/GroundWar.Sim.Tests
 | `SupportTests.cs` | Smoke blocks sight but not bullets and drifts; fire missions take time and land round the target; commanders plan and ask for mortar fire; attaching an MG section; defensive fire; ammunition running out |
 | `ReplayTests.cs` | Same seed and same player commands give the same battle; the after-action report adds up |
 | `CompanyTests.cs` | The company commander: brief-back, choosing the covered flank, approve and reject, refusing and being overruled, traits, company messages |
+| `HugeMapScaleTests.cs` | The route planning holds on a generated 20 km map: bake time and size, squad and commander route times, a battalion re-planning at once through the budget |
 | `MapBakeTests.cs` | The map bake for huge maps: pockets, crossings, islands, ground numbers, saving/loading, stale-bake refusal, repeatability, a 5 km bake |
+| `CommanderRouteTests.cs` | Commander routes on ~1 km areas and roads: roads in map files, taking the road, road vs track, junctions, bridges, agreement with squad routes, save/load |
 | `SquadRouterTests.cs` | Squad routes on the bake: straight over open ground, through the only gap, none into walled-off areas, around woods, away from a known enemy's view; the per-tick route budget |
 | `TerrainTests.cs` | The ground: crests, woods, hedgerows and crops hide and protect as they should; flat maps behave as before |
 | `CohesionTests.cs` | The squad's nerve: losses, surprise and flank fire shake it; squads go to ground, give up, break and rally together |
@@ -54,7 +56,8 @@ dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/str
 | `--profile` | Print where the time goes each tick |
 | `--realism` | After the table, print the [realism report](../systems/realism-report.md) for the scenario: how the battles were fought, against the targets in `data/realism.json` |
 | `--bake` | Bake every map in `data/maps` (writes `NAME.bake` beside each; skips ones already up to date). See [Huge maps](../systems/map-bake.md) |
-| `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake and 200 random squad routes; `--seed` picks the map |
+| `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake, 200 random squad routes and 200 commander routes; `--seed` picks the map |
+| `--bench-paths [sizes]` | The huge-map path benchmark: bake, squad routes, commander routes and the route budget at each map size (default 2, 5, 10 and 20 km). Results in [Huge maps](../systems/map-bake.md#benchmark-does-it-hold-at-huge-sizes) |
 | `--realism-suite` | Play every scenario listed in `data/realism.json` (30 battles each, or `--battles n`) and print one realism table for all of them |
 
 There is no player in the runner, so in a scenario with battalion commanders the player's battalion is handed over to
