@@ -77,6 +77,16 @@
     "returnFireWindow": 10,      // "return fire" shoots for 10 s after being shot at
     "lowAmmoShare": 0.3, "lowAmmoMinHitChance": 0.06, "lowAmmoSlowdown": 1.5 // under 30% ammo: good shots only, slower
   },
+  // Squad route planning on the map bake (docs/systems/squad-routes.md).
+  "routes": {
+    "planBeyond": 100,           // moves longer than this get a planned route; shorter ones go straight
+    "budgetPerTick": 4000,       // route-graph pockets searched per tick, shared by every squad
+    "replanInterval": 30,        // with the enemy known, re-plan the route this often (s)
+    "contactMemory": 120,        // enemies seen in the last 2 minutes shape the route
+    "maxWatchers": 16,           // ...at most 16 positions, one per 64 m sector, nearest first
+    "watchRange": 800, "watchWeight": 3, // ground a known enemy can see within 800 m costs up to 4 times as much
+    "waypointReach": 15          // a waypoint is reached when the squad's middle is within 15 m
+  },
   // Standing habits with no new orders (docs/systems/standing-orders.md).
   "standing": {
     "contestLeash": 60,          // a holding squad looks for better cover up to 60 m from its post

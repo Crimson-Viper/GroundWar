@@ -13,6 +13,7 @@ public sealed class Rules
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
+    public RouteRules Routes { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -509,4 +510,25 @@ public sealed class BattalionRules
     public float ArtilleryDangerClose { get; set; } = 110f;
     /// <summary>Sightings older than this (seconds) are too stale to fire on or count.</summary>
     public float ContactAge { get; set; } = 90f;
+}
+
+/// <summary>Squad route planning on the map bake. See docs/systems/squad-routes.md.</summary>
+public sealed class RouteRules
+{
+    /// <summary>A squad leader plans a route for any move longer than this; shorter ones go straight.</summary>
+    public float PlanBeyond { get; set; } = 100f;
+    /// <summary>Route-graph pockets searched per tick, shared by every squad (keeps re-planning from stalling the battle).</summary>
+    public int BudgetPerTick { get; set; } = 4000;
+    /// <summary>While the squad knows of the enemy, it re-plans its route this often (seconds).</summary>
+    public float ReplanInterval { get; set; } = 30f;
+    /// <summary>Enemies seen within this many seconds count when working out which ground they watch.</summary>
+    public float ContactMemory { get; set; } = 120f;
+    /// <summary>At most this many known enemy positions (one per sector, nearest first) shape a route.</summary>
+    public int MaxWatchers { get; set; } = 16;
+    /// <summary>Ground within this range that a known enemy can see costs more.</summary>
+    public float WatchRange { get; set; } = 800f;
+    /// <summary>How much more: up to 1 + this, for open ground right next to him.</summary>
+    public float WatchWeight { get; set; } = 3f;
+    /// <summary>The squad counts a waypoint as reached when its middle is this close.</summary>
+    public float WaypointReach { get; set; } = 15f;
 }

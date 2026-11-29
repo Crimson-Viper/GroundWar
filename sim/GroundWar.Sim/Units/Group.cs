@@ -159,6 +159,18 @@ public sealed class Group
     /// <summary>The post was picked by a commander or the scenario (a Hold order on a chosen spot): the squad keeps to
     /// it and doesn't move to better ground on its own.</summary>
     public bool PostOrdered { get; set; }
+    /// <summary>The squad leader's planned route to where he is going: waypoints, ending at the goal. Null = straight.
+    /// See docs/systems/squad-routes.md.</summary>
+    public List<Vector2>? Route { get; set; }
+    /// <summary>Where the route leads.</summary>
+    public Vector2 RouteGoal { get; set; }
+    /// <summary>The waypoint the squad is heading for now.</summary>
+    public int RouteIndex { get; set; }
+    /// <summary>A route has been asked for and not yet come back.</summary>
+    internal bool RoutePending { get; set; }
+    internal int RouteRequest { get; set; }
+    internal float RoutePlannedAt { get; set; } = -999f;
+    internal bool RouteKnewEnemy { get; set; }
     /// <summary>When the sergeant next looks for better cover near the post.</summary>
     internal float NextResite { get; set; }
     public int MovingTeam { get; set; } = 1;

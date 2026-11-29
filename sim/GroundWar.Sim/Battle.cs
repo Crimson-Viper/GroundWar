@@ -58,6 +58,7 @@ public sealed partial class Battle
         Rng = new Rng(seed);
         Map = new BattleMap(mapDef, data.Rules.Combat, data.Rules.Terrain);
         Grid = new BattleGrid(Map);
+        SetUpRoutes(mapDef);
         _brain = new SoldierBrain(this);
         _squadBrain = new SquadBrain(this);
         _tankBrain = new TankBrain(this, _squadBrain);
@@ -241,6 +242,7 @@ public sealed partial class Battle
         float thinkInterval = Rules.Ai.ThinkInterval;
         long t0 = Profile.Start();
         Hash.Rebuild(_soldiers);
+        Routes.Tick(); // squad routes asked for earlier, a fixed amount of searching per tick
         foreach (var g in _groups)
         {
             if (Time < g.NextThink) continue;
