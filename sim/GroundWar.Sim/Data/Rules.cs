@@ -25,6 +25,7 @@ public sealed class Rules
     public SupportRules Support { get; set; } = new();
     public BattalionRules Battalion { get; set; } = new();
     public StrengthRules Strength { get; set; } = new();
+    public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
 
@@ -678,4 +679,23 @@ public sealed class StrengthRules
     public float OddsCheckAfter { get; set; } = 120f;
     /// <summary>How often he says he is waiting for better odds at a place (seconds).</summary>
     public float WaitingSayInterval { get; set; } = 300f;
+}
+
+/// <summary>Activity LOD: how much thinking each squad does. See docs/systems/activity-lod.md.</summary>
+public sealed class ActivityRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Known enemy closer than this keeps a squad in Contact.</summary>
+    public float ContactRange { get; set; } = 450f;
+    /// <summary>Known enemy closer than this (or holding a place with a front) makes a squad Alert rather than Quiet.</summary>
+    public float AlertRange { get; set; } = 1000f;
+    /// <summary>Seconds of nothing happening before a squad drops out of Contact.</summary>
+    public float QuietSpell { get; set; } = 30f;
+    public float AlertPerceiveFactor { get; set; } = 2f;
+    public float QuietPerceiveFactor { get; set; } = 4f;
+    public float AlertThinkFactor { get; set; } = 2.5f;
+    public float QuietThinkFactor { get; set; } = 4f;
+    public float QuietSquadThinkFactor { get; set; } = 2f;
+    /// <summary>Looks, and separately thoughts, that men outside Contact may have in one tick; the rest wait their turn.</summary>
+    public int Budget { get; set; } = 400;
 }

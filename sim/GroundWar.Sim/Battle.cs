@@ -252,11 +252,10 @@ public sealed partial class Battle
         _casualties.Clear();
         _impacts.Clear();
 
-        float perceptionInterval = Rules.Perception.Interval;
-        float thinkInterval = Rules.Ai.ThinkInterval;
         long t0 = Profile.Start();
         Hash.Rebuild(_soldiers);
         Routes.Tick(); // squad routes asked for earlier, a fixed amount of searching per tick
+        UpdateActivity(); // how much each squad thinks this tick (activity LOD)
         foreach (var g in _groups)
         {
             if (Time < g.NextThink) continue;
@@ -264,27 +263,14 @@ public sealed partial class Battle
             if (g.IsVehicles) { _tankBrain.ThinkPlatoon(g); g.NextThink = Time + 2f; continue; }
             _squadBrain.Think(g);
             UpdateFireDiscipline(g); // so his men know at once whether they are lying in wait
-            g.NextThink = Time + Rules.Squad.ThinkInterval * Rng.Range(0.85f, 1.15f);
+            g.NextThink = Time + Rules.Squad.ThinkInterval * (g.Activity == Activity.Quiet ? Rules.Activity.QuietSquadThinkFactor : 1f) * Rng.Range(0.85f, 1.15f);
         }
         UpdateCompanies();
         UpdateBattalions();
         t0 = Profile.Lap("squads", t0);
-        foreach (var s in _soldiers)
-        {
-            if (!s.IsActive || Time < s.NextPerceive) continue;
-            Perceive(s);
-            s.NextPerceive = Time + perceptionInterval;
-        }
+        PerceiveAll();
         t0 = Profile.Lap("perceive", t0);
-        foreach (var s in _soldiers)
-        {
-            if (!s.IsActive || Time < s.NextThink) continue;
-            if (s.IsTank) _tankBrain.Think(s);
-            else _brain.Think(s);
-            // Men in a fight think often; men with nothing going on think less often.
-            bool busy = s.IsMoving || s.VisibleEnemies.Count > 0 || s.UnderFire(Time, Rules.Ai.UnderFireWindow);
-            s.NextThink = Time + thinkInterval * (busy ? 1f : 2.5f) * Rng.Range(0.8f, 1.2f);
-        }
+        ThinkAll();
         t0 = Profile.Lap("think", t0);
         foreach (var s in _soldiers)
         {

@@ -34,6 +34,10 @@ public enum SquadNerve { Steady, Shaken, Wavering, Broken }
 
 public enum TeamRole { Gun, Rifle }
 
+/// <summary>How much thinking a squad does right now (activity LOD): Contact in full, Alert less, Quiet least.
+/// See docs/systems/activity-lod.md.</summary>
+public enum Activity { Contact, Alert, Quiet }
+
 /// <summary>Rules of engagement a commander puts on an order (spec Default). See docs/systems/hearing-and-holding-fire.md.</summary>
 public enum FireRule { FireAtWill, ReturnFire, HoldFire }
 
@@ -152,6 +156,12 @@ public sealed class Group
     public float TacticStarted { get; set; }
     public string Status { get; set; } = "";
     public float NextThink { get; set; }
+
+    /// <summary>Activity LOD: the squad's level now, and when something last needed its full attention.</summary>
+    public Activity Activity { get; set; } = Activity.Contact;
+    public float LastAlarm { get; set; } = -999f;
+    internal GroupOrder ActivityOrder { get; set; } = (GroupOrder)(-1);
+    internal Vector2 ActivityObjective { get; set; }
     public Vector2 EnemyEstimate { get; set; }
     public Vector2 FlankWaypoint { get; set; }
     public Vector2 FlankPoint { get; set; }
