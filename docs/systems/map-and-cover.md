@@ -112,6 +112,39 @@ about 63% and in "Town attack" from about 25% to about 13%.
 
 Every AI layer can read it. Press **G** to cycle the overlay: cover → visibility → control → off.
 
+### Worked out where it is read (huge maps)
+**Why:** at 20 km the grid is 16 million squares. The first version filled four whole-map arrays (256 MB) and cast
+16 sight lines from every square when the battle started, about 10 billion steps, so a 20 km battle could not start.
+
+**How** (`Map/BattleGrid.cs`):
+- Squares are grouped in **chunks of 16 x 16** (80 m, lined up with the cover chunks). Nothing is worked out when
+  the grid is made.
+- **Cover and height** for a chunk are worked out the first time anything reads a square there (in practice,
+  company commanders and squad leaders scoring ground). Cover comes from the map's own cover points in the chunk
+  (`BattleMap.MapCoverIn`), plus woods and crops, exactly as before. Foxholes dug during the battle are left out (as
+  they always were, since the grid used to be built before anyone dug), so the answer never depends on when a chunk
+  was worked out.
+- **Visibility** is worked out per chunk the first time it is read (only the G overlay and tests read it today). The
+  sight lines ignore smoke (`BattleMap.StaticSightBlocked`) for the same reason: the grid used to be built before
+  any smoke existed.
+- **Control** is only kept for chunks with soldiers near them. A refresh clears last time's chunks, adds each man's
+  influence, and drops chunks nobody is near any more, so its cost follows the soldiers, not the map.
+- The layers are still read like arrays (`grid.Cover[grid.IndexOf(p)]`), so the AI code didn't change.
+
+On every existing map every square's cover, visibility, height and control are identical to the old grid (checked
+square by square), and battles give identical results.
+
+Measured (`HugeMapTests`): a 20 km grid is made instantly and holds about 2 MB. Reading cover over a 1 km square
+works out about 170 chunks in about 65 ms. Visibility costs about 10 ms a chunk. Control for two battalions
+(2,000 men) uses about 240 chunks and takes about 9 ms a refresh.
+
+**The nearby-soldiers lookup** (`Units/SoldierHash.cs`, 20 m squares, rebuilt every tick) works the same way: a
+square only gets a list once a soldier stands in it, and a rebuild only clears the squares used last tick. Before,
+a 20 km map meant 2 million lists, all cleared every tick.
+
+**Not covered:** the G overlay in the game still draws one tile per square of the whole grid. That's fine on
+battle-sized maps but not at 20 km; huge-map drawing is separate work.
+
 ## Path finding
 `Map/NavGrid.cs`. A 1 m grid of walkable squares (walls block, with a small clearance) and A* path finding.
 Craters are walkable but slow a man down (`soldier.craterSpeedFactor`). Tanks use a second grid,

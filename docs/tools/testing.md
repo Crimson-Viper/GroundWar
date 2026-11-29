@@ -12,7 +12,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | File | Checks |
 |---|---|
 | `MapTests.cs` | Sight lines, wall and crater protection, cover point generation, path finding, the grid |
-| `HugeMapTests.cs` | The fine-level world fits a 20 x 20 km map: the nav grid's memory and build time, path finding in the far corner and across many tiles, tank woods blocking, a 20 km battle map that makes no trees or cover up front, and cover that comes out the same whichever chunk is made first (prints the measured numbers to the test log) |
+| `HugeMapTests.cs` | The fine-level world fits a 20 x 20 km map: the nav grid's memory and build time, path finding in the far corner and across many tiles, tank woods blocking, a 20 km battle map that makes no trees or cover up front, cover that comes out the same whichever chunk is made first, a 20 km battle grid that costs nothing until read and keeps control only round the soldiers, and a small nearby-soldiers lookup (prints the measured numbers to the test log) |
 | `BattleTests.cs` | Same seed = same battle, battles end on time, cover use, suppression fading, broken men flee, sergeants replaced |
 | `SquadTests.cs` | Teams, sight lines, each squad's own picture of the enemy, flanking, suppress order, digging in |
 | `FairnessTests.cs` | Every meeting map is the same from both ends |

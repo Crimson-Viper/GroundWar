@@ -167,3 +167,78 @@ public class HugeMapCoverTests
             Assert.Equal(a.CoverNear(p, 30f).Select(Key), b.CoverNear(p, 30f).Select(Key));
     }
 }
+
+public class HugeMapGridTests
+{
+    private readonly ITestOutputHelper _out;
+    public HugeMapGridTests(ITestOutputHelper output) => _out = output;
+
+    [Fact]
+    public void A20KmBattleGridCostsNothingUntilReadAndControlFollowsTheSoldiers()
+    {
+        var def = GroundWar.Sim.Map.Bake.TestMapGenerator.Generate(20000f, 7);
+        var map = new BattleMap(def, TestData.Data.Rules.Combat, TestData.Data.Rules.Terrain);
+        GC.Collect();
+        long before = GC.GetTotalMemory(true);
+        var sw = Stopwatch.StartNew();
+        var grid = new BattleGrid(map);
+        long buildMs = sw.ElapsedMilliseconds;
+        long held = GC.GetTotalMemory(true) - before;
+        _out.WriteLine($"20 km battle grid: {grid.Width}x{grid.Height} squares, built in {buildMs} ms, holds {held / 1024} KB");
+        Assert.Equal(4000, grid.Width);
+        Assert.Equal(0, grid.StaticChunksBuilt);
+        Assert.True(held < 8L * 1024 * 1024, $"holds {held / 1024} KB");
+        Assert.True(buildMs < 1000, $"took {buildMs} ms");
+
+        // A company commander scoring ground over a 1 km square.
+        sw.Restart();
+        float sum = 0;
+        for (float x = 12000; x < 13000; x += 5)
+        for (float y = 12000; y < 13000; y += 5)
+            sum += grid.Cover[grid.IndexOf(new Vector2(x, y))];
+        long coverMs = sw.ElapsedMilliseconds;
+        sw.Restart();
+        float vis = 0;
+        for (float x = 12000; x < 12400; x += 5)
+        for (float y = 12000; y < 12400; y += 5)
+            vis += grid.Visibility[grid.IndexOf(new Vector2(x, y))];
+        long visMs = sw.ElapsedMilliseconds;
+        _out.WriteLine($"cover over 1 km: {grid.StaticChunksBuilt} chunks in {coverMs} ms; visibility over 400 m: " +
+                       $"{grid.VisibilityChunksBuilt} chunks in {visMs} ms");
+        Assert.True(sum > 0 && vis > 0);
+        Assert.True(grid.StaticChunksBuilt <= 14 * 14, $"{grid.StaticChunksBuilt} chunks");
+        Assert.True(grid.VisibilityChunksBuilt <= 6 * 6, $"{grid.VisibilityChunksBuilt} chunks");
+
+        // Two battalions, 1,000 men each, 2 km apart: control is only kept round them.
+        var rng = new Random(3);
+        var men = new List<(Vector2, int)>();
+        for (int i = 0; i < 1000; i++) men.Add((new Vector2(5000 + rng.Next(800), 5000 + rng.Next(800)), -1));
+        for (int i = 0; i < 1000; i++) men.Add((new Vector2(7000 + rng.Next(800), 5000 + rng.Next(800)), 1));
+        sw.Restart();
+        grid.UpdateControl(men);
+        grid.UpdateControl(men);
+        long ctrlMs = sw.ElapsedMilliseconds / 2;
+        _out.WriteLine($"control for 2,000 men: {grid.ControlChunksInUse} chunks in use, {ctrlMs} ms a refresh");
+        Assert.True(grid.ControlChunksInUse < 300, $"{grid.ControlChunksInUse} chunks");
+        Assert.True(grid.Control[grid.IndexOf(new Vector2(5400, 5400))] < 0);
+        Assert.True(grid.Control[grid.IndexOf(new Vector2(7400, 5400))] > 0);
+        // They all move away: the old chunks are dropped, not kept at zero.
+        grid.UpdateControl(men.Select(m => (m.Item1 + new Vector2(6000, 6000), m.Item2)));
+        Assert.Equal(0f, grid.Control[grid.IndexOf(new Vector2(5400, 5400))]);
+        Assert.True(grid.ControlChunksInUse < 300);
+    }
+}
+
+public class HugeMapSoldierHashTests
+{
+    [Fact]
+    public void TheNearbySoldiersLookupFor20KmIsSmall()
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var hash = new GroundWar.Sim.Units.SoldierHash(20000f, 20000f);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated < 1024 * 1024, $"allocated {allocated / 1024} KB for an empty 20 km lookup");
+        hash.Rebuild(Array.Empty<GroundWar.Sim.Units.Soldier>());
+        Assert.Empty(hash.Near(GroundWar.Sim.Units.Side.Blue, new Vector2(19990f, 19990f), 300f));
+    }
+}
