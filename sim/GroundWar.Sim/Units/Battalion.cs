@@ -109,6 +109,8 @@ public sealed class Battalion
     public float LastArtillery { get; set; } = -999f;
     /// <summary>When he last sent a patrol to go and look at a suspected or faded group.</summary>
     public float LastPatrol { get; set; } = -999f;
+    /// <summary>When his men last had each patch of ground in view (null until his first look). See docs/systems/patrols.md.</summary>
+    public SeenGround? Seen { get; set; }
     /// <summary>What he is trying to do, in a line (shown in the game).</summary>
     public string Intent { get; set; } = "";
     /// <summary>Still pressing an attack or counterattack: the battle doesn't end for quiet while this is so.</summary>
@@ -123,4 +125,26 @@ public sealed class Battalion
 
     /// <summary>The fraction of a company still fit, as far as battalion has heard.</summary>
     public float StrengthOf(Company c) => c.StartStrength == 0 ? 0f : NewsOf(c).Strength / (float)c.StartStrength;
+}
+
+/// <summary>A coarse grid of when a battalion's men last had each patch of ground in view, for patrols to ground nobody
+/// has seen. Never-seen ground holds a time long before the battle.</summary>
+public sealed class SeenGround
+{
+    public float CellSize { get; }
+    public int Width { get; }
+    public int Height { get; }
+    public float[] SeenAt { get; }
+
+    public SeenGround(float worldWidth, float worldHeight, float cellSize)
+    {
+        CellSize = cellSize;
+        Width = Math.Max(1, (int)MathF.Ceiling(worldWidth / cellSize));
+        Height = Math.Max(1, (int)MathF.Ceiling(worldHeight / cellSize));
+        SeenAt = new float[Width * Height];
+        Array.Fill(SeenAt, -1e6f);
+    }
+
+    public Vector2 Centre(int x, int y) => new((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
+    public float LastSeen(Vector2 p) => SeenAt[Math.Clamp((int)(p.Y / CellSize), 0, Height - 1) * Width + Math.Clamp((int)(p.X / CellSize), 0, Width - 1)];
 }

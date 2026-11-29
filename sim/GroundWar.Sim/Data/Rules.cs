@@ -722,6 +722,13 @@ public sealed class StrengthRules
     /// and nobody has reported it for <see cref="ClearAfter"/> seconds: the spot has been seen empty.</summary>
     public float ClearRadius { get; set; } = 35f;
     public float ClearAfter { get; set; } = 20f;
+    /// <summary>Patrols to ground nobody has seen: with no contact to look at, he sends one to ground none of his men
+    /// have had in view for <see cref="UnseenAfter"/> seconds (or ever). See docs/systems/patrols.md.</summary>
+    public bool PatrolUnseen { get; set; } = true;
+    public float UnseenAfter { get; set; } = 600f;
+    /// <summary>The ground grid's cell (metres), and how far round himself (metres) a man is taken to see.</summary>
+    public float SeenCell { get; set; } = 50f;
+    public float SeenRadius { get; set; } = 150f;
     /// <summary>Sightings within this many metres of each other are one enemy group.</summary>
     public float GroupMerge { get; set; } = 80f;
     /// <summary>A group nobody has reported for this long (seconds) fades from his map.</summary>

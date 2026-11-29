@@ -110,6 +110,69 @@ public class PatrolTests
     }
 
     [Fact]
+    public void GroundRoundHisMenCountsAsSeenAndFarGroundDoesNot()
+    {
+        var b = Valley();
+        b.Step();
+        var bn = b.BattalionOf(Side.Blue)!;
+        new BattalionCommander(b).UpdateSeenGround(bn);
+        var man = b.Soldiers.First(s => s.Side == Side.Blue && s.IsEffective);
+        Assert.Equal(b.Time, bn.Seen!.LastSeen(man.Position));
+        Assert.Equal(b.Time, bn.Seen.LastSeen(man.Position + new Vector2(100, 0)));
+        // The enemy HQ, kilometres away, nobody of his has ever had in view.
+        Assert.True(bn.Seen.LastSeen(bn.EnemyHq.Position) < -1000f);
+    }
+
+    /// <summary>A battalion that has had a look round, with every company but one attacking.</summary>
+    private static (Battle b, Battalion bn, Company company) QuietCompany()
+    {
+        var b = Valley();
+        Run(b, b.Rules.Strength.PatrolInterval + 1f);
+        var bn = b.BattalionOf(Side.Blue)!;
+        bn.EnemyGroups.Clear();
+        var company = bn.Companies.First(c => bn.Tasks.TryGetValue(c, out var t) && t.Kind is BattalionTaskKind.Hold or BattalionTaskKind.Reserve);
+        foreach (var c in bn.Companies) bn.Tasks[c] = new BattalionTask { Kind = c == company ? BattalionTaskKind.Reserve : BattalionTaskKind.Attack };
+        foreach (var c in bn.Companies) c.Patrol = null;
+        bn.LastPatrol = -999f;
+        return (b, bn, company);
+    }
+
+    [Fact]
+    public void WithNothingToLookAtHeSendsAPatrolToGroundNobodyHasSeen()
+    {
+        var (b, bn, company) = QuietCompany();
+        var cmd = new BattalionCommander(b);
+        cmd.UpdateSeenGround(bn);
+        int logBefore = b.Log.Entries.Count;
+        cmd.SendPatrols(bn);
+        Assert.Equal(b.Time, bn.LastPatrol);
+        Assert.Contains(b.Log.Entries.Skip(logBefore), l => l.Text.Contains("ground nobody has seen"));
+        // The order reaches the company and a squad goes out to a place within reach that none of his men had in view.
+        float end = b.Time + 120f;
+        while (b.Time < end && company.Patrol == null) b.Step();
+        var patrol = company.Patrol;
+        Assert.NotNull(patrol);
+        float d = Vector2.Distance(patrol!.Target, company.Centroid);
+        Assert.InRange(d, b.Rules.Strength.SeenRadius * 0.5f, b.Rules.Strength.PatrolRange + 150f);
+    }
+
+    [Fact]
+    public void NoPatrolToUnseenGroundWhenTurnedOffOrWhenTheCompanyIsInAFight()
+    {
+        var (b, bn, company) = QuietCompany();
+        var cmd = new BattalionCommander(b);
+        cmd.UpdateSeenGround(bn);
+        b.Rules.Strength.PatrolUnseen = false;
+        cmd.SendPatrols(bn);
+        Assert.Equal(-999f, bn.LastPatrol);
+        b.Rules.Strength.PatrolUnseen = true;
+        // Enemy seen just now close in front of the only quiet company: no patrol from it.
+        bn.EnemyGroups.Add(new EnemyGroup { Centre = company.Centroid + new Vector2(0, 100f), Men = 8, Strength = 8, LastSeen = b.Time, Confirmed = true });
+        cmd.SendPatrols(bn);
+        Assert.Equal(-999f, bn.LastPatrol);
+    }
+
+    [Fact]
     public void ArtilleryIsNotCalledOnAGuess()
     {
         var b = Valley();

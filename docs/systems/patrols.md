@@ -42,6 +42,24 @@ within 500 m of it (`patrolRange`) that is holding or in reserve, never one that
 confirmed enemy within 500 m seen in the last 2 minutes (`patrolQuiet`): patrols are for a quiet front. The order
 goes by the usual channels and takes the usual time.
 
+**Ground nobody has seen** (`BattalionCommander.PatrolUnseenGround`, spec: "patrols sent to ground nobody has
+seen"). The battalion commander keeps a coarse map of when his men last had each patch of ground in view
+(`Battalion.Seen`, 50 m squares, `seenCell`). His own men are always on his map, so at each look every square within
+150 m of one of his fit men (`seenRadius`) counts as seen now. This is a rough reach, not a sight line: a man behind a
+wall is taken to see round him as well as one on a crest. When a patrol is due and there is **no suspected or faded
+group to look at**, he picks the square that:
+
+- none of his men have had in view for 10 minutes (`unseenAfter`), or ever;
+- is within 500 m (`patrolRange`) of a company that may send a patrol (the same rules as above: holding or in
+  reserve, and no enemy seen close in front of it lately);
+- is open ground a man can walk to, and not near an enemy group he already knows of (those have their own patrols);
+- is closest to the places he doesn't hold (key points held by the enemy or by nobody he knows of, and the enemy HQ),
+  counting the walk from the company too.
+
+So patrols push towards the ground that matters and into the gaps between companies, never along a line. He logs
+"Sends a patrol from A Company to look at ground nobody has seen near the village." The square counts as seen at
+once, so the next patrol goes somewhere else. The patrol itself is the same as any other (below).
+
 **The patrol** (`CompanyCommander.Patrols.cs`). A patrol order doesn't replace what the company is doing. The
 company commander picks one squad: at least 5 fit men (`patrol.minMen`), not broken, not in a fight, not his
 reserve or support squad, the nearest to the place. It goes on **return fire only**, so it looks rather than starts
@@ -56,7 +74,8 @@ Whatever it saw goes up in the normal reports, so the group is confirmed (with a
 
 ## Where in the code
 - `sim/GroundWar.Sim/AI/BattalionCommander.Strength.cs`: `UpdateEnemyGroups` (confirmed, seen empty),
-  `EnemyStrengthAt` (suspected weight), `SendPatrols`.
+  `EnemyStrengthAt` (suspected weight), `SendPatrols`, `CanPatrolFrom`, `PatrolUnseenGround`, `UpdateSeenGround`.
+- `sim/GroundWar.Sim/Units/Battalion.cs`: `SeenGround`, `Battalion.Seen`.
 - `sim/GroundWar.Sim/AI/BattalionCommander.cs`: calls `SendPatrols`; artillery only on confirmed enemy.
 - `sim/GroundWar.Sim/AI/CompanyCommander.Patrols.cs`: `SendPatrol`, `WatchPatrol`.
 - `sim/GroundWar.Sim/Units/Battalion.cs`: `EnemyGroup.Confirmed`, `PatrolledAt`; `Units/Company.cs`: `CompanyPatrol`.
@@ -65,7 +84,8 @@ Whatever it saw goes up in the normal reports, so the group is confirmed (with a
 ## How to tune
 `data/rules.json`, `"strength"`: `confirmedConfidence` (0.5), `suspectedWeight` (0.5), `fadedAfter` (150 s),
 `patrolInterval` (120 s), `patrolRange` (500 m), `patrolRepeat` (300 s), `patrolQuiet` (120 s), `clearRadius`
-(35 m), `clearAfter` (20 s). `"patrol"`: `minMen` (5), `arriveRadius` (25 m), `timeLimit` (360 s).
+(35 m), `clearAfter` (20 s); ground nobody has seen: `patrolUnseen` (true; false turns it off), `unseenAfter` (600 s),
+`seenCell` (50 m), `seenRadius` (150 m). `"patrol"`: `minMen` (5), `arriveRadius` (25 m), `timeLimit` (360 s).
 
 ## How to test
 `dotnet test sim/GroundWar.Sim.Tests --filter PatrolTests`: heard-only is suspected and counts for half until
@@ -77,9 +97,23 @@ In the game, run the battalion battle and watch the log for "Sends a patrol", "g
 and "struck off the map".
 
 ## Results
-BATTALION_RESULTS
+Patrols to ground nobody has seen (November 2026):
+
+| | Before | After |
+|---|---|---|
+| Realism suite (100 battles each) | 51 of 60 | 51 of 60, the same battles |
+| 1,000-a-side stress test | 11x real time | 11x real time, the same battle |
+| Battalion battle, seeds 1 to 6: Blue wins | 2 | 3 |
+
+Only the battalion battle has battalion commanders, so nothing else changes. In it, a commander sends a patrol to
+unseen ground two or three times an hour, between the patrols to heard and faded groups (seed 3: Blue's at 25 and
+31 minutes). Four of the six battles came out differently. Blue 2 to 3 of 6 is within chance, so no claim is made
+that it helps the attacker.
 
 ## Not done yet
 - Squads already weigh a heard contact at 0.3 against 1 for a sighting when they aim covering fire, and only ever
   fire aimed shots at men they see.
-- No patrols to places nobody knows anything about (reconnaissance ahead of an attack).
+- The "seen" map is a reach round each man, not real sight lines, and the enemy's own picture is not used: ground
+  counts as seen when one of his men stood near it, whatever was in the way.
+- Patrols to unseen ground come only from a battalion commander (the battalion battle). Company commanders on their
+  own don't send them yet.

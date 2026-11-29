@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: supply, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: patrols to unseen ground, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -474,7 +474,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
 | "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3). Rules of engagement (fire at will, return fire, hold fire) on a squad, set in the scenario | Not "firing at me" specifically; no AI commander sets rules of engagement yet |
 | Leash parts, shared company order | Squads move to and hold positions; company tracks phases | No notice distance, dead zone or recall delay; no shared order |
-| Enemy groups, retreat check, "go and look" | The battalion commander clusters sightings into enemy groups and calls off an attack whose odds fall below 0.8 to 1 ([Strength map](../systems/strength-map.md)) | Built: patrols go to suspected and faded groups, and a spot seen empty is cleared ([Patrols](../systems/patrols.md)) |
+| Enemy groups, retreat check, "go and look" | The battalion commander clusters sightings into enemy groups and calls off an attack whose odds fall below 0.8 to 1 ([Strength map](../systems/strength-map.md)) | Built: patrols go to suspected and faded groups, and a spot seen empty is cleared; with nothing to look at, to ground none of his men have had in view ([Patrols](../systems/patrols.md)). "Seen" is a reach round each man, not sight lines |
 | Contact always on time, cosmetic stream | Squads in Contact always think on time; men in Alert and Quiet squads share a per-tick budget and take turns ([Activity LOD](../systems/activity-lod.md)). Sounds and effects in Godot use Godot's own random numbers, never the battle's | None |
 | R.U.S.E.-sized maps | Maps 3 to 5 km; each squad is at Contact, Alert or Quiet, chosen from the battle, and men in quiet squads look and think less often; a quiet squad on the move marches as one block around its sergeant, with no senses for each man ([Activity LOD](../systems/activity-lod.md)); one battlefield grid for paths; one map-table zoom switch | Vehicles and guns don't join the block; one zoom rung instead of four. The map bake, commander routes on areas and roads, squad routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)). Squad leaders plan their moves on it ([Squad routes](../systems/squad-routes.md)); company commanders give march routes on the commander level and men march faster on roads ([Commander routes](../systems/commander-routes.md)) |
 | Fear weight per weapon, artillery | Each weapon sets its own fear for near misses (`data/weapons.json`); mortar and shell bursts frighten men out to 30 and 45 m. Men hear rounds coming (shells 2.5 s, mortar bombs 1.2 s ahead) and most drop flat, halving the harm from the blast; the first rounds catch men by surprise ([Battalion support](../systems/support-fire.md)). A test checks that a mortar barrage pins far more men than it hits | Built |
