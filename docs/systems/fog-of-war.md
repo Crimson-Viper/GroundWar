@@ -8,7 +8,9 @@ live, always, and the enemy only as their side has spotted them.
 
 ## How it works
 - **Sightings** (`Units/SideKnowledge.cs`, class `Contact`): enemy id, last seen position, when, and how sure
-  (1.0 = seen with own eyes, 0.5 = a guess from a muzzle flash). Not where he is now: where he *was*.
+  (1.0 = seen with own eyes, 0.5 = a guess from a muzzle flash, 0.3 = heard). Not where he is now: where he *was*.
+- **Hearing** (November 2026): gunfire within 500 to 900 m and men running or tanks moving close by give a squad a
+  rough guess of where the enemy is, never a sighting. See [Hearing and holding fire](hearing-and-holding-fire.md).
 - **Each squad has its own knowledge** (`Group.Knowledge`), filled by its own men's eyes (`Battle.Report`).
 - **HQ's picture** (milestone 4): in a scenario with an HQ, the side's commander (and the player) only knows what
   squads' reports have brought in, late. See [Messages and delay](messages-and-delay.md). Without an HQ, the side keeps a
@@ -16,7 +18,7 @@ live, always, and the enemy only as their side has spotted them.
 - **Sharing:** squads within 80 m swap sightings each time their leader thinks (`SquadBrain.ShareWithNeighbours`):
   they can shout to each other. A squad far away from the fight doesn't know what the squad in contact can see.
 - **Forgetting:** a sighting not refreshed for 30 s is dropped (`perception.contactMemory`). A man known to be down is forgotten at once.
-- **Nothing in the AI reads the true enemy positions** except soldiers' eyes (`Battle.Perceive`). Squad plans,
+- **Nothing in the AI reads the true enemy positions** except soldiers' eyes (`Battle.Perceive`) and ears (`Battle.Hearing.cs`, always with an error). Squad plans,
   targets and cover choice all work from sightings.
 
 ## What the player sees

@@ -113,11 +113,14 @@ public sealed class SoldierBrain
         Core.Profile.Lap("think.cover", ct);
 
         bool hasAmmo = s.Magazine > 0 || s.SpareMagazines > 0;
+        // Holding fire (an ambush, or the squad's rules of engagement): nobody shoots. See Battle.Hearing.cs.
+        bool mayFire = hasAmmo && !s.Group.HoldingFire;
         // 3. Shoot back.
-        if (s.Target != null && hasAmmo && s.Suppression < Mr.SuppressionNoFire)
+        if (s.Target != null && mayFire && s.Suppression < Mr.SuppressionNoFire)
             Consider(Option.Engage, 55f + 15f * curProt + (s.Weapon.IsMachineGun ? 5f : 0f), SoldierAction.Engage);
         // 3b. Nobody in sight, but the squad wants fire on a spot where the enemy was seen.
-        else if (s.FireAt is Vector2 area && hasAmmo && s.Suppression < Mr.SuppressionNoFire && AreaFireOk(s, area))
+        // (Not when he is down to his last rounds: he saves them for men he can see.)
+        else if (s.FireAt is Vector2 area && mayFire && !_b.LowOnAmmo(s) && s.Suppression < Mr.SuppressionNoFire && AreaFireOk(s, area))
             Consider(Option.AreaFire, 50f + 10f * curProt + (s.Weapon.IsMachineGun ? 8f : 0f), SoldierAction.Engage);
 
         // 4. Go where the squad leader wants him.
@@ -169,7 +172,7 @@ public sealed class SoldierBrain
     {
         if (s.IsMoving && s.Action == SoldierAction.TakeCover) return;
         bool headsDown = s.Danger > s.Tolerance * Rr.HeadsDownRatio || s.Suppression >= Mr.SuppressionNoFire;
-        bool canShoot = !headsDown && s.Target != null && (s.Magazine > 0 || s.SpareMagazines > 0);
+        bool canShoot = !headsDown && s.Target != null && (s.Magazine > 0 || s.SpareMagazines > 0) && !s.Group.HoldingFire;
 
         if (curProt >= Rr.GoodCover)
         {
@@ -317,6 +320,7 @@ public sealed class SoldierBrain
         if (_threats.Count > 0) s.Facing = Geo.SafeNormalize(_threats[0] - s.Position, s.Facing);
         SetStationaryStance(s);
         string why = s.Magazine == 0 && s.SpareMagazines == 0 ? "Out of ammunition"
+            : s.Group.HoldingFire && (realThreats || s.VisibleEnemies.Count > 0) ? s.Group.HoldFireReason
             : !realThreats ? (IsHolding(s) ? "In position, watching" : "Waiting")
             : s.VisibleEnemies.Count == 0 ? "Can't see the enemy from here"
             : curProt > 0.5f ? "Keeping his head down" : "Holding";
@@ -457,6 +461,7 @@ public sealed class SoldierBrain
     {
         Soldier? best = null;
         float bestScore = 0f;
+        bool lowAmmo = _b.LowOnAmmo(s);
         foreach (var e in s.VisibleEnemies)
         {
             if (!e.IsActive) continue;
@@ -464,6 +469,7 @@ public sealed class SoldierBrain
             if (!e.IsTank && s.Weapon.AntiTankOnly) continue;  // a bazooka is saved for tanks
             float d = Vector2.Distance(s.Position, e.Position);
             if (d > s.Weapon.Range) continue;
+            if (lowAmmo && _b.HitChance(s, e) < _b.Rules.FireDiscipline.LowAmmoMinHitChance) continue; // not worth a round
             if (_b.FriendNear(s, e.Position, 4f)) continue; // don't shoot into a melee with your mates
             float threat = e.Weapon.Threat * (e.IsLeader ? 1.5f : 1f) * (_b.Time - e.LastFiredTime < 3f ? 1.3f : 1f);
             if (e.MoraleState == MoraleState.Broken) threat *= 0.5f;

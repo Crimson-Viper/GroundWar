@@ -10,6 +10,8 @@ public sealed class Rules
     public CombatRules Combat { get; set; } = new();
     public MoraleRules Morale { get; set; } = new();
     public RiskRules Risk { get; set; } = new();
+    public HearingRules Hearing { get; set; } = new();
+    public FireDisciplineRules FireDiscipline { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -169,6 +171,50 @@ public sealed class MoraleRules
     public float AloneRadius { get; set; } = 15f;
     public float NoAmmoDrainPerSecond { get; set; } = 0.5f;
     public float QuietSuppression { get; set; } = 10f;
+}
+
+/// <summary>Hearing: gunfire and movement give a rough position, never a sighting.
+/// See docs/systems/hearing-and-holding-fire.md.</summary>
+public sealed class HearingRules
+{
+    /// <summary>How far a squad hears a rifle, a machine gun, and a heavy weapon (bazooka, anti-tank rifle).</summary>
+    public float RifleRange { get; set; } = 500f;
+    public float MachineGunRange { get; set; } = 800f;
+    public float HeavyRange { get; set; } = 900f;
+    /// <summary>A shooter is heard at most once every this many seconds (one burst, not every round).</summary>
+    public float ShotInterval { get; set; } = 2f;
+    /// <summary>The guessed position is off by about this many metres, plus this share of the distance.</summary>
+    public float ErrorBase { get; set; } = 5f;
+    public float ErrorPerMetre { get; set; } = 0.08f;
+    /// <summary>How sure a heard position is (a sighting is 1.0, a muzzle flash 0.5).</summary>
+    public float Confidence { get; set; } = 0.3f;
+    /// <summary>Men running (not walking or crawling) are heard this close; tanks this close whenever they move.</summary>
+    public float RunningRange { get; set; } = 40f;
+    public float TankRange { get; set; } = 300f;
+}
+
+/// <summary>Holding fire: ambushes, rules of engagement and saving the last rounds.
+/// See docs/systems/hearing-and-holding-fire.md.</summary>
+public sealed class FireDisciplineRules
+{
+    /// <summary>A hidden squad holding ground opens fire when an enemy it can see comes this close.</summary>
+    public float AmbushOpenRange { get; set; } = 100f;
+    /// <summary>Share of its men in concealment (woods, hedge, crops) for a squad to count as hidden.</summary>
+    public float ConcealedShare { get; set; } = 0.5f;
+    /// <summary>A spot counts as concealment when it cuts the chance of being seen to this or less.</summary>
+    public float ConcealmentAtMost { get; set; } = 0.7f;
+    /// <summary>The squad counts as spotted if the enemy has seen one of its men this recently.</summary>
+    public float SpottedWindow { get; set; } = 10f;
+    /// <summary>After this long with no shots near it and nobody seeing it, a sprung ambush is set again.</summary>
+    public float ResetQuietTime { get; set; } = 60f;
+    /// <summary>"Hold fire" orders still allow shooting at an enemy this close (self-defence).</summary>
+    public float SelfDefenceRange { get; set; } = 30f;
+    /// <summary>"Return fire" squads shoot for this long after being shot at.</summary>
+    public float ReturnFireWindow { get; set; } = 10f;
+    /// <summary>Under this share of his ammunition left, a man saves rounds: no covering fire, only good shots, slower.</summary>
+    public float LowAmmoShare { get; set; } = 0.3f;
+    public float LowAmmoMinHitChance { get; set; } = 0.06f;
+    public float LowAmmoSlowdown { get; set; } = 1.5f;
 }
 
 /// <summary>Risk tolerance and danger: when self-preservation takes over from orders.

@@ -148,6 +148,8 @@ public sealed class Soldier
     public float NextThink { get; set; }
     public float NextPerceive { get; set; }
     public float LastFiredTime { get; set; } = -999f;
+    /// <summary>When the enemy last heard him fire (hearing is once per burst, see Battle.Hearing.cs).</summary>
+    public float LastHeardTime { get; set; } = -999f;
     public float LastSuppressedTime { get; set; } = -999f;
     public float LastShotAtTime { get; set; } = -999f;
     public Vector2 LastShotFrom { get; set; }

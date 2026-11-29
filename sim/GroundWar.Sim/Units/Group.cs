@@ -34,6 +34,9 @@ public enum SquadNerve { Steady, Shaken, Wavering, Broken }
 
 public enum TeamRole { Gun, Rifle }
 
+/// <summary>Rules of engagement a commander puts on an order (spec Default). See docs/systems/hearing-and-holding-fire.md.</summary>
+public enum FireRule { FireAtWill, ReturnFire, HoldFire }
+
 /// <summary>Half a squad. WW2 squads split into a gun team (around the light machine gun) and a rifle team.</summary>
 public sealed class Team
 {
@@ -82,6 +85,18 @@ public sealed class Group
     public int StartStrength { get; set; }
     /// <summary>Share of the squad killed, wounded, routed or broken (updated every tick). Lowers each man's risk tolerance.</summary>
     public float LossShare { get; set; }
+    /// <summary>Middle of the squad's fighting men, worked out once a tick.</summary>
+    public Vector2 Center { get; set; }
+    /// <summary>Rules of engagement on its order: fire at will (normal), return fire only, hold fire.</summary>
+    public FireRule FireRule { get; set; } = FireRule.FireAtWill;
+    /// <summary>The squad is holding its fire right now (an ambush, or its rules of engagement). Its men don't shoot.</summary>
+    public bool HoldingFire { get; set; }
+    /// <summary>Why it is holding fire, in plain words, for the soldiers' thoughts.</summary>
+    public string HoldFireReason { get; set; } = "";
+    /// <summary>A hidden squad's ambush has been sprung (it opened fire); it stays sprung until things go quiet.</summary>
+    public bool AmbushSprung { get; set; }
+    /// <summary>Its loss share at the last fire-discipline check: a man going down springs an ambush.</summary>
+    internal float FireCheckLoss { get; set; }
 
     // The squad's nerve as a unit (see Battle.Cohesion.cs)
     /// <summary>0 to 100: how well the squad is holding together.</summary>
