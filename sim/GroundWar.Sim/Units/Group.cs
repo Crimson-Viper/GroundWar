@@ -80,6 +80,8 @@ public sealed class Group
     public Soldier? Leader { get; set; }
     public bool HasBroken { get; set; }
     public int StartStrength { get; set; }
+    /// <summary>Share of the squad killed, wounded, routed or broken (updated every tick). Lowers each man's risk tolerance.</summary>
+    public float LossShare { get; set; }
 
     // The squad's nerve as a unit (see Battle.Cohesion.cs)
     /// <summary>0 to 100: how well the squad is holding together.</summary>

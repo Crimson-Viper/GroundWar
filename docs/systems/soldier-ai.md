@@ -14,6 +14,9 @@ A man thinks every 0.4 s while in a fight and about every 1 s when nothing is go
 Each time:
 
 1. **Broken?** He runs for his squad's rally point and lies low there (or off the field if there is nowhere to stop), and nothing else matters. See [Morale and suppression](morale-and-suppression.md).
+1b. **Danger past his tolerance?** Self-preservation takes over and the options below are skipped: he goes to
+   ground in good cover, crawls to better cover within 8 m, falls back to cover behind him, or freezes flat,
+   depending on where he is. See [Risk tolerance](risk-tolerance.md). (A man in an assault keeps going a little longer.)
 2. **Pick a target** (`PickTarget`): among enemies he can see and reach, score = how dangerous the enemy is (his weapon's
    `threat`, ×1.5 for a sergeant, ×1.3 if he's firing right now, halved if he's running away) × chance to hit him ×
    a bonus for being close. He sticks with his current target (×1.3), and never fires where a friend is within 4 m of the enemy.
@@ -26,7 +29,7 @@ Each time:
 | Assault (follow orders) | 88 | His squad is assaulting |
 | Follow orders (move) | 66–72 | His squad wants him somewhere else |
 | Run for cover | 60–115 | Cover nearby is clearly better than where he is, more so under fire |
-| Fire at an enemy | 55–70 | He can see one, has ammo and isn't pinned; more if he's already in cover |
+| Fire at an enemy | 55–70 | He can see one, has ammo and suppression is under 80; more if he's already in cover |
 | Covering fire | 50–68 | No enemy in sight, but his squad wants fire on a spot where one was seen |
 | Dig a foxhole | 40 | His squad is holding, he's in place, nothing is happening (see [Map and cover](map-and-cover.md)) |
 | Idle | 10 | Nothing better: stay put, face the threat, watch |
@@ -53,4 +56,5 @@ Click a soldier: the right panel shows his action, thought, cover, ammo and targ
 thought above his head. **L** shows aim and path lines. The log (bottom left) shows the selected soldier's changes of mind.
 
 ## Tests
-`SquadTests.cs`, `BattleTests.cs` (soldiers use cover under fire, broken men run for the rear, suppression fades).
+`SquadTests.cs`, `BattleTests.cs` (soldiers use cover under fire, broken men run for the rear, suppression fades),
+`RiskToleranceTests.cs` (survival mode and its reactions).

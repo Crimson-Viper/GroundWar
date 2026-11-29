@@ -236,7 +236,8 @@ public partial class Hud : CanvasLayer
                 t.AppendLine($"Squad nerve: {s.Group.Nerve} ({s.Group.Cohesion:0}){(s.Group.Flanked ? "  FLANKED" : "")}{(s.Group.CutOff ? "  CUT OFF" : "")}");
             if (s.IsActive)
             {
-                t.AppendLine($"Morale: {s.Morale:0} / {s.StartMorale:0}  ({s.MoraleState})");
+                t.AppendLine($"Danger {s.Danger:0} vs tolerance {s.Tolerance:0}  ({s.MoraleState})");
+                t.AppendLine($"Nerve: {s.Nerve:0} / bravery {s.Bravery:0}");
                 t.AppendLine($"Suppression: {s.Suppression:0}");
                 t.AppendLine($"Action: {s.Action}");
                 t.AppendLine($"Thinking: {s.Thought}");

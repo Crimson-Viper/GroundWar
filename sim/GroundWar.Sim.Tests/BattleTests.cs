@@ -15,7 +15,7 @@ public class BattleTests
         {
             Assert.Equal(a.Soldiers[i].Position, b.Soldiers[i].Position);
             Assert.Equal(a.Soldiers[i].Status, b.Soldiers[i].Status);
-            Assert.Equal(a.Soldiers[i].Morale, b.Soldiers[i].Morale);
+            Assert.Equal(a.Soldiers[i].Nerve, b.Soldiers[i].Nerve);
         }
     }
 
@@ -73,7 +73,7 @@ public class BattleTests
         battle.Step();
         var s = battle.Soldiers.First(x => x.Side == Side.Blue);
         float startX = s.Position.X;
-        s.Morale = 5;
+        s.Nerve = 5;
         for (int i = 0; i < 50; i++) battle.Step();
         Assert.Equal(MoraleState.Broken, s.MoraleState);
         Assert.Equal(SoldierAction.Flee, s.Action);

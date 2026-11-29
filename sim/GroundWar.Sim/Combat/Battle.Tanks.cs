@@ -25,8 +25,8 @@ public sealed partial class Battle
             MainGun = gun,
             Vehicle = v,
             Skill = Rng.Range(Rules.Soldier.SkillMin, Rules.Soldier.SkillMax),
-            StartMorale = 100f,
-            Morale = 100f,
+            Bravery = 100f,
+            Nerve = 100f,
             Position = pos,
             Facing = group.Facing,
             TurretFacing = group.Facing,
@@ -231,8 +231,8 @@ public sealed partial class Battle
                 _knowledge[(int)shooter.Side].Forget(tank.Id);
                 foreach (var g in _groups) if (g.Side == shooter.Side) g.Knowledge.Forget(tank.Id);
                 // Seeing your tank brew up is a blow; seeing theirs is a lift.
-                foreach (var f in Hash.Near(tank.Side, tank.Position, 60f)) if (f.IsActive) f.Morale -= Rules.Morale.FriendKilled;
-                foreach (var f in Hash.Near(shooter.Side, tank.Position, 150f)) if (f.IsActive) f.Morale = MathF.Min(f.StartMorale, f.Morale + 10f);
+                foreach (var f in Hash.Near(tank.Side, tank.Position, 60f)) if (f.IsActive) f.Nerve -= Rules.Morale.FriendKilled;
+                foreach (var f in Hash.Near(shooter.Side, tank.Position, 150f)) if (f.IsActive) f.Nerve = MathF.Min(f.Bravery, f.Nerve + 10f);
                 BailOut(tank, brewedUp: true);
             }
             else if (roll < v.KnockOutChance + v.ImmobiliseChance && !tank.Immobilised)

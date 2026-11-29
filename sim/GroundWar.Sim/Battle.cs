@@ -165,7 +165,8 @@ public sealed partial class Battle
         var sr = Rules.Soldier;
         Vector2 pos = center + new Vector2(Rng.Range(-0.5f, 0.5f) * size.X, Rng.Range(-0.5f, 0.5f) * size.Y);
         pos = Map.Nav.NearestWalkable(Map.Clamp(pos, 2f));
-        float morale = Math.Clamp(Rng.Range(sr.MoraleMin, sr.MoraleMax) + moraleBonus, 1f, 100f);
+        float bravery = Math.Clamp(sr.BraveryMean + sr.BraverySpread * Rng.Bell(), sr.BraveryMin, sr.BraveryMax);
+        bravery = Math.Clamp(bravery + moraleBonus, 1f, 100f);
         var s = new Soldier
         {
             Id = _soldiers.Count,
@@ -173,8 +174,8 @@ public sealed partial class Battle
             Group = group,
             Weapon = weapon,
             Skill = Rng.Range(sr.SkillMin, sr.SkillMax),
-            StartMorale = morale,
-            Morale = morale,
+            Bravery = bravery,
+            Nerve = bravery,
             Position = pos,
             Facing = group.Facing,
             Magazine = weapon.MagazineSize,
@@ -214,8 +215,8 @@ public sealed partial class Battle
         if (initial)
         {
             // The sergeant is a little steadier than his men.
-            s.StartMorale = Math.Min(100f, s.Morale + Rules.Soldier.LeaderMoraleBonus);
-            s.Morale = s.StartMorale;
+            s.Bravery = Math.Min(100f, s.Nerve + Rules.Soldier.LeaderBraveryBonus);
+            s.Nerve = s.Bravery;
         }
         else
         {
@@ -281,6 +282,12 @@ public sealed partial class Battle
         }
         if (Tick % 5 == 0) CarryCrews();
         t0 = Profile.Lap("move", t0);
+        foreach (var g in _groups)
+        {
+            int fit = 0;
+            foreach (var m in g.Members) if (m.IsEffective) fit++;
+            g.LossShare = g.StartStrength > 0 ? Math.Clamp(1f - fit / (float)g.StartStrength, 0f, 1f) : 0f;
+        }
         foreach (var s in _soldiers) if (s.IsActive && !s.IsTank) UpdateMorale(s);
         t0 = Profile.Lap("morale", t0);
         UpdateGroups();
@@ -350,7 +357,7 @@ public sealed partial class Battle
                 g.HasBroken = true;
                 Note(g, $"{g.Name} ({g.Side}) is breaking!", LogKind.Key);
                 foreach (var m in g.Members)
-                    if (m.IsActive && m.MoraleState != MoraleState.Broken) m.Morale -= Rules.Morale.GroupBrokenShock;
+                    if (m.IsActive && m.MoraleState != MoraleState.Broken) m.Nerve -= Rules.Morale.GroupBrokenShock;
             }
         }
         UpdateCohesion();

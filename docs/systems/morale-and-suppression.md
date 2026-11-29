@@ -5,7 +5,14 @@ Two numbers on every soldier that decide how willing he is to fight. Code: `sim/
 plus the morale hits in `Battle.Combat.cs`. Tuning: `data/rules.json` → `morale`.
 
 - **Suppression** (0–100) is short-term fear: bullets passing close right now. It rises fast and fades fast.
-- **Morale** (starts 60–85, sergeants +10) is longer-term nerve. It drops with bad events and recovers slowly.
+- **Nerve** (called morale before November 2026; starts at the man's built-in **bravery**, about 72 on average,
+  sergeants +10) is longer-term. It drops with bad events and recovers slowly.
+
+Since the core AI spec work (November 2026), neither number decides on its own whether a man is pinned. Nerve feeds
+his **risk tolerance**, suppression feeds the **danger** he is in, and he is pinned when danger passes tolerance.
+That comparison, and what a man does when he is pinned, is on its own page: [Risk tolerance](risk-tolerance.md).
+In the code the field is `Soldier.Nerve` (was `Morale`) and `Soldier.Bravery` (was `StartMorale`); the rules
+section is still called `morale`.
 
 ## Why
 The game's battles should be won by breaking the enemy's will, the way real small-unit fights mostly were, not by
@@ -15,10 +22,10 @@ while the other moves.
 ## States
 | State | When | Effect |
 |---|---|---|
-| Steady | Normal | Fights normally |
-| Shaken | Morale < 50 or suppression ≥ 35 | Shoots worse |
-| Pinned | Morale < 32 or suppression ≥ 55 | Won't advance; stays put or crawls |
-| Broken | Morale < 18 | Runs for the rear and ignores orders; leaves the map if he gets there ("fled") |
+| Steady | Danger under 0.6 × tolerance | Fights normally |
+| Shaken | Danger over 0.6 × tolerance, or nerve < 50 | Shoots worse |
+| Pinned | Danger over tolerance (see [Risk tolerance](risk-tolerance.md)), or suppression ≥ 80 | Survival mode: goes to ground, crawls to cover, falls back to cover behind him, or freezes, depending on where he is |
+| Broken | Nerve < 18 | Runs for the rear and ignores orders; leaves the map if he gets there ("fled") |
 
 Above 80 suppression a man can't fire at all and just hugs the ground.
 
@@ -26,7 +33,7 @@ Above 80 suppression a man can't fire at all and just hugs the ground.
 **Suppression** comes from near misses (see [Spotting and shooting](spotting-and-shooting.md)). After 2 s with no
 new near misses it fades by 8 a second.
 
-**Morale goes down:**
+**Nerve goes down:**
 | Event | Amount |
 |---|---|
 | Each point of suppression | −0.05 |
@@ -36,7 +43,7 @@ new near misses it fades by 8 a second.
 | Alone (no friend within 15 m) | −0.3 a second |
 | Out of ammunition | −0.5 a second |
 
-**Morale goes up** (only while suppression is under 10):
+**Nerve goes up** (only while suppression is under 10):
 | Situation | Per second |
 |---|---|
 | Always | +0.4 |
@@ -46,7 +53,7 @@ new near misses it fades by 8 a second.
 
 It never goes above where he started.
 
-**Rallying:** a broken man rallies once his morale is back above 40 and no known enemy is within 80 m. If his
+**Rallying:** a broken man rallies once his nerve is back above 40 and no known enemy is within 80 m. If his
 whole squad has broken he rallies with the squad instead (below).
 
 **Where a broken man runs to.** Not straight off the map any more. He runs for his squad's **rally point**: a spot

@@ -14,7 +14,8 @@ public enum CrewRole { None, Commander, Gunner, Loader, Driver, BowGunner }
 
 public enum Stance { Standing, Crouched, Prone }
 
-/// <summary>Steady, then Shaken (slower, less accurate), Pinned (won't advance), Broken (runs, ignores orders).</summary>
+/// <summary>Steady; Shaken (danger getting near his tolerance: slower, less accurate); Pinned (danger past his
+/// tolerance: staying alive beats orders, see docs/systems/risk-tolerance.md); Broken (nerve gone: runs, ignores orders).</summary>
 public enum MoraleState { Steady, Shaken, Pinned, Broken }
 
 public enum SoldierAction { Idle, TakeCover, Engage, Advance, HugCover, Flee, Dig }
@@ -31,7 +32,8 @@ public sealed class Soldier
     public Group Group { get; init; } = null!;
     public WeaponDef Weapon { get; init; } = null!;
     public float Skill { get; set; }
-    public float StartMorale { get; set; }
+    /// <summary>Built-in bravery: the most nerve he can have. Some men are braver than others.</summary>
+    public float Bravery { get; set; }
     public bool IsLeader { get; set; }
 
     public string Label => $"{(Side == Side.Blue ? 'B' : 'R')}{Id}";
@@ -83,7 +85,25 @@ public sealed class Soldier
     public bool IsEffective => Status == SoldierStatus.Active && MoraleState != MoraleState.Broken;
 
     // Mind
-    public float Morale { get; set; }
+    /// <summary>His nerve: starts at his bravery, knocked down by what happens around him (friends hit, near misses,
+    /// his leader killed), recovers in safety. See docs/systems/risk-tolerance.md.</summary>
+    public float Nerve { get; set; }
+    /// <summary>How much danger he will take before staying alive beats his orders: nerve, plus a leader nearby,
+    /// less his squad's losses and running out of ammunition. Worked out every tick.</summary>
+    public float Tolerance { get; set; }
+    /// <summary>How much danger he is in right now, from fire, the direction it comes from, his cover, how close
+    /// the enemy is and whether he is alone. Same scale as Tolerance.</summary>
+    public float Danger { get; set; }
+    /// <summary>Shot at by someone his squad didn't know was there: fire counts extra until this time.</summary>
+    public float SurprisedUntil { get; set; } = -999f;
+    /// <summary>Standing in woods or crops (from his last think): he believes he can't be seen.</summary>
+    public bool Concealed { get; set; }
+    /// <summary>His unhurt sergeant or company officer is close by (from his last think).</summary>
+    public bool LeaderNear { get; set; }
+    /// <summary>Distance to the nearest enemy he knows about (from his last think).</summary>
+    public float ThreatDistance { get; set; } = float.MaxValue;
+    /// <summary>Danger over tolerance: self-preservation has taken over (MoraleState.Pinned).</summary>
+    public bool SurvivalMode => MoraleState == MoraleState.Pinned;
     public float Suppression { get; set; }
     public MoraleState MoraleState { get; set; } = MoraleState.Steady;
     public SoldierAction Action { get; set; } = SoldierAction.Idle;
