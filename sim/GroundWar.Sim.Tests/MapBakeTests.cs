@@ -26,8 +26,9 @@ public class MapBakeTests
         Assert.All(bake.MoveCost, c => Assert.Equal(1f, c, 3));
         Assert.All(bake.Openness, o => Assert.Equal(1f, o));
         Assert.Single(bake.Island.Distinct());
-        // 4x4 sectors have 2 * 4 * 3 = 24 shared edges, each one crossing (stored both ways).
-        Assert.Equal(48, bake.Edges.Length);
+        // 4x4 sectors have 2 * 4 * 3 = 24 shared edges and 2 * 3 * 3 = 18 diagonals, each one crossing
+        // (stored both ways).
+        Assert.Equal(84, bake.Edges.Length);
         Assert.True(bake.Connected(new Vector2(5, 5), new Vector2(250, 250)));
     }
 

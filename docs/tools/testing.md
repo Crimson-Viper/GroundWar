@@ -22,6 +22,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `ReplayTests.cs` | Same seed and same player commands give the same battle; the after-action report adds up |
 | `CompanyTests.cs` | The company commander: brief-back, choosing the covered flank, approve and reject, refusing and being overruled, traits, company messages |
 | `MapBakeTests.cs` | The map bake for huge maps: pockets, crossings, islands, ground numbers, saving/loading, stale-bake refusal, repeatability, a 5 km bake |
+| `SquadRouterTests.cs` | Squad routes on the bake: straight over open ground, through the only gap, none into walled-off areas, around woods, away from a known enemy's view; the per-tick route budget |
 | `TerrainTests.cs` | The ground: crests, woods, hedgerows and crops hide and protect as they should; flat maps behave as before |
 | `CohesionTests.cs` | The squad's nerve: losses, surprise and flank fire shake it; squads go to ground, give up, break and rally together |
 | `RealismTests.cs` | The realism report measures properly and doesn't change the battle it watches; each drill is a fight that ends |
@@ -52,7 +53,7 @@ dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/str
 | `--profile` | Print where the time goes each tick |
 | `--realism` | After the table, print the [realism report](../systems/realism-report.md) for the scenario: how the battles were fought, against the targets in `data/realism.json` |
 | `--bake` | Bake every map in `data/maps` (writes `NAME.bake` beside each; skips ones already up to date). See [Huge maps](../systems/map-bake.md) |
-| `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000) and time its bake; `--seed` picks the map |
+| `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake and 200 random squad routes; `--seed` picks the map |
 | `--realism-suite` | Play every scenario listed in `data/realism.json` (30 battles each, or `--battles n`) and print one realism table for all of them |
 
 There is no player in the runner, so in a scenario with battalion commanders the player's battalion is handed over to

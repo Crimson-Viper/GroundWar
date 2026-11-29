@@ -33,7 +33,9 @@ public sealed class BakeSettings
 public readonly record struct BakeNode(int Sector, Vector2 Point, int Cells);
 
 /// <summary>A crossing between two pockets in neighbouring sectors. <see cref="Portal"/> is the middle of the
-/// widest stretch of shared edge; <see cref="Width"/> is how many metres of edge are open in all.</summary>
+/// widest stretch of shared edge; <see cref="Width"/> is how many metres of edge are open in all. A diagonal
+/// crossing (between sectors that only share a corner, all four round it wholly open) has the corner as its portal
+/// and width 0.</summary>
 public readonly record struct BakeEdge(int To, Vector2 Portal, int Width, float Cost);
 
 /// <summary>
@@ -51,7 +53,7 @@ public readonly record struct BakeEdge(int To, Vector2 Portal, int Width, float 
 public sealed class MapBake
 {
     /// <summary>Bump when the bake's contents or meaning change: every saved bake is then rebuilt.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
     private const string Magic = "GWBAKE";
 
     public string MapName { get; private set; } = "";
@@ -407,7 +409,26 @@ public sealed class MapBake
                 int x = s % _b.Width, y = s / _b.Width;
                 if (x + 1 < _b.Width) Link(s, s + 1, 3 * side, 2 * side, vertical: true);
                 if (y + 1 < _b.Height) Link(s, s + _b.Width, side, 0, vertical: false);
+                if (x + 1 < _b.Width && y + 1 < _b.Height)
+                {
+                    LinkDiagonal(s, s + _b.Width + 1, s + 1, s + _b.Width, new Vector2((x + 1) * side, (y + 1) * side));
+                    LinkDiagonal(s + 1, s + _b.Width, s, s + _b.Width + 1, new Vector2((x + 1) * side, (y + 1) * side));
+                }
             }
+
+            // Diagonal crossings, only where all four sectors round the corner are wholly open single pockets, so
+            // routes over open country aren't forced into steps (a staircase of straight crossings is 41% longer
+            // than the diagonal and would bias every choice). Anywhere with walls stays straight-across only.
+            void LinkDiagonal(int sa, int sb, int o1, int o2, Vector2 corner)
+            {
+                if (!Open(sa) || !Open(sb) || !Open(o1) || !Open(o2)) return;
+                int na = first[sa], nb = first[sb];
+                float cost = Vector2.Distance(nodes[na].Point, corner) * _b.MoveCost[sa] +
+                             Vector2.Distance(corner, nodes[nb].Point) * _b.MoveCost[sb];
+                (adj[na] ??= new()).Add(new BakeEdge(nb, corner, 0, cost));
+                (adj[nb] ??= new()).Add(new BakeEdge(na, corner, 0, cost));
+            }
+            bool Open(int sector) => _pockets[sector].Count == 1 && _b.Walkable[sector] == 255;
 
             void Link(int sa, int sb, int offA, int offB, bool vertical)
             {
