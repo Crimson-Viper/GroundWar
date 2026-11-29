@@ -54,6 +54,8 @@ public sealed class CompanyNews
     public float RefusedAt { get; set; } = -999f;
     /// <summary>When it last sent a plan (a brief-back, or word that it's going ahead or changing plan).</summary>
     public float PlanAt { get; set; } = -999f;
+    /// <summary>How ready for an attack it said it was (0 to 1): rested, steady, with ammunition. 1 until it reports.</summary>
+    public float Readiness { get; set; } = 1f;
 }
 
 /// <summary>A group of enemy the battalion commander knows of: sightings close together, taken as one. It keeps its

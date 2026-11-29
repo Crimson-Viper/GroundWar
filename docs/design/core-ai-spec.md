@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: tiredness, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: readiness, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -469,7 +469,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Surprise, concealment, recovery | Fire from an unknown shooter counts double for 4 s; woods and crops ease fear; nerve recovers only when quiet | Smoke doesn't count as concealment |
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | Soldiers keep sightings 30 s; the battalion commander keeps enemy groups on his map 10 minutes after the last report ([Strength map](../systems/strength-map.md)) | Soldiers and company commanders don't remember fixed positions longer |
-| Commander strength map | The battalion commander weighs the enemy at each key point against what he could send, attacks only at his threshold (2 to 1 by default, set by personality), and raises it after each failed attack there ([Strength map](../systems/strength-map.md)) | Company commanders still use their own loss estimate; no equipment or supply in the weighing; no readiness or preparation in the attack decision |
+| Commander strength map | The battalion commander weighs the enemy at each key point against what he could send, attacks only at his threshold (2 to 1 by default, set by personality), and raises it after each failed attack there ([Strength map](../systems/strength-map.md)) | Company commanders still use their own loss estimate; no equipment or supply in the weighing. Readiness (rest, nerve, ammunition) and preparation are in both commanders' attack decisions ([Readiness](../systems/readiness.md)) |
 | Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits ([Standing orders](../systems/standing-orders.md)) only run under a Hold, not as their own tier; company and squad orders aren't kept and resumed after an interruption |
 | Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
 | "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3). Rules of engagement (fire at will, return fire, hold fire) on a squad, set in the scenario | Not "firing at me" specifically; no AI commander sets rules of engagement yet |
@@ -483,5 +483,5 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
 | Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)). The battalion commander's groups are confirmed (seen) or suspected (heard); suspected count for half and never draw artillery ([Patrols](../systems/patrols.md)) | Company commanders don't keep the two apart yet |
 | Point-blank threat first | An enemy within 8 m is a tier of his own, ahead of men firing right now ([Close quarters](../systems/close-quarters.md)) | Built |
-| Attacks run out of steam, supply caps readiness | Every man tires marching, more running and assaulting, more again taking ground, and rests slowly; tired men shoot worse and give up sooner; a squad worn out stops its attack where it is ([Tiredness](../systems/tiredness.md)) | No supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
+| Attacks run out of steam, supply caps readiness | Companies report readiness and a spent company is not sent in ([Readiness](../systems/readiness.md)). Every man tires marching, more running and assaulting, more again taking ground, and rests slowly; tired men shoot worse and give up sooner; a squad worn out stops its attack where it is ([Tiredness](../systems/tiredness.md)) | No supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
 | Positions deepen while held | Foxholes are dug during the battle ([Map and cover](../systems/map-and-cover.md)) | Positions don't deepen over time |

@@ -142,6 +142,9 @@ public sealed partial class CompanyCommander
         if (c.CommanderDown) return;
         // "Go and look" is a side task: one squad goes, and whatever he is doing otherwise carries on.
         if (o.Kind == OrderKind.Patrol) { SendPatrol(c, o.Objective); return; }
+        // Preparation pays: how long it has been settled counts for this order; the new order starts the clock again.
+        c.Preparation = _b.Preparation(c);
+        c.SettledSince = Time;
         bool insisted = c.RefusedOrder != null && c.RefusedOrder.Kind == o.Kind && Vector2.Distance(c.RefusedOrder.Objective, o.Objective) < 25f;
         c.CurrentOrder = o;
         c.Insisted = insisted;
@@ -202,7 +205,17 @@ public sealed partial class CompanyCommander
             _b.SendUp(c, "no squads left fit to carry out the order", MessageKind.Failed, null, withContacts: false);
             return;
         }
+        // Changing the plan again and again throws the preparation away.
+        if (replan) c.Preparation = 0f;
+        if (o.Kind == OrderKind.Attack && c.Preparation > 0f)
+            foreach (var p in c.Options) p.ExpectedLoss *= 1f - _b.Rules.Readiness.PrepLossCut * c.Preparation;
         var best = c.Options[0];
+        // Readiness, not only odds: a spent company is not thrown in, however good the plan.
+        if (o.Kind == OrderKind.Attack && !c.Insisted && _b.Rules.Readiness.Enabled && _b.Readiness(c) < _b.Rules.Readiness.CompanyMinimum)
+        {
+            RefuseSpent(c, o);
+            return;
+        }
         if (o.Kind is OrderKind.Attack or OrderKind.Advance && !c.Insisted && IsDeathTrap(c, best))
         {
             Refuse(c, o, best, replan);
@@ -251,6 +264,33 @@ public sealed partial class CompanyCommander
         PlanKind.Suppress => "covering fire",
         _ => "fall back",
     };
+
+    /// <summary>The company is in no state to attack: say why (tired, shaken, short of ammunition) and hold.</summary>
+    private void RefuseSpent(Company c, Order o)
+    {
+        float r = _b.Readiness(c);
+        var why = new List<string>();
+        float tired = 0f, nerve = 0f, ammo = 0f; int n = 0;
+        foreach (var g in c.Squads) foreach (var m in g.Members)
+        {
+            if (!m.IsEffective || m.IsTank) continue;
+            n++; tired += m.Fatigue; nerve += m.Bravery > 0f ? m.Nerve / m.Bravery : 1f; ammo += Battle.AmmoShare(m);
+        }
+        if (n > 0)
+        {
+            if (tired / n > 40f) why.Add("the men are worn out");
+            if (nerve / n < 0.6f) why.Add("their nerves are gone");
+            if (ammo / n < 0.4f) why.Add("we're short of ammunition");
+        }
+        string reason = why.Count > 0 ? string.Join(", ", why) : "the company is spent";
+        c.State = CompanyState.Refused;
+        c.RefusedOrder = o;
+        c.Plan = new CompanyPlan { Kind = PlanKind.WaitForSupport, Summary = "Hold and rest" };
+        c.RefusalReason = $"not fit to attack: {reason} (readiness {r * 100:0}%)";
+        _b.Note(c.HqGroup, $"{c.CommanderName}: \"We can't attack: {reason}.\" (readiness {r * 100:0}%)", LogKind.Key);
+        _b.SendUp(c, $"refuse: not fit to attack, {reason}", MessageKind.Refusal, null, withContacts: true);
+        c.Status = StatusText(c);
+    }
 
     private bool IsDeathTrap(Company c, CompanyPlan p) =>
         p.ExpectedLoss > DeathTrapThreshold(c.Traits, R) || p.Success < R.DeathTrapSuccess;
