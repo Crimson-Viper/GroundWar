@@ -208,6 +208,7 @@ public sealed partial class Battle
         t.Thought = killed ? "Killed" : "Wounded";
         t.BurstRemaining = 0;
         ReleaseCover(t);
+        if (!killed) WoundedCrawl(t, shooter.Position);
         shooter.Hits++;
         _casualties.Add(new CasualtyEvent(t.Id, shooter.Id, killed));
         _knowledge[(int)shooter.Side].Forget(t.Id);
@@ -234,5 +235,21 @@ public sealed partial class Battle
     {
         if (s.Cover != null && s.Cover.ClaimedBy == s.Id) s.Cover.ClaimedBy = -1;
         s.Cover = null;
+    }
+
+    /// <summary>A wounded man stops fighting and seeks cover (spec Default): if there is clearly better cover
+    /// against the man who hit him within a few metres, he crawls to it, slowly. See docs/systems/standing-orders.md.</summary>
+    internal void WoundedCrawl(Soldier t, Vector2 from)
+    {
+        var sr = Rules.Standing;
+        float here = Map.ProtectionAt(t.Position, from);
+        Vector2? best = null;
+        float bestProt = here + 0.2f;
+        foreach (var c in Map.CoverNear(t.Position, sr.WoundedCrawlRadius))
+        {
+            float p = Map.ProtectionAt(c.Position, from);
+            if (p > bestProt) { bestProt = p; best = c.Position; }
+        }
+        if (best is Vector2 b && SetMove(t, b, MoveMode.Crawl)) t.Thought = "Wounded, crawling into cover";
     }
 }

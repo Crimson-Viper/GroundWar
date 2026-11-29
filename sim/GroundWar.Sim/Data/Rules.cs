@@ -12,6 +12,7 @@ public sealed class Rules
     public RiskRules Risk { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
+    public StandingRules Standing { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -212,6 +213,32 @@ public sealed class FireDisciplineRules
     public float LowAmmoShare { get; set; } = 0.3f;
     public float LowAmmoMinHitChance { get; set; } = 0.06f;
     public float LowAmmoSlowdown { get; set; } = 1.5f;
+}
+
+/// <summary>Standing habits of a squad with no new orders: contest the ground from the best cover, go back to its
+/// post after a fight; and wounded men crawling into cover. See docs/systems/standing-orders.md.</summary>
+public sealed class StandingRules
+{
+    /// <summary>A holding squad looks for better cover up to this far from its post.</summary>
+    public float ContestLeash { get; set; } = 60f;
+    /// <summary>Seconds between the sergeant's looks for a better spot.</summary>
+    public float ResiteInterval { get; set; } = 30f;
+    /// <summary>He only moves the squad if the new spot scores this much better (0 to 1.3 scale).</summary>
+    public float ResiteGain { get; set; } = 0.3f;
+    /// <summary>A cover spot counts if it protects this well against fire from the front.</summary>
+    public float GoodCover { get; set; } = 0.3f;
+    /// <summary>Not under fire for this long before the squad moves to a better spot.</summary>
+    public float ResiteQuietTime { get; set; } = 15f;
+    /// <summary>After a fall-back, this long with nobody shooting at the squad before it goes back to its post.</summary>
+    public float ReturnQuietTime { get; set; } = 60f;
+    /// <summary>...and no enemy known this close to the post in the last ReturnQuietTime seconds.</summary>
+    public float PostClearRange { get; set; } = 80f;
+    /// <summary>A holding squad this far beyond its area, with no enemy about, moves there as a squad.</summary>
+    public float TravelBeyond { get; set; } = 30f;
+    /// <summary>A wounded man crawls to cover this close, if it is clearly better than where he fell.</summary>
+    public float WoundedCrawlRadius { get; set; } = 6f;
+    /// <summary>Wounded men crawl at this share of normal crawling speed.</summary>
+    public float WoundedCrawlSpeed { get; set; } = 0.5f;
 }
 
 /// <summary>Risk tolerance and danger: when self-preservation takes over from orders.

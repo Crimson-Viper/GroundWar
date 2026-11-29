@@ -31,7 +31,7 @@ Each time:
 | Run for cover | 60–115 | Cover nearby is clearly better than where he is, more so under fire |
 | Fire at an enemy | 55–70 | He can see one, has ammo, suppression is under 80 and his squad isn't holding fire ([Hearing and holding fire](hearing-and-holding-fire.md)); more if he's already in cover. Low on ammo, only shots with a fair chance |
 | Covering fire | 50–68 | No enemy in sight, but his squad wants fire on a spot where one was seen (not while holding fire or low on ammo) |
-| Dig a foxhole | 40 | His squad is holding, he's in place, nothing is happening (see [Map and cover](map-and-cover.md)) |
+| Dig a foxhole | 40 | His squad is holding and defending (not moving to a new spot), he's in place, nothing is happening (see [Map and cover](map-and-cover.md)) |
 | Idle | 10 | Nothing better: stay put, face the threat, watch |
 
 4. **Do it**: set a path, stance, facing, target, and write a one-line thought ("Running for cover: low wall 6 m away").

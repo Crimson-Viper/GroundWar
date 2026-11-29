@@ -133,7 +133,7 @@ public sealed class SoldierBrain
         }
 
         // 5. Told to hold, in position, nobody to shoot and nobody shooting at him: dig in.
-        if (s.Task == TaskMode.Hold && s.Group.Order == GroupOrder.Hold && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
+        if (s.Task == TaskMode.Hold && s.Group.Order == GroupOrder.Hold && s.Group.Tactic == Tactic.Defend && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
             s.MoraleState is MoraleState.Steady or MoraleState.Shaken &&
             _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !(s.InCover && s.Cover!.Kind == CoverKind.Foxhole))
             Consider(Option.Dig, 40f, SoldierAction.Dig);

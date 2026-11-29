@@ -82,7 +82,7 @@ public class SupportTests
         // When the plan starts, the fire plan goes to battalion as on-call targets.
         RunUntil(b, () => b.FireMissions.Any(m => m.RequestedBy == c), 600f);
         var fm = b.FireMissions.First(m => m.RequestedBy == c);
-        Assert.True(fm.OnCall);
+        Assert.True(fm.OnCall, $"{fm.Reason} at {fm.RequestedAt}");
         Assert.Contains(b.Messages, m => !m.Down && m.Kind == MessageKind.FireRequest && m.Mission == fm);
         RunUntil(b, () => fm.Status != FireMissionStatus.Requested, 200f);
         if (fm.Status == FireMissionStatus.Cancelled) return; // he changed his plan before battalion had it

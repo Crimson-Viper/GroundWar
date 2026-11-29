@@ -53,7 +53,8 @@ less for men in cover (`combat.coverSuppressionShield`). The man aimed at always
 chance (`perception.muzzleFlashRevealChance`) to give the shooter's rough position away to the men being shot at.
 
 ### Hits (`Battle.ApplyHit`)
-45% of hits kill (`soldier.killChanceOnHit`), the rest wound. Either way the man is out of the fight. Friends within
+45% of hits kill (`soldier.killChanceOnHit`), the rest wound. Either way the man is out of the fight. A wounded man
+crawls to cover within a few metres if there is some ([Standing orders](standing-orders.md)). Friends within
 25 m lose morale (more if killed, more the closer they are); if he was a sergeant, his whole squad takes a morale
 blow (once per 30 s, `morale.leaderShockWindow`, so losing two sergeants in quick succession isn't double-counted);
 the shooter's squad gets a small lift. See [Morale and suppression](morale-and-suppression.md).

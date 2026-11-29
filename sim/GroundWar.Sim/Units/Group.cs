@@ -153,6 +153,14 @@ public sealed class Group
     public bool FlankLegTwo { get; set; }
     public float PinnedSince { get; set; } = -1f;
     public Vector2 HoldPosition { get; set; }
+    /// <summary>Where the squad was told to be (or the ground it took): it goes back here after falling back.
+    /// Null while it is on an advance or an attack. See docs/systems/standing-orders.md.</summary>
+    public Vector2? Post { get; set; }
+    /// <summary>The post was picked by a commander or the scenario (a Hold order on a chosen spot): the squad keeps to
+    /// it and doesn't move to better ground on its own.</summary>
+    public bool PostOrdered { get; set; }
+    /// <summary>When the sergeant next looks for better cover near the post.</summary>
+    internal float NextResite { get; set; }
     public int MovingTeam { get; set; } = 1;
     public GroupOrder OriginalOrder { get; set; }
     public bool TookObjective { get; set; }

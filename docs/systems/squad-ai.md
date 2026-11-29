@@ -36,7 +36,7 @@ takes a morale blow (see [Morale and suppression](morale-and-suppression.md)).
 | **Flank** | Gun team fires to pin the enemy; rifle team swings out 45 m to the side, then round to 50 m off the enemy's flank | Attacking, within 140 m of the enemy, and a covered route exists |
 | **Assault** | Rifle team rushes the enemy position; gun team lifts its fire when they get within 25 m | Within 60 m and the enemy has gone quiet (or within 30–35 m regardless) |
 | **Suppress** | Everyone fires on the enemy position from the support position | Suppress order |
-| **Defend** | Teams spread into the best cover in the area, fire at what they see, and dig in when quiet | Hold order, or after taking an objective |
+| **Defend** | Teams spread into the best cover in the area, fire at what they see, and dig in when quiet | Hold order, or after taking an objective. With no new orders the squad also moves to better ground nearby and goes back to its post after a fight ([Standing orders](standing-orders.md)) |
 | **Fall back** | Bounds back to the rear in 40 m steps | Holding, and fewer than 40% of the men can still fight |
 
 ### How an attack goes (`Attack`)
