@@ -17,3 +17,7 @@ TestResults/
 # OS
 .DS_Store
 Thumbs.db
+
+# Map bakes (rebuilt automatically from the map files; see docs/systems/map-bake.md)
+*.bake
+*.bake.tmp

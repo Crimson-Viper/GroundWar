@@ -143,6 +143,12 @@ then, expect attacks on these maps to succeed more than they should.
 - Tanks don't tilt on slopes in the picture, and never go hull-down on purpose.
 - The fair-test maps (`meeting_field*`), the test range and the town are still flat.
 
+## Building it on big maps
+Each hill and ridge only adds height to the corners within its reach, so building the ground costs about the total
+area of the hills, not (map size x number of hills): a 20 km map with 600 hills builds in seconds. `new Terrain(def,
+rules, spawnTrees: false)` skips placing woodland trees, for the [map bake](map-bake.md), which only needs heights
+and ground kinds.
+
 ## Tuning
 `data/rules.json` → `terrain` (every number above) and `squad.deadGroundBonus`. Change a number, save, press R.
 

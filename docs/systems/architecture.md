@@ -54,6 +54,7 @@ same fight. **N** in the game picks a new seed; **R** replays the current one.
 | `sim/GroundWar.Sim/Combat/` | `Battle` partial classes: shooting, morale, movement, perception, tanks, comms, companies |
 | `sim/GroundWar.Sim/Comms/` | Messages, orders, phone lines, HQ |
 | `sim/GroundWar.Sim/Map/` | Map, cover points, grid, path finding |
+| `sim/GroundWar.Sim/Map/Bake/` | The map bake for huge maps and the test-map generator ([Huge maps](map-bake.md)) |
 | `sim/GroundWar.Sim/Units/` | Soldier, group (squad), team, company and plan, knowledge |
 | `sim/GroundWar.Sim/Data/` | Loading the JSON files |
 | `sim/GroundWar.Sim.Tests/` | Automated tests |
