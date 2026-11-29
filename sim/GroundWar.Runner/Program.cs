@@ -13,6 +13,7 @@ using GroundWar.Sim.Units;
 //   --realism-suite plays every scenario listed in data/realism.json and prints one table of all of them.
 //   --bake bakes every map in data/maps; --bake-generated 20000 times the bake of a made-up 20 km map
 //     (docs/systems/map-bake.md).
+//   --bench-paths [2000,5000,10000,20000] runs the huge-map path benchmark at those map sizes.
 
 string scenario = "scenarios/firefight.json";
 int battles = 20;
@@ -22,6 +23,7 @@ bool log = false;
 string? mapOverride = null;
 bool realism = false, suite = false, battlesGiven = false, bakeAll = false;
 float bakeGenerated = 0f;
+string? benchPaths = null;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -36,6 +38,7 @@ for (int i = 0; i < args.Length; i++)
         case "--report": report = true; break;
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
         case "--bake": bakeAll = true; break;
+        case "--bench-paths": benchPaths = i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[++i] : "2000,5000,10000,20000"; break;
         case "--bake-generated": bakeGenerated = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
     }
 }
@@ -45,6 +48,7 @@ var sourceCwd = Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "
     ? new FolderDataSource(Path.Combine(Directory.GetCurrentDirectory(), "data")) : source;
 
 if (bakeAll) { BakeTool.BakeAll(sourceCwd); return; }
+if (benchPaths != null) { PathBench.Run(benchPaths, seed); return; }
 if (bakeGenerated > 0f) { BakeTool.BakeGenerated(bakeGenerated, seed); return; }
 
 if (suite)

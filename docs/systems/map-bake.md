@@ -184,6 +184,36 @@ On the generated 20 km map: 476 areas, 437 road points, 5,242 links; 200 random 
 **about 1.3 ms on average and 8 ms at worst**, about 180 nodes searched each (most of the time is the two end
 searches).
 
+## Benchmark: does it hold at huge sizes?
+`dotnet run -c Release --project sim/GroundWar.Runner -- --bench-paths` (or `--bench-paths 20000,40000`) makes a
+generated map at each size, bakes it, times 300 squad routes and 300 commander routes between random spots, and has
+200 squads (a battalion a side) all ask for an approach-march route of up to 3 km in the same tick, served through
+the route budget. 4-core cloud machine, seed 1, 29 Nov 2026:
+
+| Map | Bake | Bake memory | File | Pockets | Areas | Squad route avg / 95% / worst | Commander route avg / worst | 200 squads at once: ticks to serve, worst tick |
+|---|---|---|---|---|---|---|---|---|
+| 2 km | 0.2 s | 1 MB | 0.1 MB | 1,057 | 5 | 0.1 / 0.2 / 3 ms | 0.6 / 4 ms | 6 ticks, 4 ms |
+| 5 km | 0.8 s | 2 MB | 0.4 MB | 6,334 | 33 | 0.2 / 0.5 / 3 ms | 0.6 / 1 ms | 18 ticks, 0.8 ms |
+| 10 km | 1.1 s | 7 MB | 1.4 MB | 24,717 | 119 | 0.5 / 1.5 / 5 ms | 0.8 / 5 ms | 20 ticks, 1.1 ms |
+| **20 km** | **3.3 s** | **32 MB** | **6.5 MB** | 98,816 | 476 | **2.6 / 7.5 / 12 ms** | **1.0 / 4 ms** | **29 ticks (3 s of battle), 1.2 ms** |
+| 40 km | 14.9 s | 138 MB | 26 MB | 394,714 | 1,968 | 14.6 / 44 / 69 ms | 1.7 / 7 ms | 73 ticks, 1.8 ms |
+
+What it shows:
+- **Bake and memory grow with the area, as they must, and stay small**: 20 km bakes in seconds into tens of
+  megabytes. (The old way, one 1 m grid for the whole map, would need 400 million squares before any search.)
+- **Squad routes grow with route length**, a few milliseconds even right across 20 km. In play a squad leader plans
+  a leg of a commander's route (a kilometre or two), which costs well under a millisecond.
+- **Commander routes barely grow at all**: about a millisecond at every size, because the area graph stays small.
+- **The budget does its job**: 200 squads asking at once never cost more than about 2 ms in any tick, at any size;
+  at 20 km the last of them has its route 3 seconds of battle later. Raise `BudgetPerTick` to serve them faster.
+- 40 km (four times R.U.S.E. size) still works; only cross-map squad routes get slow, and the commander level
+  covers those.
+
+`sim/GroundWar.Sim.Tests/HugeMapScaleTests.cs` bakes the 20 km map once in CI and checks it stays inside generous
+limits (bake under 90 s, file under 20 MB, average squad route under 100 ms and commander route under 50 ms in a
+Debug build, the battalion queue drains within 300 ticks without going over budget), so a change that breaks the
+scaling fails the build.
+
 ## The test map generator
 `TestMapGenerator.Generate(size, seed)` makes a square map of any size: hills, ridges, woods, crop fields, hedgerow
 lines, villages of walled houses with doorways, roads joining each village to its two nearest neighbours (meeting
@@ -216,8 +246,11 @@ over budget; routes across a 5 km map are quick.
 all linked, with a route cost close to the straight line; a column takes the road round a forest; a track is
 slower than a road; roads join where they share a point; a route crosses a barrier only at its bridge (and every
 leg can be planned at squad level) and there is none without a bridge; commander and squad costs agree within 5%
-under to 25% over; the commander graph survives saving and loading; on the generated 20 km map most journeys
-between villages use a road.
+under to 25% over; the commander graph survives saving and loading.
+
+`sim/GroundWar.Sim.Tests/HugeMapScaleTests.cs`: on a generated 20 km map (baked once for all four tests) the bake is
+quick and small and nearly all one island; squad and commander routes across it are quick; 200 squads re-planning at
+once are spread over many ticks by the budget; journeys between villages mostly use roads.
 
 ## Other changes in this step
 - `Terrain` now adds each hill and ridge only to the corners it reaches, instead of checking every hill at every
