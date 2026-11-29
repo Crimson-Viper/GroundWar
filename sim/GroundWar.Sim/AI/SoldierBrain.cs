@@ -497,6 +497,7 @@ public sealed class SoldierBrain
             if (c.CanFire) score += 0.15f; else score -= s.Suppression >= Mr.SuppressionShaken ? 0f : 0.25f;
             float closer = nearestThreat - _threats.Min(t => Vector2.Distance(t, c.Position));
             if (closer > 0f && center == s.Position) score -= closer * 0.02f; // don't run towards the enemy to hide
+            score -= Crowding(s, c.Position) * 0.3f; // not on top of a squad mate: one burst or grenade would get both
             if (score > bestScore) { bestScore = score; best = c; }
         }
         return best;
@@ -513,7 +514,7 @@ public sealed class SoldierBrain
             {
                 if (c.ClaimedBy != -1 && c.ClaimedBy != s.Id) continue;
                 float score = Protection(c.Position) + (c.CanFire ? 0.2f : -0.4f) - Vector2.Distance(s.Position, c.Position) / 150f
-                              + _b.Rng.Range(0f, 0.1f);
+                              - Crowding(s, c.Position) * 0.5f + _b.Rng.Range(0f, 0.1f);
                 if (score > bestScore) { bestScore = score; cover = c; }
             }
         }
@@ -524,11 +525,30 @@ public sealed class SoldierBrain
         }
         cover = null;
         // Open ground: spread out across the line of advance, a few metres apart.
-        var dir = Geo.SafeNormalize(s.TaskPosition - s.Position, s.Group.Facing);
+        // The whole team spreads across the same line: measured from the team's middle, not from each man, or two
+        // men coming from different sides would be given the same spot.
+        var from = s.Team?.Centroid ?? s.Position;
+        var dir = Geo.SafeNormalize(s.TaskPosition - from, s.Group.Facing);
         int slot = s.Team != null ? s.Team.Members.IndexOf(s) : s.Id;
-        float offset = ((slot % 2 == 0) ? 1f : -1f) * (1 + slot / 2) * MathF.Min(3f, s.TaskRadius * 0.4f);
+        float offset = ((slot % 2 == 0) ? 1f : -1f) * (1 + slot / 2) * _b.Rules.Squad.ManSpacing;
         dest = s.TaskPosition + Geo.Perp(dir) * offset;
         dest = _b.Map.Nav.NearestWalkable(_b.Map.Clamp(dest, 1f));
         return Vector2.Distance(dest, s.Position) > 1f;
+    }
+
+    /// <summary>1 if a squad mate is at or heading for a spot right next to <paramref name="p"/> (closer than the
+    /// squad's man spacing allows), falling to 0 at that spacing. Squad drill: men keep apart.</summary>
+    private float Crowding(Soldier s, Vector2 p)
+    {
+        float gap = _b.Rules.Squad.ManSpacing;
+        float worst = 0f;
+        foreach (var m in s.Group.Members)
+        {
+            if (m == s || !m.IsActive) continue;
+            var at = m.Destination ?? m.Position;
+            float d = Vector2.Distance(at, p);
+            if (d < gap) worst = MathF.Max(worst, 1f - d / gap);
+        }
+        return worst;
     }
 }

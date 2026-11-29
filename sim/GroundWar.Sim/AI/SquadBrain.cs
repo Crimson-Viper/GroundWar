@@ -525,7 +525,9 @@ public sealed partial class SquadBrain
     private bool TeamArrived(Team t)
     {
         int n = 0, there = 0;
-        float r = t.Members.Count > 0 ? t.Members[0].TaskRadius + 4f : 10f;
+        // Men in the open spread out across the line (SoldierBrain.PickTaskSpot), so the outermost may stand a few
+        // spacings beyond the team's radius.
+        float r = (t.Members.Count > 0 ? t.Members[0].TaskRadius + 4f : 10f) + R.ManSpacing * (t.Members.Count / 4);
         foreach (var m in t.Members)
         {
             if (!m.IsEffective) continue;

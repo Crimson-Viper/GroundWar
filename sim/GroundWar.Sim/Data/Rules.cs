@@ -66,6 +66,12 @@ public sealed class SquadRules
     public float DeadGroundBonus { get; set; } = 0.5f;
     public float RushStep { get; set; } = 22f;
     public float TeamRadius { get; set; } = 9f;
+    /// <summary>Gap between men in the open, and the least a man leaves between his spot and a squad mate's (squad drill).</summary>
+    public float ManSpacing { get; set; } = 5f;
+    /// <summary>A moving man with a squad mate this close in front of him eases off until the gap opens (keeps his interval).</summary>
+    public float KeepInterval { get; set; } = 3f;
+    /// <summary>...to this share of his speed.</summary>
+    public float IntervalSlowdown { get; set; } = 0.4f;
     public float MaxBoundTime { get; set; } = 40f;
     public float BoundingRange { get; set; } = 150f;
     public float ContactRange { get; set; } = 350f;
