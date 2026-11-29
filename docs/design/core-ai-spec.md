@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: patrols to unseen ground, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: trenches and wire, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -484,4 +484,4 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)). The battalion commander's groups are confirmed (seen) or suspected (heard); suspected count for half and never draw artillery ([Patrols](../systems/patrols.md)) | Built: company commanders keep them apart too ([Strength map](../systems/strength-map.md#company-commanders-use-it-too)) |
 | Point-blank threat first | An enemy within 8 m is a tier of his own, ahead of men firing right now ([Close quarters](../systems/close-quarters.md)) | Built |
 | Attacks run out of steam, supply caps readiness | Companies report readiness and a spent company is not sent in ([Readiness](../systems/readiness.md)). Every man tires marching, more running and assaulting, more again taking ground, and rests slowly; tired men shoot worse and give up sooner; a squad worn out stops its attack where it is ([Tiredness](../systems/tiredness.md)) | Rations cap readiness: a company short of them can't get back to full ([Supply](../systems/supply.md)). Cut-off squads don't head for friendly lines yet |
-| Positions deepen while held | Foxholes are dug during the battle, and a man holding quiet ground keeps deepening his, from 0.75 to 0.9 protection over an hour ([Positions](../systems/positions.md)) | Holes don't become trenches; no wire |
+| Positions deepen while held | Foxholes are dug during the battle, and a man holding quiet ground keeps deepening his, from 0.75 to 0.9 protection over an hour ([Positions](../systems/positions.md)) | Built: once most of a squad's holes are deep it lays a wire belt in front and joins its holes with trenches; works need building supplies, shells cut wire, and left alone they decay ([Trenches and wire](../systems/trenches-and-wire.md)). Men lay wire from their holes; attackers don't cut gaps yet |

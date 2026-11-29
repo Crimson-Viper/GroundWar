@@ -100,7 +100,8 @@ public sealed partial class Battle
         else if (!was && g.Supplied) Note(g, $"{g.Name} has supply again ({g.SupplyNote})");
 
         // Use: building supplies only while keeping holes up, rations all the time.
-        if (inHoles > 0) g.Stores = MathF.Max(0f, g.Stores - dt / sr.StoresLastFor);
+        float works = Rules.Works.Enabled ? WorksUpkeep(g) : 0f;
+        if (inHoles > 0 || works > 0f) g.Stores = MathF.Max(0f, g.Stores - dt * ((inHoles > 0 ? 1f : 0f) + works) / sr.StoresLastFor);
         g.Rations = MathF.Max(0f, g.Rations - dt / sr.RationsLastFor);
         // Carrying parties: a full load takes the refill time plus the walk there and back.
         if (best != null)

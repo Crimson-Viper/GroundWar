@@ -364,6 +364,7 @@ public sealed partial class Battle
         fm.RoundsLanded++;
         if (fm.FirstLanded < 0f) fm.FirstLanded = Time;
         _impacts.Add(new ImpactEvent(at, fm.Kind == FireKind.Smoke, fm.Side, fm.Artillery));
+        if (fm.Kind != FireKind.Smoke) CutWire(at);
         if (fm.Kind == FireKind.Smoke)
         {
             Map.AddSmoke(at, Sr.SmokeRadius * (fm.Artillery ? 1.5f : 1f), Time, Sr.SmokeDuration);

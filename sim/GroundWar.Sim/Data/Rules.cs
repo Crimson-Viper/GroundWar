@@ -30,6 +30,7 @@ public sealed class Rules
     public ReadinessRules Readiness { get; set; } = new();
     public PositionRules Positions { get; set; } = new();
     public SupplyRules Supply { get; set; } = new();
+    public WorksRules Works { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -885,4 +886,41 @@ public sealed class SupplyRules
     public float StarvedReadiness { get; set; } = 0.5f;
     /// <summary>Enemy fighting men this close (metres) to a depot, with none of its own side, take it.</summary>
     public float DepotTakenRadius { get; set; } = 25f;
+}
+
+/// <summary>Field works a holding squad builds on its own once its holes are deep: a wire belt in front, then trenches
+/// joining its holes (Core AI spec, "A held position deepens"; Logistics and Fortification doc, field works). See
+/// docs/systems/trenches-and-wire.md.</summary>
+public sealed class WorksRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>How often (seconds) each squad's works are planned and the wire is checked for upkeep.</summary>
+    public float CheckInterval { get; set; } = 5f;
+    /// <summary>A squad starts on works once this share of its fit men are in fully deep holes.</summary>
+    public float StartWhenDeep { get; set; } = 0.5f;
+    /// <summary>Two of the squad's deep holes this close (metres) are joined by a trench.</summary>
+    public float TrenchLink { get; set; } = 12f;
+    /// <summary>A trench is dug in cells this long (metres).</summary>
+    public float TrenchCell { get; set; } = 1.5f;
+    /// <summary>Man-seconds of digging for each metre of trench.</summary>
+    public float TrenchWorkPerMetre { get; set; } = 1200f;
+    /// <summary>The wire belt: this far (metres) in front of the squad, this long, and man-seconds to lay it.</summary>
+    public float WireDistance { get; set; } = 35f;
+    public float WireLength { get; set; } = 30f;
+    public float WireWork { get; set; } = 14400f;
+    /// <summary>A man this close (metres) to a belt is in it.</summary>
+    public float WireHalfWidth { get; set; } = 1.5f;
+    /// <summary>A belt holds men up once it is this complete; an intact one slows them to this share of their pace.</summary>
+    public float WireHoldsFrom { get; set; } = 0.25f;
+    public float WireSlowest { get; set; } = 0.15f;
+    /// <summary>A mortar bomb or shell this close (metres) to a belt cuts this much of it.</summary>
+    public float WireCutRadius { get; set; } = 5f;
+    public float WireCutPerHit { get; set; } = 0.3f;
+    /// <summary>A belt its squad has left, or can't keep up for want of building supplies, falls apart over this long (seconds).</summary>
+    public float WireDecayTime { get; set; } = 7200f;
+    /// <summary>Its squad's men within this many metres keep a belt up.</summary>
+    public float WireKeptWithin { get; set; } = 80f;
+    /// <summary>Extra building supplies used: a belt adds this share to a squad's upkeep, each finished trench this share.</summary>
+    public float WireUpkeep { get; set; } = 0.5f;
+    public float TrenchUpkeep { get; set; } = 0.25f;
 }

@@ -285,6 +285,7 @@ public sealed partial class Battle
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
         UpdatePositions();
         UpdateSupply();
+        UpdateWorks();
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)
         {

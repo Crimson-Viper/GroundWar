@@ -53,6 +53,7 @@ public partial class MapView : Node3D
         if (_refreshTimer > 0) return;
         _refreshTimer = 0.25f;
         if (_battle.Map.Craters.Count != _cratersDrawn) RebuildFoxholes();
+        if (WireSignature() != _wireDrawn) RebuildWire();
         if (_gridMode == GridMode.Control) RefreshGrid();
         if (_coverMesh.Visible) RefreshCover();
     }
@@ -246,6 +247,54 @@ public partial class MapView : Node3D
         _coverMesh.QueueFree();
         BuildCoverOverlay();
         _coverMesh.Visible = coverOn;
+    }
+
+    // ---------------------------------------------------------------- barbed wire (docs/systems/trenches-and-wire.md)
+
+    private int _wireDrawn;
+    private Node3D? _wireNode;
+
+    /// <summary>Changes whenever a belt is started or its state moves by a tenth, so the wire is redrawn then.</summary>
+    private int WireSignature()
+    {
+        int sig = _battle.Map.Wire.Count * 1000;
+        foreach (var w in _battle.Map.Wire) sig += (int)(w.Integrity * 10f) * (w.Id + 1);
+        return sig;
+    }
+
+    /// <summary>Each belt as a row of pickets with a low coil between them. A belt being laid shows as far as it has
+    /// got; a cut or decaying one loses pickets and coil along its length.</summary>
+    private void RebuildWire()
+    {
+        _wireDrawn = WireSignature();
+        _wireNode?.QueueFree();
+        var posts = new List<Transform3D>();
+        var coils = new List<Transform3D>();
+        foreach (var w in _battle.Map.Wire)
+        {
+            float len = (w.B - w.A).Length();
+            if (len < 1f || w.Integrity <= 0f) continue;
+            var dir = (w.B - w.A) / len;
+            int n = (int)(len / 3f);
+            float yaw = Mathf.Atan2(-dir.Y, dir.X);
+            for (int i = 0; i <= n; i++)
+            {
+                // Laying: the first part of the belt. Damaged: every so often a gap.
+                float t = i / (float)System.Math.Max(1, n);
+                if (w.Laying ? t > w.Integrity : (i * 7919 % 10) >= w.Integrity * 10f) continue;
+                var p = w.A + dir * (i * 3f);
+                posts.Add(new Transform3D(Basis.Identity, Draw.To3(p, 0.6f)));
+                if (i < n)
+                    coils.Add(new Transform3D(new Basis(Vector3.Up, yaw) * Basis.FromScale(new Vector3(3f, 1f, 1f)), Draw.To3(p + dir * 1.5f, 0.35f)));
+            }
+        }
+        _wireNode = new Node3D { Name = "Wire" };
+        if (posts.Count > 0)
+        {
+            _wireNode.AddChild(Draw.Batch(new BoxMesh { Size = new Vector3(0.08f, 1.2f, 0.08f) }, Draw.Lit(new Color(0.30f, 0.24f, 0.16f)), posts));
+            _wireNode.AddChild(Draw.Batch(new BoxMesh { Size = new Vector3(1f, 0.6f, 0.5f) }, Draw.Lit(new Color(0.35f, 0.33f, 0.30f, 0.6f)), coils));
+        }
+        AddChild(_wireNode);
     }
 
     private void BuildObjectives()

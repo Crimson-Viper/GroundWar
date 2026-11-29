@@ -19,6 +19,7 @@ public sealed partial class Battle
     private void Deepen(Soldier s, Crater hole)
     {
         var pr = Rules.Positions;
+        if (pr.Enabled && hole.Depth >= 1f && s.Group != null && HasWorks(s.Group)) { WorkOnWorks(s); return; } // deep: on to the wire and trenches
         if (!pr.Enabled || hole.Depth >= 1f || (s.Group != null && !HasStores(s.Group))) { s.Action = SoldierAction.Idle; return; }
         hole.Depth = MathF.Min(1f, hole.Depth + Dt / pr.DeepenTime);
         hole.BareFor = 0f;
@@ -39,7 +40,7 @@ public sealed partial class Battle
         foreach (var h in Map.Foxholes)
         {
             if (h.CavedIn) continue;
-            if (Manned(h, pr.ManRadius) is { } man)
+            if ((h.Trench != null ? MannedTrench(h.Trench) : Manned(h, pr.ManRadius)) is { } man)
             {
                 h.BareFor = 0f;
                 // Kept up only with building supplies: a squad that has run out can't stop it wearing back to a scrape.
