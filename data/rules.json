@@ -269,6 +269,7 @@
   "strength": {
     "confirmedConfidence": 0.5,  // a report this sure (seen 1, muzzle flash 0.5) confirms a group; heard only (0.3) = suspected
     "suspectedWeight": 0.5,      // a suspected group counts for half its estimated strength
+    "rememberedWeight": 0.6,     // a company commander counts a remembered group with no fresh reports at 60%
     "fadedAfter": 150,           // a confirmed group nobody has reported for this long has faded: worth a patrol
     "patrolInterval": 120, "patrolRange": 500, "patrolRepeat": 300, // "go and look": how often (never in the first 2 min), how far, not the same group again for
     "patrolQuiet": 120,          // no patrol from a company with enemy seen within patrolRange in the last 2 min

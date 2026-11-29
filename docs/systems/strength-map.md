@@ -58,6 +58,41 @@ Code: `sim/GroundWar.Sim/AI/BattalionCommander.Strength.cs`, with a few lines in
 What he believes comes only from reports reaching his HQ: own companies' strengths as they last reported, enemy as
 sighted. A company cut to pieces counts as fresh until it says otherwise.
 
+## Company commanders use it too
+Core AI Spec, Agreed 29 November 2026: "Each reads the ground around his own company from the same kind of reports,
+instead of a private loss estimate."
+
+The grouping is shared code (`sim/GroundWar.Sim/AI/EnemyPicture.cs`): battalion and company commanders each keep
+their own list of enemy groups, built only from the reports that reach *them*. Each company commander folds his
+company's reports into groups every time he thinks (`CompanyCommander.UpdatePicture`), with the same rules:
+confirmed or suspected, remembered after the reports go stale, faded after 10 minutes, struck off when his own men
+see the spot empty.
+
+When he weighs up a plan (`CompanyCommander.Threats`), the enemy he expects is:
+
+- every enemy reported to him, where he was reported (a machine gun counts as three rifles), a man only **heard**
+  counting for half (`strength.suspectedWeight`);
+- every group on his map with no fresh report near it, at its centre, at 60% of its strength
+  (`strength.rememberedWeight`): he hasn't forgotten the machine gun that was in that hedge five minutes ago;
+- when he knows too little about the objective, an enemy he assumes is there (as before: 6 + 2 × caution rifles).
+
+His expected losses and the death-trap check work from that picture as before (see
+[Company commander](company-commander.md)). Heard-only enemy at the objective therefore look less certain, and the
+gap is partly filled by what he assumes is there.
+
+Results of this change:
+
+| | Before | After |
+|---|---|---|
+| Realism suite (100 battles each) | 50 of 60 | 51 of 60 |
+| Farmhouse (a company commander attacks): Blue wins of 100 | 66 | 68 |
+| Battalion battle, seeds 1 to 12: Blue wins | 6 | 5 |
+| 1,000-a-side stress test | 9x real time | 9x real time |
+
+The farmhouse is the one realism scenario with a company commander; its numbers moved a little and one more
+measure (the winning side's men hit in the ambush drill, 2% to 3%) came inside its target by chance. Blue 6 to 5 of 12 in the
+battalion battle is within chance.
+
 ## How to tune it
 All in `"strength"` in `data/rules.json`:
 
@@ -114,4 +149,4 @@ The realism suite isn't affected: none of its scenarios has a battalion commande
   point and enemy group by enemy group, never along a line.
 - **"Go and look"** is built: see [Patrols](patrols.md). He doesn't yet patrol places he knows nothing about at
   all, only suspected and faded groups.
-- **Company commanders** still use their own loss estimate, not this map.
+- **Equipment and supply** don't yet weigh on the company commander's map either.

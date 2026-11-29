@@ -69,6 +69,9 @@ He estimates three things for each plan:
 - **Chance of success**: the men left to assault against the enemy's fire, better from a flank.
 - **Speed**: how long the phases will take.
 
+The enemy he reckons with comes from his own strength map (enemy groups, seen or only heard, and groups he remembers):
+see [Strength map](strength-map.md#company-commanders-use-it-too).
+
 If he knows nothing about the objective, he **assumes** an enemy there worth 6 + 2 × caution rifles, who can see from
 anywhere on the objective's edge. When he knows a little, he still assumes half of what's missing.
 

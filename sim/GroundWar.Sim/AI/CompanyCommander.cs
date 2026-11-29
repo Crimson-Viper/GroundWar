@@ -46,6 +46,7 @@ public sealed partial class CompanyCommander
         }
         // What he and his radio operator see themselves goes straight into his picture.
         foreach (var k in c.HqGroup.Knowledge.Contacts) Merge(c, k.EnemyId, k.LastPosition, k.LastSeen, k.Confidence);
+        UpdatePicture(c);
         PlaceHq(c);
 
         switch (c.State)
@@ -94,6 +95,14 @@ public sealed partial class CompanyCommander
         CompanyState.Refused => $"Refused: {c.RefusalReason}",
         _ => c.Plan != null ? $"Holding, plan finished ({PlanName(c.Plan.Kind)})" : "Holding",
     };
+
+    /// <summary>Company commanders use the strength map too (spec, Agreed 29 Nov 2026): his reports become enemy groups,
+    /// confirmed or suspected, remembered after the reports go stale, cleared when his own men see the spot empty.</summary>
+    internal void UpdatePicture(Company c)
+    {
+        float age = _b.Rules.Battalion.ContactAge;
+        EnemyPicture.Update(_b, c.EnemyGroups, c.Knowledge.Contacts.Where(k => Time - k.LastSeen <= age), c.Side, null);
+    }
 
     internal void Merge(Company c, int enemyId, Vector2 pos, float seenAt, float confidence)
     {
@@ -624,17 +633,33 @@ public sealed partial class CompanyCommander
     private int MgsNear(Company c, Order o) =>
         c.Knowledge.Contacts.Count(k => k.IsMachineGun && Vector2.Distance(k.LastPosition, o.Objective) <= o.Radius + 150f);
 
-    /// <summary>The enemy he expects: what his squads have reported (a machine gun counts as three rifles),
-    /// plus, when little is known about the objective, an enemy he assumes is there. A cautious man assumes more.</summary>
+    /// <summary>The enemy he expects, from his strength map: each reported enemy where he was reported (a machine gun
+    /// counts as three rifles, a man only heard counts for less), the groups he remembers but has no fresh word of, and,
+    /// when little is known about the objective, an enemy he assumes is there. A cautious man assumes more.</summary>
+    internal float FireAtObjectiveForTest(Company c, Order o) { Threats(c, o, out float f); return f; }
+
     private List<Threat> Threats(Company c, Order o, out float fireAtObjective)
     {
         var list = new List<Threat>();
+        var sr = _b.Rules.Strength;
         float near = 0f;
         foreach (var k in c.Knowledge.Contacts)
         {
-            float fire = k.IsMachineGun ? 3f : 1f;
+            float fire = (k.IsMachineGun ? 3f : 1f) * (k.Confidence >= sr.ConfirmedConfidence ? 1f : sr.SuspectedWeight);
             list.Add(new Threat { Position = k.LastPosition, Fire = fire });
             if (Vector2.Distance(k.LastPosition, o.Objective) <= o.Radius + 100f) near += fire;
+        }
+        // Groups on his map with nobody fresh reported there: he hasn't forgotten them.
+        foreach (var g in c.EnemyGroups)
+        {
+            bool fresh = false;
+            foreach (var k in c.Knowledge.Contacts)
+                if (Vector2.DistanceSquared(k.LastPosition, g.Centre) <= sr.GroupMerge * sr.GroupMerge) { fresh = true; break; }
+            if (fresh) continue;
+            float fire = g.Strength * (g.Confirmed ? 1f : sr.SuspectedWeight) * sr.RememberedWeight;
+            if (fire <= 0f) continue;
+            list.Add(new Threat { Position = g.Centre, Fire = fire });
+            if (Vector2.Distance(g.Centre, o.Objective) <= o.Radius + 100f) near += fire;
         }
         float assumed = R.AssumedEnemyFire + 2f * c.Traits.Caution;
         float extra = near <= 0f ? assumed : MathF.Max(0f, assumed - near) * 0.5f;
