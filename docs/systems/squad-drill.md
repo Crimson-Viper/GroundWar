@@ -1,7 +1,7 @@
-# Squad drill: keeping spacing, breaking out of an ambush
+# Squad drill: spacing, ambushes, machine-gun weight
 
 Squad battle drill, step 4 of the core AI rework (now part of the [Core AI spec](../design/core-ai-spec.md) build),
-built in parts: **keeping spacing** (below), then **breaking out of an ambush** (further down).
+built in parts: **keeping spacing**, **breaking out of an ambush**, and **machine-gun weight**.
 
 ## Part 1: keeping spacing
 
@@ -187,7 +187,91 @@ What it says, in plain words:
 - an ambushed squad reacts as a squad (breaks contact or assaults through), is hurt, and usually gets clear;
 - a squad lying still in the woods isn't spotted from far off before it opens fire.
 
+## Part 3: machine-gun weight
+
+### What it is
+The machine gun becomes the weapon that does the work, and the rifle goes back to being what it was in WW2: a
+weapon men fired a lot and hit little with.
+
+- **Riflemen hit less beyond close range.** The rifle's chance to hit a standing man in the open is now 20% at 25 m,
+  8.5% at 50 m, 3.5% at 100 m and 1.4% at 200 m (it was 25%, 15%, 8% and 3.5%). Point-blank stays 40%.
+- **The light machine gun fires more and frightens more.** Bursts of 8 rounds (was 6) every 2 s (was 2.5), each round
+  adding 12 suppression (was 9) to men within 5 m of where it lands (was 4 m). Its accuracy per round is unchanged.
+- **Squads holding ground start in position.** At the start of a battle a squad on a hold order is settled at once,
+  its men are down (flat where there is something to hide in, otherwise crouched), and whether it is lying in wait is
+  decided before its men first move. Before, they stood for the first half second, which was enough for an attacker
+  180 m away to spot the "hidden" machine gun in the MG drill.
+- **Men lying in wait crawl** when they shift place inside their position, and a man crawling in concealment counts as
+  lying still for being spotted (see [Spotting and shooting](spotting-and-shooting.md)).
+
+Code: `data/weapons.json` (`rifle.accuracy`, `lmg`), `Battle.Spawn` and `Battle.Step` (`Battle.cs`: settling squads
+that hold at the start, fire discipline decided right after the sergeant thinks), `SoldierBrain.cs` (crawling while
+lying in wait), `Battle.Perception.cs` (crawlers count as still). Also `drill.breakContactTime` went from 60 to 90 s:
+with heavier machine-gun fire pinning men, getting out of an ambush's killing ground takes longer.
+
+### Why
+The realism report has said it from the start: rifles did 70–99% of the hitting, and every scenario fired under 100
+rounds per man hit, a shooting gallery (target 150–2,000). In real WW2 battles riflemen hit very little; machine guns
+and shells did most of the damage, and most small-arms fire was to keep the enemy's heads down. The review of the core
+AI (November 2026) listed "MG weight and lethality" as part of squad drill.
+
+### What it did to the battles
+100 battles of each scenario in the realism suite, before (main after the ambush PR) and after.
+A `*` marks a value outside its target.
+
+| Measure | Target | Farmhouse | Squad attack | Meeting | Drill: MG | Drill: flanked | Drill: ambush |
+|---|---|---|---|---|---|---|---|
+| Men out of the fight who ran rather than were hit | 30–75% | 39% → 42% | 38% → 43% | 55% → 59% | 41% → 41% | 66% → 72% | 37% → 33% |
+| Beaten side: men hit by the end | 10–40% | **41%* → 38%** | 36% → 30% | 39% → 30% | 50%* → 48%* | 30% → 26% | 27% → 20% |
+| Winning side: men hit by the end | 3–25% | 22% → 18% | **26%* → 24%** | 14% → 9% | 9% → 11% | 3%* → 1%* | 3% → 2%* |
+| A squad breaks after losing | 15–45% | 36% → 29% | 40% → 34% | 39% → 33% | 50%* → 50%* | 30% → 26% | 43% → 40% |
+| Squads shot down to half strength or less | 0–15% | **19%* → 15%** | 25%* → 19%* | 6% → 0% | 62%* → 53%* | 0% → 0% | 7% → 2% |
+| Time under fire spent pinned down | 30–70% | 35% → 39% | 31% → 36% | **27%* → 31%** | 31% → 31% | 32% → 47% | 31% → 35% |
+| Moving men bunched up | 0–15% | 10% → 10% | 19%* → 19%* | 7% → 8% | 7% → 7% | 22%* → 23%* | 5% → 6% |
+| Typical range of rifle and MG fire | 50–300 m | 205 → 205 m | 135 → 135 m | 175 → 145 m | 155 → 95 m | 95 → 95 m | 75 → 75 m |
+| Rounds fired per man hit | 150–2,000 | 100* → 139* | **98* → 160** | **95* → 231** | 58* → 58* | 38* → 57* | 34* → 66* |
+| Men hit who are killed outright | 20–35% | 26% → 29% | 28% → 29% | 27% → 27% | 31% → 28% | 28% → 27% | 29% → 28% |
+| **In range** | | **7 → 9** | **6 → 8** | **8 → 10** | **6 → 6** | **7 → 7** | **9 → 8** |
+
+**Overall: 43 of 60 before, 48 of 60 after.**
+
+Who did the hitting (rifles / machine guns), before → after: Farmhouse 75/25 → 58/42, Squad attack 80/20 → 56/44,
+MG drill 80/20 → 66/34, Flanked drill 66/34 → 35/65, Ambush drill 74/26 → 57/43. (The meeting engagement has
+almost no machine-gun fire at its ranges: 95/5.)
+
+Winners (Blue / Red / draw), before → after: Farmhouse 54/40/6 → 51/45/4, Squad attack 23/76/1 → 20/80/0, Meeting
+52/48/0 → 46/49/5, MG drill 97/2/1 → 92/8/0, Flanked drill 100/0/0 → 100/0/0, Ambush drill 1/99/0 → 0/100/0.
+
+What it says, in plain words:
+- **Firefights now cost ammunition.** The three company and squad fights fire 140–230 rounds per man hit (was
+  about 100), and two of them come into range. Fights hurt less: fewer squads shot to half strength, fewer men hit on
+  both sides, and more of the men out of the fight ran rather than were hit.
+- **Machine guns do a large share of the hitting** (34–65% where there are machine guns, was 20–34%), and men spend
+  more of their time under fire pinned, which is what machine guns are for.
+- **The MG drill's machine gun stays hidden now** until the squad is about 90 m away (it was seen at 180 m in the
+  first half second). It still loses most of the time: a team of four that breaks once two men are hit, against ten.
+  That fight's "half strength" and "beaten side" measures count a four-man team, where one man is 25%.
+- **The drills still fire too few rounds per hit** (57–66). They are fights at 75–95 m, where a rifle still hits
+  often. Close fights should cost fewer rounds than long ones, and the target was set for whole battles.
+- **The ambush drill's winner losses fell to 2%** (target 3–25%): the ambushers are rarely hit now. That is the
+  ambush working, not a fault.
+- **Speed:** the stress test (1,000 a side) ran at about 9 times real time (was 11). Machine guns fire about 60% more
+  rounds and each one is traced.
+
+### Tuning
+| You want | Change |
+|---|---|
+| Riflemen to hit more or less | `rifle.accuracy` in `data/weapons.json` |
+| Machine guns to pin harder | Raise `lmg.suppression` or `lmg.suppressionRadius` |
+| Machine guns to fire more | Raise `lmg.burstSize` or lower `lmg.fireInterval` |
+
+### Tests
+No new tests: the weapons are data, and the realism suite is their measure. The ambush tests were made sturdier
+(several seeds, and "the ambush is sprung close in" rather than "never spotted"), because with fewer hits an ambushed
+squad now and then gets away untouched.
+
 ## What it doesn't do yet
-The rest of squad drill comes next: machine-gun weight and close assault (grenades, SMGs). An ambushed squad doesn't
+The rest of squad drill comes next: close assault (grenades, SMGs). Heavy machine guns on tripods (longer range,
+grazing fire) come with the weapons they belong to. An ambushed squad doesn't
 yet call for help or for fire on the ambushers, and an ambush party has no cut-off group and doesn't pick its killing
 ground in advance.

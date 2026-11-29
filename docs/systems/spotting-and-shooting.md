@@ -16,8 +16,8 @@ at a time (`maxTracked`):
   12 m of each other (see [Battalion support](support-fire.md)). Smoke hides men but doesn't stop bullets or blasts:
   cover and blast protection only count walls (`BattleMap.WallBlocked`).
 - An enemy in good cover is a further coin flip to pick out (`coverMultiplier`).
-- **Lying still in woods, a hedge or crops.** A man lying flat in concealment, not moving and not firing in the last
-  3 s, can't be picked out at all from beyond 60 m (`stillHiddenRange`), and closer in his chance is a further ×0.2
+- **Lying still in woods, a hedge or crops.** A man lying flat in concealment, not moving (or only crawling) and not
+  firing in the last 3 s, can't be picked out at all from beyond 60 m (`stillHiddenRange`), and closer in his chance is a further ×0.2
   (`stillHiddenMultiplier`). Without this, every look was a fresh dice roll, and with ten men each looking at eight
   hidden men twice a second, a hidden squad was always found within a second of coming into view, even at 90 m.
   Nothing moves to catch the eye, so in real life it wasn't. It is what lets an ambush party stay hidden until it opens

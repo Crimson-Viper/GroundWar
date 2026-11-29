@@ -382,7 +382,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: squad drill, breaking out of an ambush, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: squad drill, machine-gun weight, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |

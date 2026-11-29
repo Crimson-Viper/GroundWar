@@ -31,12 +31,19 @@ public class RealismTests
     public void EachDrillIsAFightThatEnds(string scenario)
     {
         Assert.Contains(scenario, Targets.Suite);
-        var battle = Battle.Load(TestData.Source, scenario, 1);
-        var totals = RealismProbe.Run(battle);
-        Assert.NotNull(battle.Result);
-        Assert.True(battle.Time <= battle.Scenario.TimeLimit + 1f);
-        Assert.True(totals.SmallArmsShots > 20, "the two sides never fought");
-        Assert.True(totals.Casualties + totals.Fled > 0, "nobody was hit or ran");
+        // A few seeds: in a drill a squad can now get away untouched now and then (an ambushed squad that gets
+        // clear before anyone is hit), so one quiet battle isn't a failure; three in a row would be.
+        int hurt = 0;
+        for (ulong seed = 1; seed <= 3; seed++)
+        {
+            var battle = Battle.Load(TestData.Source, scenario, seed);
+            var totals = RealismProbe.Run(battle);
+            Assert.NotNull(battle.Result);
+            Assert.True(battle.Time <= battle.Scenario.TimeLimit + 1f);
+            Assert.True(totals.SmallArmsShots > 20, "the two sides never fought");
+            if (totals.Casualties + totals.Fled > 0) hurt++;
+        }
+        Assert.True(hurt >= 2, $"nobody was hit or ran in {3 - hurt} of 3 battles");
     }
 
     [Fact]

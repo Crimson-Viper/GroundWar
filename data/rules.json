@@ -97,7 +97,7 @@
     "assaultThroughRange": 40,   // ambushed this close, a steady squad with 70% of its men assaults through
     "assaultThroughStrength": 0.7,
     "breakContactDistance": 80,  // otherwise it bounds out of their sight, about 80 m
-    "breakContactTime": 60,      // ...giving up after a minute
+    "breakContactTime": 90,      // ...giving up after a minute and a half
     "ambushCooldown": 90         // and doesn't react to another ambush for 90 s
   },
   // Standing habits with no new orders (docs/systems/standing-orders.md).
