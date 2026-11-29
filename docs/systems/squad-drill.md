@@ -53,12 +53,11 @@ What it says, in plain words:
 - **Bunching is fixed in four scenarios out of six**, and down by a third or more in the other two. The squad attack
   (19%) and the flanked drill (22%) still miss: both end in a rush onto a position, where men converge on the
   same spot by design, and the flanked drill's squad is caught moving in the open.
-- **Spread-out squads lose men more slowly.** Squads shot down to half strength fell in four scenarios, most in the
-  ambush drill (46% → 39%), and the MG and ambush drills' time spent pinned came into range.
+- **Spread-out squads lose men more slowly.** Squads shot down to half strength fell in three scenarios, most in the
+  ambush drill (46% → 39%), though it rose in the meeting engagement (3% → 6%, still in range), and the MG and ambush drills' time spent pinned came into range.
 - **The squad attack got harder for the attacker** (23 wins in 100, was 32). Spread out and keeping their interval,
   the attacking squad takes a little longer to cross the open, and the winners' losses (usually the defenders, who
-  win most of these) went just past 25%. That is inside what a hidden MG on a wall should do; the attack itself is
-  the next part of squad drill.
+  win most of these) went just past 25%. The attack itself (closing in, the assault) is the next part of squad drill.
 - **Speed:** the stress test (1,000 a side) runs at about 12 times real time.
 
 ## Tuning
