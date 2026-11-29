@@ -56,6 +56,9 @@ public sealed class TerrainRules
     /// <summary>How much faster a column marches along a road / a track than across open grass (commander routes).</summary>
     public float RoadSpeedFactor { get; set; } = 1.4f;
     public float TrackSpeedFactor { get; set; } = 1.15f;
+    /// <summary>Width of a road and of a track on the ground: a man this close to its line walks at its speed.</summary>
+    public float RoadWidth { get; set; } = 6f;
+    public float TrackWidth { get; set; } = 4f;
     /// <summary>How much being higher than the target helps the commander's choice of a support position (per metre).</summary>
     public float HighGroundBonus { get; set; } = 0.15f;
 }
@@ -535,6 +538,14 @@ public sealed class BattalionRules
 /// <summary>Squad route planning on the map bake. See docs/systems/squad-routes.md.</summary>
 public sealed class RouteRules
 {
+    /// <summary>A commander gives a march route (via the area-and-road graph) for a move longer than this (metres).</summary>
+    public float CommanderBeyond { get; set; } = 600f;
+    /// <summary>A squad counts a place on the march route as passed within this distance (metres).</summary>
+    public float ViaReach { get; set; } = 60f;
+    /// <summary>Places on the march route this close to the start or the goal are left out (metres).</summary>
+    public float ViaTrim { get; set; } = 150f;
+    /// <summary>The march route only applies while the squad is heading for the goal it was given for (within this).</summary>
+    public float ViaGoalMatch { get; set; } = 30f;
     /// <summary>A squad leader plans a route for any move longer than this; shorter ones go straight.</summary>
     public float PlanBeyond { get; set; } = 100f;
     /// <summary>Route-graph pockets searched per tick, shared by every squad (keeps re-planning from stalling the battle).</summary>

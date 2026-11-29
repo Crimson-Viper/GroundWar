@@ -167,6 +167,12 @@ public sealed class Group
     /// <summary>The squad leader's planned route to where he is going: waypoints, ending at the goal. Null = straight.
     /// See docs/systems/squad-routes.md.</summary>
     public List<Vector2>? Route { get; set; }
+    /// <summary>The commander's march route for the current order (places to pass through), and how far along it
+    /// the squad is. See docs/systems/commander-routes.md.</summary>
+    public List<Vector2>? Via { get; set; }
+    public int ViaIndex { get; set; }
+    /// <summary>Where the march route leads (the order's goal).</summary>
+    public Vector2 ViaGoal { get; set; }
     /// <summary>Where the route leads.</summary>
     public Vector2 RouteGoal { get; set; }
     /// <summary>The waypoint the squad is heading for now.</summary>

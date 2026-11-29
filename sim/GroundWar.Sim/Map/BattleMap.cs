@@ -85,6 +85,19 @@ public sealed class BattleMap
         }
         foreach (var c in _craters)
             AddToBuckets(_craterBuckets, c, c.Center.X - c.Radius, c.Center.Y - c.Radius, c.Center.X + c.Radius, c.Center.Y + c.Radius);
+        // Roads and tracks: a man walking along one goes faster (see SpeedFactor).
+        _roadBuckets = NewBuckets<RoadPiece>();
+        foreach (var r in def.Roads)
+        {
+            bool road = r.Kind != "track";
+            float half = (road ? _tr.RoadWidth : _tr.TrackWidth) * 0.5f;
+            for (int i = 0; i + 1 < r.Points.Count; i++)
+            {
+                var piece = new RoadPiece(V(r.Points[i]), V(r.Points[i + 1]), half, road ? _tr.RoadSpeedFactor : _tr.TrackSpeedFactor);
+                AddToBuckets(_roadBuckets, piece, MathF.Min(piece.A.X, piece.B.X) - half, MathF.Min(piece.A.Y, piece.B.Y) - half,
+                    MathF.Max(piece.A.X, piece.B.X) + half, MathF.Max(piece.A.Y, piece.B.Y) + half);
+            }
+        }
 
         _coverChunksX = (_bucketsX + CoverChunkBuckets - 1) / CoverChunkBuckets;
         _coverChunksY = (_bucketsY + CoverChunkBuckets - 1) / CoverChunkBuckets;
@@ -262,13 +275,32 @@ public sealed class BattleMap
     public float SpeedFactor(Vector2 pos, Vector2 dir)
     {
         float f = 1f;
-        if (AtHedge(pos, 0f)) f *= _tr.HedgeSpeedFactor;
-        var kind = Terrain.KindAt(pos);
-        if (kind == GroundKind.Woods) f *= _tr.WoodsSpeedFactor;
-        else if (kind == GroundKind.Crops) f *= _tr.CropsSpeedFactor;
+        float road = RoadFactor(pos);
+        if (road > 1f) f = road; // a road through a wood or a field is clear going
+        else
+        {
+            if (AtHedge(pos, 0f)) f *= _tr.HedgeSpeedFactor;
+            var kind = Terrain.KindAt(pos);
+            if (kind == GroundKind.Woods) f *= _tr.WoodsSpeedFactor;
+            else if (kind == GroundKind.Crops) f *= _tr.CropsSpeedFactor;
+        }
         float slope = Terrain.SlopeAlong(pos, dir);
         if (slope > 0f) f /= 1f + _tr.UphillSlowdown * slope;
         return f;
+    }
+
+    private readonly record struct RoadPiece(Vector2 A, Vector2 B, float HalfWidth, float Speed);
+    private SparseBuckets<RoadPiece> _roadBuckets = null!;
+
+    /// <summary>On a road or track: how much faster a man goes along it (1 = not on one).</summary>
+    public float RoadFactor(Vector2 pos)
+    {
+        var rb = BucketAt(_roadBuckets, pos);
+        if (rb == null) return 1f;
+        float best = 1f;
+        foreach (var r in rb)
+            if (r.Speed > best && Geo.PointSegmentDistSq(pos, r.A, r.B, out _) <= r.HalfWidth * r.HalfWidth) best = r.Speed;
+        return best;
     }
 
     /// <summary>How much harder a man here is to pick out (multiplies the chance to spot him; 1 = no help).
