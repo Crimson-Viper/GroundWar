@@ -34,6 +34,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `CohesionTests.cs` | The squad's nerve: losses, surprise and flank fire shake it; squads go to ground, give up, break and rally together |
 | `PatrolTests.cs` | Suspected vs confirmed groups, a spot seen empty cleared, patrols from a quiet company that come back, no artillery on a guess, ground round his men counted as seen, patrols to ground nobody has seen |
 | `SupplyTests.cs` | Supply: depots at the HQ, refilling slower further out, a line cut by an enemy man across it but not by the enemy in front, holes wearing back to scrapes without stores, rations capping readiness, depots taken |
+| `WorksTests.cs` | Wire and trenches: a squad dug in deep lays wire then digs trenches, wire slows men crossing it, shells cut it, it falls apart when left, trenches protect all along and decay when empty |
 | `RealismTests.cs` | The realism report measures properly and doesn't change the battle it watches; each drill is a fight that ends |
 
 GitHub runs these on every pull request (`.github/workflows/ci.yml`), plus 10 headless battles and a build of the

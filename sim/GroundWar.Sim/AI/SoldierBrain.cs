@@ -145,6 +145,8 @@ public sealed class SoldierBrain
             bool inHole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole && hole is not { CavedIn: true };
             if (!inHole) Consider(Option.Dig, 40f, SoldierAction.Dig);
             else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth < 1f && (s.Group == null || _b.HasStores(s.Group))) Consider(Option.Dig, 36f, SoldierAction.Dig);
+            // Dug in deep: help with the squad's wire and trenches (docs/systems/trenches-and-wire.md).
+            else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth >= 1f && _b.HasWorks(s.Group)) Consider(Option.Dig, 34f, SoldierAction.Dig);
         }
 
         long et = Core.Profile.Start();
@@ -314,7 +316,12 @@ public sealed class SoldierBrain
                 if (_threats.Count > 0) s.Facing = Geo.SafeNormalize(_threats[0] - s.Position, s.Facing);
                 s.Stance = Stance.Crouched;
                 var hole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
-                if (hole is { CavedIn: false })
+                if (hole is { CavedIn: false } && hole.Depth >= 1f)
+                {
+                    SetAction(s, SoldierAction.Dig, "Working on the squad's works");
+                    s.Thought = _b.WorksThought(s.Group);
+                }
+                else if (hole is { CavedIn: false })
                 {
                     SetAction(s, SoldierAction.Dig, "Deepening his foxhole");
                     s.Thought = $"Deepening his foxhole ({100f * hole.Depth:0}% deep)";

@@ -85,6 +85,6 @@ In the game, click a defender holding quiet ground: his thought reads "Deepening
   little faster than before, so the speed difference is run-to-run noise.
 
 ## Not done yet
-- **Trenches and wire.** The spec has foxholes become trenches and wire added over time. Here a hole only gets deeper.
+- **Trenches and wire** come after a hole is deep: see [Trenches and wire](trenches-and-wire.md).
 - **Shellfire.** A shell bursting on a hole doesn't yet knock it back.
 - **Drawing.** The game doesn't yet show how deep a hole is, or that it has caved in.

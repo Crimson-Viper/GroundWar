@@ -96,6 +96,12 @@ public sealed class Group
     public float Stores { get; set; } = 1f;
     /// <summary>Food and water, 0 to 1 of a full load. Running low caps its company's readiness.</summary>
     public float Rations { get; set; } = 1f;
+    /// <summary>The wire belt it laid in front of its position, if any (docs/systems/trenches-and-wire.md).</summary>
+    public Map.WireBelt? Wire { get; set; }
+    /// <summary>The stretch of trench it is digging now, if any.</summary>
+    public Map.TrenchLink? Digging { get; set; }
+    /// <summary>Stretches of trench it has finished.</summary>
+    public int TrenchesDug { get; set; }
     /// <summary>Supply is reaching it: a depot in reach and no enemy across the line to it.</summary>
     public bool Supplied { get; set; } = true;
     /// <summary>Why it is or isn't supplied, in plain words, for the details panel.</summary>

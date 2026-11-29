@@ -378,8 +378,48 @@ public sealed class BattleMap
         var cb = BucketAt(_craterBuckets, pos);
         if (cb == null) return false;
         foreach (var c in cb)
-            if (Vector2.DistanceSquared(pos, c.Center) < c.Radius * c.Radius) return true;
+            if (c.Trench == null && Vector2.DistanceSquared(pos, c.Center) < c.Radius * c.Radius) return true;
         return false;
+    }
+
+    /// <summary>One more cell of a trench: a deep hole joined to the next, men can stand in it or walk along it.</summary>
+    public CoverPoint AddTrenchCell(Vector2 pos, TrenchLink link)
+    {
+        var c = new Crater { Id = _craters.Count, Center = pos, Radius = 0.9f, Foxhole = true, Depth = 1f, Trench = link };
+        _craters.Add(c);
+        _foxholes.Add(c);
+        link.Cells.Add(c);
+        AddToBuckets(_craterBuckets, c, pos.X - c.Radius, pos.Y - c.Radius, pos.X + c.Radius, pos.Y + c.Radius);
+        var chunk = EnsureCoverChunkAt(pos);
+        var cp = new CoverPoint { Id = _cover.Count, Position = pos, Kind = CoverKind.Foxhole, Facing = Vector2.Zero,
+            Strength = _combat.DeepFoxholeProtection, CanFire = true, Hole = c };
+        _cover.Add(cp);
+        AddToChunkBucket(chunk, cp);
+        return cp;
+    }
+
+    // Barbed wire (docs/systems/trenches-and-wire.md)
+    private readonly List<WireBelt> _wire = new();
+    public IReadOnlyList<WireBelt> Wire => _wire;
+    public WireBelt AddWire(Vector2 a, Vector2 b, Units.Side side, int groupId)
+    {
+        var w = new WireBelt { Id = _wire.Count, A = a, B = b, Side = side, GroupId = groupId };
+        _wire.Add(w);
+        return w;
+    }
+
+    /// <summary>How much wire slows a man here: 1 with none, down to <paramref name="slowest"/> in an intact belt.</summary>
+    public float WireFactor(Vector2 pos, float halfWidth, float holdsFrom, float slowest)
+    {
+        if (_wire.Count == 0) return 1f;
+        float f = 1f, hw2 = halfWidth * halfWidth;
+        foreach (var w in _wire)
+        {
+            if (w.Integrity < holdsFrom) continue;
+            if (Geo.PointSegmentDistSq(pos, w.A, w.B, out _) > hw2) continue;
+            f = MathF.Min(f, 1f - (1f - slowest) * w.Integrity);
+        }
+        return f;
     }
 
     /// <summary>Cover points within radius of p.</summary>

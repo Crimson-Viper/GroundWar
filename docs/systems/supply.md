@@ -50,7 +50,8 @@ squad has building supplies. Once his squad has none:
 - the hole wears back to a scrape over two hours (`unsuppliedDecayTime`). It doesn't cave in while he is in it: he
   keeps the scrape open, but all the depth dug over the hours is lost.
 
-An empty hole decays as before, supplied or not.
+An empty hole decays as before, supplied or not. Wire belts and trenches add to a squad's upkeep and decay without building supplies too: see
+[Trenches and wire](trenches-and-wire.md).
 
 **Supply caps readiness** (`Battle.RationCap`, used by `Battle.Readiness`). A company's readiness (see
 [Readiness](readiness.md)) can't go above a cap set by its squads' rations: no cap while they average half or more

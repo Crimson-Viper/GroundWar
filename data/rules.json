@@ -332,6 +332,23 @@
     "starvedReadiness": 0.5,     // ...down to this with none left
     "depotTakenRadius": 25       // enemy men this close to a depot, with none of its own, take it
   },
+  "works": {                     // wire and trenches a holding squad builds once dug in deep: see docs/systems/trenches-and-wire.md
+    "enabled": true,
+    "checkInterval": 5,          // seconds between planning each squad's works
+    "startWhenDeep": 0.5,        // works start once this share of the squad's men are in fully deep holes
+    "wireDistance": 35, "wireLength": 30, // the wire belt: this far in front of the squad (m), this long (m)
+    "wireWork": 14400,           // man-seconds to lay a belt (4 man-hours)
+    "wireHalfWidth": 1.5,        // a man this close to the belt (m) is in it
+    "wireHoldsFrom": 0.25,       // a belt holds men up once a quarter is laid...
+    "wireSlowest": 0.15,         // ...and an intact belt slows them to this share of their pace
+    "wireCutRadius": 5, "wireCutPerHit": 0.3, // a mortar bomb or shell this close (m) cuts this much of a belt
+    "wireDecayTime": 7200,       // a belt left alone or unsupplied falls apart over this long (s)...
+    "wireKeptWithin": 80,        // ...its squad's men this close (m) keep it up
+    "trenchLink": 12,            // two of the squad's deep holes this close (m) are joined by a trench
+    "trenchCell": 1.5,           // a trench is dug a cell this long (m) at a time...
+    "trenchWorkPerMetre": 1200,  // ...at this many man-seconds a metre
+    "wireUpkeep": 0.5, "trenchUpkeep": 0.25 // extra building supplies used for a belt, and for each finished trench
+  },
   "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
     "enabled": true,
     "contactRange": 450,         // known enemy this close keeps a squad in Contact (full thinking)
