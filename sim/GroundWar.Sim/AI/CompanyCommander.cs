@@ -14,7 +14,7 @@ namespace GroundWar.Sim.AI;
 /// way of doing it looks like a death trap he refuses and says why; if HQ sends the same order again, he obeys.
 /// See docs/systems/company-commander.md.
 /// </summary>
-public sealed class CompanyCommander
+public sealed partial class CompanyCommander
 {
     private readonly Battle _b;
 
@@ -67,6 +67,7 @@ public sealed class CompanyCommander
                 break;
         }
         if (c.State != CompanyState.Executing || c.Plan?.Kind == PlanKind.Defend) DefensiveFire(c);
+        if (c.State is CompanyState.Holding or CompanyState.AwaitingOrders || c.Plan?.Kind == PlanKind.Defend) RunDefence(c);
 
         if (Time - c.LastSitrep >= _b.Rules.Comms.CompanySitrepInterval && (c.State == CompanyState.Executing || c.Knowledge.Count > 0))
         {
@@ -150,6 +151,7 @@ public sealed class CompanyCommander
         c.BriefBackAnswered = false;
         c.RefusalFire = null;
         c.RefusalFires = 0;
+        c.Defence = null;
         CancelPlanned(c, "a new order");
         if (insisted) _b.Note(c.HqGroup, $"{c.CommanderName}: HQ insists. \"Understood. We'll do it.\"", LogKind.Key);
 
@@ -287,6 +289,7 @@ public sealed class CompanyCommander
         c.State = CompanyState.Executing;
         c.PlanStarted = Time;
         c.PhaseIndex = 0;
+        c.Defence = null;
         // The fire plan goes to battalion now, as "on call" targets: by the time the assault is ready the mortars
         // are laid on and only need the word.
         CancelPlanned(c, "the plan has changed");
@@ -314,6 +317,7 @@ public sealed class CompanyCommander
             _b.CallFire(c, fm);
         }
         _b.Note(c.HqGroup, $"{c.Name}: phase {c.PhaseIndex + 1}/{c.Plan!.Phases.Count}, {ph.Name.ToLowerInvariant()}", LogKind.Key);
+        if (ph.Kind == PhaseKind.Hold && c.Plan.Kind == PlanKind.Defend) StartDefence(c, c.Plan, ph);
         if (ph.Kind is PhaseKind.Consolidate or PhaseKind.Hold)
         {
             CancelPlanned(c, "not needed any more");
@@ -777,13 +781,39 @@ public sealed class CompanyCommander
     {
         var facing = c.HqGroup.Facing;
         var perp = new Vector2(-facing.Y, facing.X);
-        var plan = new CompanyPlan { Kind = PlanKind.Defend, Summary = $"Defend: {squads.Count} squads in a line {40 * (squads.Count - 1)} m wide, facing the enemy." };
-        var ph = new PlanPhase { Kind = PhaseKind.Hold, Name = "Defend" };
-        for (int i = 0; i < squads.Count; i++)
+        // Already in position round the place he is to hold (the scenario put them there, or they have just taken
+        // it): he keeps the posts they have rather than pulling everyone into a fresh line under the enemy's eyes.
+        var foot0 = squads.Where(g => !g.IsVehicles).ToList();
+        if (foot0.Count > 0 && foot0.All(g => g.Order == GroupOrder.Hold && Vector2.Distance(g.Post ?? g.HoldPosition, o.Objective) <= o.Radius + D.InPlaceRange))
+            return DefendInPlace(c, o, squads);
+        // Two up, one back: with enough squads he keeps one behind the line (the one with the fewest machine guns,
+        // the biggest if it's a tie), to back up a post that is pressed or retake one that is lost.
+        var line = squads.ToList();
+        Group? reserve = null;
+        var foot = squads.Where(IsRifleSquad).ToList();
+        if (foot.Count >= D.ReserveMinSquads)
         {
-            var at = DefenceSpot(o.Objective + perp * Offset(i, squads.Count, 40f), facing);
-            Task(ph, squads[i], Make(OrderKind.Hold, at, 15f));
-            plan.Arrows.Add((squads[i].Centroid, at, 0));
+            reserve = foot.OrderBy(g => g.Members.Count(m => m.Weapon.IsMachineGun)).ThenByDescending(g => g.StartStrength).ThenBy(g => g.Id).First();
+            line.Remove(reserve);
+        }
+        var reserveAt = reserve != null ? ReserveSpot(o.Objective - facing * D.ReserveBehind, facing) : Vector2.Zero;
+        string back = reserve != null ? $", {reserve.Name} kept back in reserve" : "";
+        var plan = new CompanyPlan
+        {
+            Kind = PlanKind.Defend, Reserve = reserve, ReservePost = reserveAt,
+            Summary = $"Defend: {line.Count} squads in a line {40 * (line.Count - 1)} m wide, facing the enemy{back}.",
+        };
+        var ph = new PlanPhase { Kind = PhaseKind.Hold, Name = "Defend" };
+        for (int i = 0; i < line.Count; i++)
+        {
+            var at = DefenceSpot(o.Objective + perp * Offset(i, line.Count, 40f), facing);
+            Task(ph, line[i], Make(OrderKind.Hold, at, 15f));
+            plan.Arrows.Add((line[i].Centroid, at, 0));
+        }
+        if (reserve != null)
+        {
+            Task(ph, reserve, Make(OrderKind.Hold, reserveAt, 12f));
+            plan.Arrows.Add((reserve.Centroid, reserveAt, 0));
         }
         plan.Phases.Add(ph);
         return plan;

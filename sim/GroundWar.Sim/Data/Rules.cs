@@ -21,6 +21,7 @@ public sealed class Rules
     public SquadRules Squad { get; set; } = new();
     public CommsRules Comms { get; set; } = new();
     public CompanyRules Company { get; set; } = new();
+    public DefenceRules Defence { get; set; } = new();
     public SupportRules Support { get; set; } = new();
     public BattalionRules Battalion { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
@@ -595,4 +596,42 @@ public sealed class CloseCombatRules
     public float CheckInterval { get; set; } = 1f;
     /// <summary>The squad leader of a rifle squad carries a submachine gun ("smg" in weapons.json), not a rifle.</summary>
     public bool LeaderSmg { get; set; } = true;
+}
+
+/// <summary>The company commander on the defence: a squad kept back, sent to help a post that is pressed and to
+/// retake one that is lost (docs/systems/company-defence.md).</summary>
+public sealed class DefenceRules
+{
+    /// <summary>With at least this many rifle squads (five riflemen or more), he keeps one back in reserve.</summary>
+    public int ReserveMinSquads { get; set; } = 3;
+    /// <summary>How far behind the line the reserve waits, in metres.</summary>
+    public float ReserveBehind { get; set; } = 60f;
+    /// <summary>A squad the scenario put at least this far behind the rest of the company is his reserve.</summary>
+    public float ReserveDepth { get; set; } = 40f;
+    /// <summary>Told to hold where his squads already are (all within this of the objective's edge): they keep their posts.</summary>
+    public float InPlaceRange { get; set; } = 80f;
+    /// <summary>A post is pressed when this many enemy, for each fit man holding it, are known within
+    /// <see cref="PressedRange"/> of it (and at least <see cref="PressedMin"/>), or any are and its squad has said it is pinned.</summary>
+    public float PressedRange { get; set; } = 120f;
+    public float PressedRatio { get; set; } = 1f;
+    public int PressedMin { get; set; } = 3;
+    /// <summary>The reserve goes to ground this far behind a pressed post, to back it up.</summary>
+    public float ReinforceBehind { get; set; } = 30f;
+    /// <summary>A reinforcing reserve goes back to its own spot once no enemy has been seen near the post this long.</summary>
+    public float StandDownTime { get; set; } = 90f;
+    /// <summary>A post is lost when enemy are known this close to it and its squad has broken, fallen back or is
+    /// down to <see cref="LostStrength"/> of its men.</summary>
+    public float LostRange { get; set; } = 40f;
+    public float LostStrength { get; set; } = 0.4f;
+    /// <summary>Enemy counted as holding a lost post: those known this close to it.</summary>
+    public float EnemyOnPostRange { get; set; } = 60f;
+    /// <summary>He counterattacks with the reserve when it has this many fit men for each enemy on the post. A
+    /// cautious man wants 15% more per point of caution over aggression; a bold man less.</summary>
+    public float CounterattackRatio { get; set; } = 1.5f;
+    /// <summary>A counterattack that hasn't retaken the post after this long has failed.</summary>
+    public float CounterattackTime { get; set; } = 240f;
+    /// <summary>Contacts older than this are not counted (seconds).</summary>
+    public float ContactAge { get; set; } = 30f;
+    /// <summary>"Hard pressed, no reserve left": he tells battalion no more often than this.</summary>
+    public float HelpInterval { get; set; } = 180f;
 }

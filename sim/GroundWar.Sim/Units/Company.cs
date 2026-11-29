@@ -63,6 +63,9 @@ public sealed class CompanyPlan
     public List<(Group Squad, float Loss)> SquadLosses { get; } = new();
     /// <summary>The squad giving covering fire, in a pin-and-flank plan.</summary>
     public Group? Support { get; init; }
+    /// <summary>The squad kept back in a defence plan, and where it waits.</summary>
+    public Group? Reserve { get; init; }
+    public Vector2 ReservePost { get; init; }
     /// <summary>Mortar fire he will ask battalion for, and in which phase.</summary>
     public List<PlannedFire> Fires { get; } = new();
     /// <summary>Tank platoons attached to the company that have a part in this plan (milestone 8).</summary>
@@ -81,6 +84,35 @@ public sealed class SquadReport
     public bool Taken { get; set; }
     public bool Failed { get; set; }
     public bool Broken { get; set; }
+    public float BrokenAt { get; set; } = -999f;
+    /// <summary>When the squad last said it couldn't hold and was falling back.</summary>
+    public float FellBackAt { get; set; } = -999f;
+    public float FailedAt { get; set; } = -999f;
+    public float TakenAt { get; set; } = -999f;
+}
+
+/// <summary>The commander's defence: where each squad is meant to be, the squad he has kept back, and what it is
+/// doing. See docs/systems/company-defence.md.</summary>
+public sealed class CompanyDefence
+{
+    /// <summary>Each squad's post in the defence.</summary>
+    public Dictionary<Group, Vector2> Posts { get; } = new();
+    /// <summary>The squad he keeps back (null: none, or it has been used up).</summary>
+    public Group? Reserve { get; set; }
+    /// <summary>Where the reserve waits.</summary>
+    public Vector2 ReservePost { get; set; }
+    /// <summary>The squad whose post the reserve has gone to back up (null: it is waiting).</summary>
+    public Group? Reinforcing { get; set; }
+    /// <summary>The post the reserve is counterattacking (null: it isn't).</summary>
+    public Group? Counterattacking { get; set; }
+    public float CommittedAt { get; set; } = -999f;
+    /// <summary>When enemy were last known near the post the reserve is backing up.</summary>
+    public float LastPressure { get; set; } = -999f;
+    /// <summary>Lost posts he has already told battalion about (so he doesn't repeat himself).</summary>
+    public HashSet<Group> ReportedLost { get; } = new();
+    public float LastHelp { get; set; } = -999f;
+    /// <summary>Most of the forward posts have gone: the reserve stays where it is as the last line.</summary>
+    public bool LineGone { get; set; }
 }
 
 /// <summary>A company: a commander with a personality, his HQ group (him and a radio operator) and his squads.
@@ -143,6 +175,9 @@ public sealed class Company
     /// <summary>Mortar fire he asked for when he refused an order; once it has landed he thinks again.</summary>
     public FireMission? RefusalFire { get; set; }
     public int RefusalFires { get; set; }
+
+    /// <summary>His defence, while the company is holding ground (null when attacking or moving).</summary>
+    public CompanyDefence? Defence { get; set; }
 
     public PlanPhase? Phase => Plan != null && PhaseIndex < Plan.Phases.Count ? Plan.Phases[PhaseIndex] : null;
     public int Effective => Squads.Sum(s => s.CountEffective);

@@ -175,7 +175,10 @@ the support squad and then the assault (pin and flank), leading the assault (fro
 so on, and counts it in the odds. Tanks that arrive after he has planned are fitted into the plan he is running; if he
 had refused the attack, he thinks again. See [Tanks](tanks.md#tanks-in-the-company-plan-companycommanderaddtanks).
 
+## On the defence
+A company holding ground keeps a squad back where it can, backs up a post that is pressed and counterattacks one
+that is lost. See [Company defence](company-defence.md) (`AI/CompanyCommander.Defence.cs`).
+
 ## Not done yet
 - When the commander is down, nobody takes over the company (the senior sergeant should).
 - Mortars and MG sections arrived in milestone 7 part 1 ([Battalion support](support-fire.md)); artillery comes with the battalion battle.
-- The enemy company only defends where it is put (no counter-attacks) until the enemy battalion AI (milestone 7).
