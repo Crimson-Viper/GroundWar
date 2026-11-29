@@ -23,6 +23,12 @@ public sealed class Crater
     public float Radius { get; init; }
     /// <summary>Dug by a soldier during the battle, not part of the map.</summary>
     public bool Foxhole { get; init; }
+    /// <summary>A foxhole's depth: 0 a fresh scrape, 1 dug all the way down. See docs/systems/positions.md.</summary>
+    public float Depth { get; set; }
+    /// <summary>A foxhole left empty too long has caved in: no better than a shell crater until someone digs it out.</summary>
+    public bool CavedIn { get; set; }
+    /// <summary>How long (seconds) it has been left empty with no depth left.</summary>
+    public float BareFor { get; set; }
 }
 
 public enum CoverKind { LowWall, HighWall, Crater, Foxhole, Hedge, Tree }
@@ -39,6 +45,8 @@ public sealed class CoverPoint
     /// <summary>False for the middle of a high wall: safe, but you cannot see or shoot from it.</summary>
     public bool CanFire { get; init; }
     public int ClaimedBy { get; set; } = -1;
+    /// <summary>The hole itself, for a dug foxhole.</summary>
+    public Crater? Hole { get; init; }
 }
 
 /// <summary>A smoke screen from a smoke shell: it blocks sight (not bullets) until it thins out.</summary>

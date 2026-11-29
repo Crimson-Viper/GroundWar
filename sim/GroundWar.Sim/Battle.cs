@@ -282,6 +282,7 @@ public sealed partial class Battle
         }
         UpdateGrenades();
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
+        UpdatePositions();
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)
         {
@@ -335,9 +336,20 @@ public sealed partial class Battle
     /// <summary>A man digging in: once he has dug long enough, there's a foxhole where he stands and he's in it.</summary>
     private void Dig(Soldier s)
     {
+        var have = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
+        if (have is { CavedIn: false }) { Deepen(s, have); return; }
         s.DigProgress += Dt;
         if (s.DigProgress < Rules.Ai.DigTime) return;
         s.DigProgress = 0f;
+        if (have != null)
+        {
+            // His hole had caved in: dug out again, a fresh scrape.
+            have.CavedIn = false; have.Depth = 0f; have.BareFor = 0f;
+            s.Action = SoldierAction.Idle;
+            s.Thought = "Dug in";
+            Note(s, "dug out a caved-in foxhole", LogKind.Thought);
+            return;
+        }
         ReleaseCover(s);
         var hole = Map.AddFoxhole(s.Position);
         hole.ClaimedBy = s.Id;
