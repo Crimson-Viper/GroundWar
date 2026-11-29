@@ -66,6 +66,7 @@ public sealed partial class CompanyCommander
                 }
                 break;
         }
+        if (c.Patrol != null) WatchPatrol(c);
         if (c.State != CompanyState.Executing || c.Plan?.Kind == PlanKind.Defend) DefensiveFire(c);
         if (c.State is CompanyState.Holding or CompanyState.AwaitingOrders || c.Plan?.Kind == PlanKind.Defend) RunDefence(c);
 
@@ -139,6 +140,8 @@ public sealed partial class CompanyCommander
     public void ReceiveOrder(Company c, Order o)
     {
         if (c.CommanderDown) return;
+        // "Go and look" is a side task: one squad goes, and whatever he is doing otherwise carries on.
+        if (o.Kind == OrderKind.Patrol) { SendPatrol(c, o.Objective); return; }
         bool insisted = c.RefusedOrder != null && c.RefusedOrder.Kind == o.Kind && Vector2.Distance(c.RefusedOrder.Objective, o.Objective) < 25f;
         c.CurrentOrder = o;
         c.Insisted = insisted;

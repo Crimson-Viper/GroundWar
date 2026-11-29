@@ -179,6 +179,9 @@ public sealed class Company
     /// <summary>His defence, while the company is holding ground (null when attacking or moving).</summary>
     public CompanyDefence? Defence { get; set; }
 
+    /// <summary>A squad he has sent to go and look at a place battalion asked about, if any (see docs/systems/patrols.md).</summary>
+    public CompanyPatrol? Patrol { get; set; }
+
     public PlanPhase? Phase => Plan != null && PhaseIndex < Plan.Phases.Count ? Plan.Phases[PhaseIndex] : null;
     public int Effective => Squads.Sum(s => s.CountEffective);
     public int StartStrength => Squads.Sum(s => s.StartStrength);
@@ -191,4 +194,16 @@ public sealed class Company
             return n > 0 ? sum / n : HqGroup.Centroid;
         }
     }
+}
+
+/// <summary>A patrol: one squad sent to look at a suspected contact or a faded enemy group, then back to its post.</summary>
+public sealed class CompanyPatrol
+{
+    public Group Squad { get; init; } = null!;
+    public Vector2 Target { get; init; }
+    public Vector2 Post { get; init; }
+    public FireRule OldFireRule { get; init; }
+    public float Started { get; init; }
+    public int StrengthAtStart { get; init; }
+    public bool Returning { get; set; }
 }

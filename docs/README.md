@@ -35,6 +35,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Company commander](systems/company-commander.md) | Companies: the commander's personality, how he plans, the brief-back, phases, re-planning, refusing death traps |
 | [Activity LOD](systems/activity-lod.md) | How much each squad thinks: Contact, Alert or Quiet, chosen from the battle never the camera; squads in a fight always think on time |
 | [Strength map](systems/strength-map.md) | The battalion commander groups sightings, weighs the odds at each key point, attacks only above his threshold and calls off attacks whose odds turn |
+| [Patrols](systems/patrols.md) | Suspected (heard) vs confirmed (seen) enemy on the battalion map; patrols sent to go and look; spots seen empty are cleared |
 | [Commander routes](systems/commander-routes.md) | March routes on the area-and-road graph given with long-move orders; men faster on roads |
 | [Company defence](systems/company-defence.md) | The defender brain: the reserve, backing up a pressed post, counterattacking a lost one |
 | [Battalion support](systems/support-fire.md) | Mortar sections and fire missions, smoke screens that block sight, commanders calling for fire, MG sections you attach to a company |

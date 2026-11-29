@@ -25,6 +25,7 @@ public sealed class Rules
     public SupportRules Support { get; set; } = new();
     public BattalionRules Battalion { get; set; } = new();
     public StrengthRules Strength { get; set; } = new();
+    public PatrolRules Patrol { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -694,6 +695,24 @@ public sealed class DefenceRules
 /// <summary>The battalion commander's strength map and attack thresholds (docs/systems/strength-map.md).</summary>
 public sealed class StrengthRules
 {
+    /// <summary>Suspected vs confirmed (spec, Agreed 29 Nov 2026). A report at least this sure (a sighting is 1, a
+    /// muzzle flash 0.5) confirms a group; below it (heard only, 0.3) the group is only suspected.</summary>
+    public float ConfirmedConfidence { get; set; } = 0.5f;
+    /// <summary>A suspected group counts for this share of its estimated strength: he isn't sure it is there.</summary>
+    public float SuspectedWeight { get; set; } = 0.5f;
+    /// <summary>"Go and look": a confirmed group nobody has reported for this long (seconds) has faded and is worth a patrol.</summary>
+    public float FadedAfter { get; set; } = 150f;
+    /// <summary>Seconds between patrols he sends, and how far (metres) from the company sending it a patrol may go.</summary>
+    public float PatrolInterval { get; set; } = 120f;
+    public float PatrolRange { get; set; } = 500f;
+    /// <summary>No patrol from a company with a confirmed enemy group within <see cref="PatrolRange"/> seen this recently (seconds).</summary>
+    public float PatrolQuiet { get; set; } = 120f;
+    /// <summary>He doesn't look at the same group again for this long (seconds).</summary>
+    public float PatrolRepeat { get; set; } = 300f;
+    /// <summary>A group is cleared from his map when his own men stand within this many metres of it, can see the spot,
+    /// and nobody has reported it for <see cref="ClearAfter"/> seconds: the spot has been seen empty.</summary>
+    public float ClearRadius { get; set; } = 35f;
+    public float ClearAfter { get; set; } = 20f;
     /// <summary>Sightings within this many metres of each other are one enemy group.</summary>
     public float GroupMerge { get; set; } = 80f;
     /// <summary>A group nobody has reported for this long (seconds) fades from his map.</summary>
@@ -740,4 +759,15 @@ public sealed class ActivityRules
     public float QuietSquadThinkFactor { get; set; } = 2f;
     /// <summary>Looks, and separately thoughts, that men outside Contact may have in one tick; the rest wait their turn.</summary>
     public int Budget { get; set; } = 400;
+}
+
+/// <summary>Patrols sent to go and look at suspected contacts. See docs/systems/patrols.md.</summary>
+public sealed class PatrolRules
+{
+    /// <summary>A squad needs at least this many fit men to be sent.</summary>
+    public int MinMen { get; set; } = 5;
+    /// <summary>It has had its look when its middle is this close (metres) to the place.</summary>
+    public float ArriveRadius { get; set; } = 25f;
+    /// <summary>Called back after this many seconds if it hasn't got there.</summary>
+    public float TimeLimit { get; set; } = 360f;
 }

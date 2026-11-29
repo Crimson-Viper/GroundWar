@@ -267,6 +267,12 @@
   },
   // The battalion commander's strength map and attack thresholds (docs/systems/strength-map.md).
   "strength": {
+    "confirmedConfidence": 0.5,  // a report this sure (seen 1, muzzle flash 0.5) confirms a group; heard only (0.3) = suspected
+    "suspectedWeight": 0.5,      // a suspected group counts for half its estimated strength
+    "fadedAfter": 150,           // a confirmed group nobody has reported for this long has faded: worth a patrol
+    "patrolInterval": 120, "patrolRange": 500, "patrolRepeat": 300, // "go and look": how often (never in the first 2 min), how far, not the same group again for
+    "patrolQuiet": 120,          // no patrol from a company with enemy seen within patrolRange in the last 2 min
+    "clearRadius": 35, "clearAfter": 20, // own men this close to a group, seeing the spot, nothing reported for 20 s: cleared
     "groupMerge": 80,            // sightings this close together are one enemy group
     "groupMemory": 600,          // a group nobody has reported for this long fades from his map
     "sameTime": 60,              // overlapping groups seen this close in time are added; otherwise the fresher wins
@@ -279,6 +285,9 @@
     "retreatFloor": 0.8,         // he calls off an attack whose odds fall below this...
     "oddsCheckAfter": 120,       // ...once it has been going this long
     "waitingSayInterval": 300    // how often he says he's waiting for better odds at a place
+  },
+  "patrol": {                    // a squad sent to go and look at a suspected contact: see docs/systems/patrols.md
+    "minMen": 5, "arriveRadius": 25, "timeLimit": 360
   },
   "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
     "enabled": true,

@@ -41,6 +41,9 @@ Code: `sim/GroundWar.Sim/AI/BattalionCommander.Strength.cs`, with a few lines in
    - Overlapping groups merge. If both were seen within `sameTime` (60 s) of each other, they add together;
      otherwise the fresher picture wins.
    - Groups older than `groupMemory` (600 s) fade from his map.
+   - Each group is **confirmed** (someone saw it, or saw a muzzle flash) or only **suspected** (heard). A suspected
+     group counts for half its strength. A group at a spot his own men can see, with nothing reported there for 20 s,
+     is struck off: the spot has been seen empty. See [Patrols](patrols.md).
 2. `CheckTasks`: as before. A failed or abandoned attack now goes through `CountFailure`, which keeps a count per
    place (`Battalion.Failures`).
 3. `CheckOdds` checks the attacks that are under way (see above).
@@ -107,6 +110,8 @@ The realism suite isn't affected: none of its scenarios has a battalion commande
 ## Not done yet
 - **Equipment and supply.** The spec's order of weight (manpower, equipment, supply routes, armour, artillery)
   is only partly here: men, machine guns, tanks and support fire. Supply comes with logistics.
-- **The front.** He doesn't yet draw a front line where the balance tips. He judges key point by key point.
-- **"Go and look."** He doesn't send patrols to find out what is at a place he knows nothing about.
+- **The front.** It is never drawn (Agreed 29 Nov 2026): it forms where squads meet. He judges key point by key
+  point and enemy group by enemy group, never along a line.
+- **"Go and look"** is built: see [Patrols](patrols.md). He doesn't yet patrol places he knows nothing about at
+  all, only suspected and faded groups.
 - **Company commanders** still use their own loss estimate, not this map.
