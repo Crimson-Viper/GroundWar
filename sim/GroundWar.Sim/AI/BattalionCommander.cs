@@ -35,6 +35,7 @@ public sealed partial class BattalionCommander
         if (bn.Posture == Posture.Attack) Attack(bn);
         else Defend(bn);
         Artillery(bn);
+        SendPatrols(bn);
         // Still pressing: an attack or counterattack under way, or (for an attacker) places still to take and a
         // company fit to try. When an attacker has nobody left fit to attack, his attack has run out of steam.
         bn.Busy = bn.Tasks.Values.Any(t => t.Kind is BattalionTaskKind.Attack or BattalionTaskKind.Counterattack)
@@ -297,7 +298,8 @@ public sealed partial class BattalionCommander
     private void Artillery(Battalion bn)
     {
         if (Time - bn.LastArtillery < R.ArtilleryCooldown || _b.ArtilleryFor(bn.Side, FireKind.He) == null) return;
-        var recent = Recent(bn).ToList();
+        // Guns are not wasted on a guess: only enemy someone has actually seen (or seen the flash of).
+        var recent = Recent(bn).Where(k => k.Confidence >= Sr.ConfirmedConfidence).ToList();
         int best = 0;
         Vector2 at = default;
         foreach (var k in recent)

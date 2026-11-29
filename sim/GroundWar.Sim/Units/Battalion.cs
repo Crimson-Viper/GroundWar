@@ -67,6 +67,12 @@ public sealed class EnemyGroup
     /// <summary>Weighted strength: a man counts 1, a machine gun or a tank more.</summary>
     public float Strength { get; set; }
     public float LastSeen { get; set; }
+    /// <summary>Someone has seen it (spec: suspected vs confirmed). Heard only: suspected, a rough place and no
+    /// reliable strength, counted for less until someone sees it.</summary>
+    public bool Confirmed { get; set; }
+    /// <summary>When he last sent a patrol to look at it.</summary>
+    public float PatrolledAt { get; set; } = -999f;
+    public bool Faded(float now, float after) => Confirmed && now - LastSeen > after;
 }
 
 /// <summary>A battalion commander and what he believes about the battle (milestone 7, part 2). He orders his
@@ -99,6 +105,8 @@ public sealed class Battalion
     public bool Active { get; set; }
     public float NextThink { get; set; }
     public float LastArtillery { get; set; } = -999f;
+    /// <summary>When he last sent a patrol to go and look at a suspected or faded group.</summary>
+    public float LastPatrol { get; set; } = -999f;
     /// <summary>What he is trying to do, in a line (shown in the game).</summary>
     public string Intent { get; set; } = "";
     /// <summary>Still pressing an attack or counterattack: the battle doesn't end for quiet while this is so.</summary>

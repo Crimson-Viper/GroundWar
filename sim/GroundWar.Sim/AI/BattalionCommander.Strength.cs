@@ -21,7 +21,7 @@ public sealed partial class BattalionCommander
     internal void UpdateEnemyGroups(Battalion bn)
     {
         // Cluster the fresh sightings: anyone within merge range of a cluster joins it.
-        var clusters = new List<(Vector2 Sum, int N, float Strength, int Mgs, int Tanks, float Seen)>();
+        var clusters = new List<(Vector2 Sum, int N, float Strength, int Mgs, int Tanks, float Seen, bool Sure)>();
         foreach (var k in Recent(bn))
         {
             var s = _b.GetSoldier(k.EnemyId);
@@ -34,11 +34,12 @@ public sealed partial class BattalionCommander
                 float d = Vector2.DistanceSquared(clusters[i].Sum / clusters[i].N, k.LastPosition);
                 if (d <= bestD) { bestD = d; best = i; }
             }
-            if (best < 0) clusters.Add((k.LastPosition, 1, weight, k.IsMachineGun ? 1 : 0, tank ? 1 : 0, k.LastSeen));
+            bool sure = k.Confidence >= Sr.ConfirmedConfidence;
+            if (best < 0) clusters.Add((k.LastPosition, 1, weight, k.IsMachineGun ? 1 : 0, tank ? 1 : 0, k.LastSeen, sure));
             else
             {
                 var c = clusters[best];
-                clusters[best] = (c.Sum + k.LastPosition, c.N + 1, c.Strength + weight, c.Mgs + (k.IsMachineGun ? 1 : 0), c.Tanks + (tank ? 1 : 0), MathF.Max(c.Seen, k.LastSeen));
+                clusters[best] = (c.Sum + k.LastPosition, c.N + 1, c.Strength + weight, c.Mgs + (k.IsMachineGun ? 1 : 0), c.Tanks + (tank ? 1 : 0), MathF.Max(c.Seen, k.LastSeen), c.Sure || sure);
             }
         }
         // Each cluster updates the group it overlaps (the newest word replaces the old estimate), or starts one.
@@ -49,6 +50,9 @@ public sealed partial class BattalionCommander
                 .OrderBy(e => Vector2.Distance(e.Centre, centre)).FirstOrDefault();
             if (g == null) bn.EnemyGroups.Add(g = new EnemyGroup());
             if (g.LastSeen > c.Seen) continue;
+            // Heard again where someone has already seen them: still confirmed, but only the sighting gives a strength.
+            if (!c.Sure && g.Confirmed && c.Seen - g.LastSeen < Sr.SameTime) { g.LastSeen = c.Seen; continue; }
+            g.Confirmed = c.Sure;
             g.Centre = centre;
             g.Men = c.N;
             g.Mgs = c.Mgs;
@@ -69,11 +73,66 @@ public sealed partial class BattalionCommander
                 {
                     keep.Centre = (keep.Centre * keep.Men + drop.Centre * drop.Men) / MathF.Max(1, keep.Men + drop.Men);
                     keep.Men += drop.Men; keep.Mgs += drop.Mgs; keep.Tanks += drop.Tanks; keep.Strength += drop.Strength;
+                    keep.Confirmed |= drop.Confirmed;
                 }
                 bn.EnemyGroups[i] = keep;
                 bn.EnemyGroups.RemoveAt(j);
             }
         bn.EnemyGroups.RemoveAll(g => Time - g.LastSeen > Sr.GroupMemory);
+        // A spot his own men are standing at and looking at, with nothing reported there for a while, is empty.
+        for (int i = bn.EnemyGroups.Count - 1; i >= 0; i--)
+        {
+            var g = bn.EnemyGroups[i];
+            if (Time - g.LastSeen < Sr.ClearAfter || !SeenEmpty(bn, g.Centre)) continue;
+            bn.EnemyGroups.RemoveAt(i);
+            Say(bn, $"Nothing found where {(g.Confirmed ? "" : "he suspected ")}{g.Men} enemy {(g.Confirmed ? "were last seen" : "were heard")}{Near(bn, g.Centre)}: struck off the map.");
+        }
+    }
+
+    /// <summary>One of his own men is at the spot and can see it. (Own troops are always on his map.)</summary>
+    private bool SeenEmpty(Battalion bn, Vector2 at)
+    {
+        foreach (var s in _b.Hash.Near(bn.Side, at, Sr.ClearRadius))
+            if (s.IsEffective && !s.IsTank && Vector2.DistanceSquared(s.Position, at) <= Sr.ClearRadius * Sr.ClearRadius && !_b.Map.SightBlocked(s.Position, at))
+                return true;
+        return false;
+    }
+
+    private string Near(Battalion bn, Vector2 at)
+    {
+        var p = bn.Points.OrderBy(k => Vector2.Distance(k.Position, at)).FirstOrDefault();
+        return p != null && Vector2.Distance(p.Position, at) < p.Radius + 150f ? $" near {(p.IsHq ? (p == bn.OwnHq ? "HQ" : "the enemy HQ") : p.Name)}" : "";
+    }
+
+    /// <summary>"Go and look" (spec, Agreed 29 Nov 2026): every so often he sends a patrol to a suspected group, or to
+    /// a confirmed one nobody has reported for a while, to confirm or clear it. The patrol comes from a company that is
+    /// holding (never one attacking), the nearest in range; its commander sends one squad and calls it back after.</summary>
+    internal void SendPatrols(Battalion bn)
+    {
+        if (Time - bn.LastPatrol < Sr.PatrolInterval || Time < Sr.PatrolInterval) return;
+        EnemyGroup? best = null;
+        Company? from = null;
+        float bestD = float.MaxValue;
+        foreach (var g in bn.EnemyGroups)
+        {
+            if (g.Confirmed && !g.Faded(Time, Sr.FadedAfter)) continue;
+            if (Time - g.PatrolledAt < Sr.PatrolRepeat) continue;
+            foreach (var c in bn.Companies)
+            {
+                if (c.CommanderDown || !bn.Tasks.TryGetValue(c, out var t) || t.Kind is not (BattalionTaskKind.Hold or BattalionTaskKind.Reserve)) continue;
+                if (c.State == CompanyState.Executing && c.Plan?.Kind != PlanKind.Defend) continue;
+                float d = Vector2.Distance(c.Centroid, g.Centre);
+                if (d > Sr.PatrolRange || d >= bestD) continue;
+                // Patrols are for a quiet front: not from a company with enemy seen close in front of it lately.
+                if (bn.EnemyGroups.Any(e => e.Confirmed && Time - e.LastSeen < Sr.PatrolQuiet && Vector2.Distance(e.Centre, c.Centroid) < Sr.PatrolRange)) continue;
+                bestD = d; best = g; from = c;
+            }
+        }
+        if (best == null || from == null) return;
+        bn.LastPatrol = Time;
+        best.PatrolledAt = Time;
+        _b.SendOrder(from, new Order { Kind = OrderKind.Patrol, Objective = best.Centre, Radius = 25f });
+        Say(bn, $"Sends a patrol from {from.Name} to look at {(best.Confirmed ? "where" : "the")} {best.Men} enemy {(best.Confirmed ? "were last seen" : "heard")}{Near(bn, best.Centre)}.");
     }
 
     /// <summary>The enemy's strength at a key point, as he believes it: the groups he knows of there. At a place he
@@ -85,7 +144,7 @@ public sealed partial class BattalionCommander
         float r = p.Radius + R.KeyPointRange + Sr.GroupMerge * 0.5f;
         float s = 0f;
         foreach (var g in bn.EnemyGroups)
-            if (Vector2.DistanceSquared(g.Centre, p.Position) <= r * r) s += g.Strength;
+            if (Vector2.DistanceSquared(g.Centre, p.Position) <= r * r) s += g.Strength * (g.Confirmed ? 1f : Sr.SuspectedWeight);
         if (assumeGarrison && (bn.Held.TryGetValue(p, out var held) && held == Battle.Enemy(bn.Side) || p.IsHq))
             s = MathF.Max(s, Sr.AssumedGarrison * MathF.Max(0.5f, 1f + Sr.PersonalityStep * (bn.Traits.Caution - 3)));
         return s;

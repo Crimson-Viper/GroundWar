@@ -14,7 +14,7 @@ public enum MessageKind { Order, Contact, Sitrep, Losses, Pinned, Broken, Taken,
 
 /// <summary>What an order tells a squad to do. Halt and FallBack need no place; the rest do. FireMission is for a
 /// mortar section (fire on a place); Attach puts a battalion asset (an MG section) under a company.</summary>
-public enum OrderKind { Hold, Advance, Attack, Suppress, Halt, FallBack, FireMission, Attach }
+public enum OrderKind { Hold, Advance, Attack, Suppress, Halt, FallBack, FireMission, Attach, Patrol }
 
 /// <summary>What a fire mission fires: high explosive or smoke.</summary>
 public enum FireKind { He, Smoke }
@@ -59,6 +59,7 @@ public sealed class Order
         OrderKind.Attack => "Attack the objective",
         OrderKind.FireMission => $"Fire mission: {Rounds} rounds {(Fire == FireKind.Smoke ? "smoke" : "HE")}",
         OrderKind.Attach => AttachTo != null ? $"Join {AttachTo.Name}" : "Come back under battalion",
+        OrderKind.Patrol => "Send a patrol to look at the place",
         _ => "Suppress the objective",
     };
 }
