@@ -3,40 +3,36 @@ using System.Numerics;
 namespace GroundWar.Sim.Units;
 
 /// <summary>Soldiers bucketed into 20 m squares per side, rebuilt every tick, so "who is near me" doesn't
-/// have to check all 2,000 men.</summary>
+/// have to check all 2,000 men. Squares only get a list once a soldier has stood in them, and a rebuild only clears
+/// the squares used last tick, so a 20 km map (a million squares) costs no more than a small one.</summary>
 public sealed class SoldierHash
 {
     public const float CellSize = 20f;
     private readonly int _w, _h;
-    private readonly List<Soldier>[][] _cells; // [side][cell]
+    private readonly Map.SparseBuckets<Soldier>[] _cells; // [side]
+    private readonly List<List<Soldier>> _used = new();    // squares filled at the last rebuild
     private static (int dx, int dy, float minDist)[]? _rings;
 
     public SoldierHash(float width, float height)
     {
         _w = (int)MathF.Ceiling(width / CellSize);
         _h = (int)MathF.Ceiling(height / CellSize);
-        _cells = new List<Soldier>[2][];
-        for (int s = 0; s < 2; s++)
-        {
-            _cells[s] = new List<Soldier>[_w * _h];
-            for (int i = 0; i < _cells[s].Length; i++) _cells[s][i] = new List<Soldier>();
-        }
+        _w = Math.Max(1, _w); _h = Math.Max(1, _h);
+        _cells = new[] { new Map.SparseBuckets<Soldier>(_w, _h), new Map.SparseBuckets<Soldier>(_w, _h) };
     }
 
     public void Rebuild(IReadOnlyList<Soldier> soldiers)
     {
-        foreach (var side in _cells) foreach (var c in side) c.Clear();
+        foreach (var c in _used) c.Clear();
+        _used.Clear();
         foreach (var s in soldiers)
         {
             if (!s.IsActive) continue;
-            _cells[(int)s.Side][Index(s.Position)].Add(s);
+            int x = Math.Clamp((int)(s.Position.X / CellSize), 0, _w - 1), y = Math.Clamp((int)(s.Position.Y / CellSize), 0, _h - 1);
+            var list = _cells[(int)s.Side].GetOrAdd(x, y);
+            if (list.Count == 0) _used.Add(list);
+            list.Add(s);
         }
-    }
-
-    private int Index(Vector2 p)
-    {
-        int x = Math.Clamp((int)(p.X / CellSize), 0, _w - 1), y = Math.Clamp((int)(p.Y / CellSize), 0, _h - 1);
-        return y * _w + x;
     }
 
     /// <summary>Active soldiers of a side within radius, roughly nearest first (ring by ring).</summary>
@@ -51,7 +47,9 @@ public sealed class SoldierHash
             if (minDist > radius) yield break;
             int x = cx + dx, y = cy + dy;
             if (x < 0 || y < 0 || x >= _w || y >= _h) continue;
-            foreach (var s in cells[y * _w + x])
+            var list = cells.Get(x, y);
+            if (list == null) continue;
+            foreach (var s in list)
                 if (Vector2.DistanceSquared(s.Position, p) <= r2) yield return s;
         }
     }
