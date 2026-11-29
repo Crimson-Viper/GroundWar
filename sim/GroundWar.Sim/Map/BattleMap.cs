@@ -266,10 +266,15 @@ public sealed class BattleMap
     private NavGrid BuildTankNav()
     {
         var nav = new NavGrid(Width, Height, _walls, 1.8f);
+        // Walk the 4 m terrain squares, not the 1 m nav squares (16 times fewer on a huge map): every nav
+        // square whose middle lies in a woods square is blocked. Each 4 m square covers exactly 4 x 4 nav squares.
         if (Terrain.HasWoods)
-            for (int y = 0; y < nav.Height; y++)
-            for (int x = 0; x < nav.Width; x++)
-                if (Terrain.KindAt(nav.CellCenter(x, y)) == GroundKind.Woods) nav.Block(x, y);
+        {
+            int k = (int)(Terrain.CellSize / NavGrid.CellSize);
+            for (int y = 0; y < Terrain.Height; y++)
+            for (int x = 0; x < Terrain.Width; x++)
+                if (Terrain.KindAtCell(x, y) == GroundKind.Woods) nav.BlockRect(x * k, y * k, x * k + k - 1, y * k + k - 1);
+        }
         return nav;
     }
 

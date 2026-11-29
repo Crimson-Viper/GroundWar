@@ -152,6 +152,9 @@ public sealed class Terrain
 
     public GroundKind KindAt(Vector2 p) => _kind[CellIndex(p)];
 
+    /// <summary>What grows on terrain square (x, y) (4 m squares; no bounds check beyond the array's).</summary>
+    public GroundKind KindAtCell(int x, int y) => _kind[y * Width + x];
+
     /// <summary>How steeply the ground climbs going from a towards b (rise over run; negative downhill).</summary>
     public float SlopeAlong(Vector2 at, Vector2 dir)
     {

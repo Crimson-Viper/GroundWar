@@ -79,9 +79,46 @@ Every AI layer can read it. Press **G** to cycle the overlay: cover → visibili
 
 ## Path finding
 `Map/NavGrid.cs`. A 1 m grid of walkable squares (walls block, with a small clearance) and A* path finding.
-Craters are walkable but slow a man down (`soldier.craterSpeedFactor`).
+Craters are walkable but slow a man down (`soldier.craterSpeedFactor`). Tanks use a second grid,
+`BattleMap.TankNav`, built the first time a tank needs it: walls get a 1.8 m clearance, hedgerows block, and every
+square in woods is blocked.
+
+What callers use (unchanged by the huge-map work): `FindPath(start, goal)`, `NearestWalkable(p, radius)`,
+`IsWalkable(p)`, `StraightLineClear(a, b)`, `IsBlocked(x, y)`.
+
+### How it is stored (huge maps)
+**Why:** maps are to be R.U.S.E.-sized, about 20 x 20 km. At 1 m that is 400 million squares. The first version
+kept four whole-map arrays (blocked, cost, parent, stamp), about 5 GB, so a 20 km map could not even be built.
+
+**How:**
+- **Blocked squares are kept in 64 x 64 m tiles**, one bit per square (512 bytes a tile). A tile with nothing
+  blocked in it is never allocated, so open fields, woods paths and empty country cost nothing. Only the tile
+  directory is whole-map: one slot per tile, 313 x 313 slots for 20 km (about 1.5 MB with its bookkeeping).
+- **A\* scratch is paged.** The cost-so-far, parent and visit stamp for each square live in 64 x 64 pages (48 KB a
+  page). A search is handed a page only for each tile it actually touches, and the next search reuses the same
+  pages without clearing them (an old stamp just means "not visited in this search"). A search is capped by
+  `MaxExpansions` (40,000 squares), so its scratch is bounded by that cap, not by the map: a short detour round a
+  wall uses 1 or 2 pages, a 300 m detour along a wall about 45 (2 MB).
+- **Tank woods** are blocked by walking the 4 m terrain squares and blocking the 4 x 4 nav squares in each woods
+  square, instead of asking about each of the 400 million 1 m squares. The result is the same square for square
+  (a test checks it).
+
+Measured (test log of `HugeMapTests`): a 20 km grid with 80 farm walls builds in a few milliseconds and holds about 1.5 MB.
+The squares, paths and results are exactly as before on every existing map (the headless battles give identical
+results before and after).
+
+**What it does not do:** plan routes across kilometres. A 1 m A* that has to go round a long obstacle floods
+everything in front of it, which is why `MaxExpansions` stops it. Long routes are the job of the coarse route
+planner (built in its own thread); the fine grid handles the last few hundred metres.
+
+**Tuning:** `NavGrid.MaxExpansions` (per grid; default 40,000). `NavGrid.TileSize` is 64 and is not meant to be
+changed (rows of a tile are single 64-bit words).
+
+**Testing:** `HugeMapTests` builds a 20 km grid and checks memory, build time, a path round a wall in the far corner,
+a long detour across several tiles (and that a second search reuses its pages), and tank woods square by square.
 
 ## Tests
 `sim/GroundWar.Sim.Tests/MapTests.cs` (cover points on both sides of walls, protection, sight lines),
+`HugeMapTests.cs` (the fine-level world at 20 km),
 `FairnessTests.cs` (the meeting maps are the same from both ends), `SquadTests.cs → DiggingTests`
 (defenders dig, attackers don't, a foxhole protects from every side).
