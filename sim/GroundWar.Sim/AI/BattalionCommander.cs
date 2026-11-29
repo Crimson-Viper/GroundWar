@@ -13,7 +13,7 @@ namespace GroundWar.Sim.AI;
 /// guard his HQ if the enemy gets close. Both call the artillery on enemy they know are bunched together.
 /// See docs/systems/battalion-commander.md.
 /// </summary>
-public sealed class BattalionCommander
+public sealed partial class BattalionCommander
 {
     private readonly Battle _b;
 
@@ -28,7 +28,9 @@ public sealed class BattalionCommander
         var hq = _b.Hq(bn.Side);
         if (hq == null || hq.Destroyed) return;
         if (!bn.Started) Start(bn);
+        UpdateEnemyGroups(bn);
         CheckTasks(bn);
+        CheckOdds(bn);
         UpdateHeld(bn);
         if (bn.Posture == Posture.Attack) Attack(bn);
         else Defend(bn);
@@ -86,6 +88,7 @@ public sealed class BattalionCommander
                 bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Hold, Point = p, Issued = Time };
                 bn.Held[p] = bn.Side;
                 bn.FailedAt.Remove(p);
+                bn.Failures.Remove(p);
                 Say(bn, p.IsHq ? $"{c.Name} has reached the enemy HQ." : $"{c.Name} has taken {p.Name}. It holds there.");
                 // Whoever went in with it is free for the next job (its last order stands until it gets a new one).
                 foreach (var other in bn.Companies)
@@ -94,7 +97,7 @@ public sealed class BattalionCommander
             }
             else if (news.FailedAt >= t.Issued || Time - t.Issued > R.AttackTimeLimit)
             {
-                bn.FailedAt[p] = Time;
+                CountFailure(bn, p);
                 bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
                 Say(bn, $"{c.Name}'s attack on {p.Name} has {(news.FailedAt >= t.Issued ? "failed" : "got nowhere")}. It holds where it is.");
             }
@@ -117,7 +120,7 @@ public sealed class BattalionCommander
                     }
                     else
                     {
-                        bn.FailedAt[p] = Time;
+                        CountFailure(bn, p);
                         bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
                         Say(bn, $"Calls off {c.Name}'s attack on {p.Name}.");
                     }
@@ -171,12 +174,15 @@ public sealed class BattalionCommander
             bool underAttack = attackedPoints.Contains(p);
             if (!underAttack && attackedPoints.Count >= maxPoints) break;
             if (underAttack && !finalAssault) continue;
-            if (bn.FailedAt.TryGetValue(p, out float failed) && Time - failed < R.RetryDelay) continue;
+            if (bn.FailedAt.TryGetValue(p, out float failed) && Time - failed < RetryWait(bn, p)) continue;
             // Who goes: the fittest free companies; the reserve where an attack has already failed, or when nobody
-            // else is fit to.
+            // else is fit to. If the usual two don't give him the odds he wants, he adds more while he has them.
             var chosen = new List<(Company C, bool Reserve)>();
-            int already = bn.Tasks.Values.Count(t => t.Kind == BattalionTaskKind.Attack && t.Point == p);
-            while (chosen.Count + already < perPoint)
+            var already = bn.Tasks.Where(kv => kv.Value.Kind == BattalionTaskKind.Attack && kv.Value.Point == p).Select(kv => kv.Key).ToList();
+            float enemy = EnemyStrengthAt(bn, p);
+            float need = Threshold(bn, p);
+            float Odds() => enemy <= 0f ? float.MaxValue : OwnStrength(bn, already.Concat(chosen.Select(x => x.C))) / enemy;
+            while (chosen.Count + already.Count < perPoint || Odds() < need)
             {
                 var c = Pick(bn, p, reserve: false, chosen.Select(x => x.C));
                 bool reserve = false;
@@ -186,7 +192,21 @@ public sealed class BattalionCommander
                 chosen.Add((c, reserve));
             }
             if (chosen.Count == 0) continue;
-            int alongside = chosen.Count + already - 1;
+            if (Odds() < need)
+            {
+                // Not strong enough there yet: he waits, and works the place over with the guns meanwhile.
+                if (!bn.WaitingSaid.TryGetValue(p, out float said) || Time - said > Sr.WaitingSayInterval)
+                {
+                    bn.WaitingSaid[p] = Time;
+                    bool shelled = FireOn(bn, p.Position, $"{p.Name}, to soften it up");
+                    Say(bn, $"Not strong enough to attack {(p.IsHq ? "the enemy HQ" : p.Name)} yet ({OwnStrength(bn, already.Concat(chosen.Select(x => x.C))):0} against {enemy:0}, wants {need:0.#} to 1).{(shelled ? " Artillery on it meanwhile." : "")}");
+                }
+                else FireOn(bn, p.Position, $"{p.Name}, to soften it up");
+                continue;
+            }
+            bn.WaitingSaid.Remove(p);
+            int alreadyN = already.Count;
+            int alongside = chosen.Count + alreadyN - 1;
             foreach (var (c, _) in chosen)
             {
                 _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside });
@@ -195,7 +215,8 @@ public sealed class BattalionCommander
             attackedPoints.Add(p);
             bool fired = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange) > 0 && FireOn(bn, p.Position, $"{p.Name}, ahead of the attack");
             string who = string.Join(" and ", chosen.Select(x => x.C.Name + (x.Reserve ? " (his reserve)" : "")));
-            Say(bn, $"Orders {who} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}{(chosen.Count + already > 1 ? " together" : "")}.{(fired ? " Artillery on it first." : "")}");
+            string odds = enemy > 0f ? $" (odds {OwnStrength(bn, chosen.Select(x => x.C)):0} against {enemy:0})" : "";
+            Say(bn, $"Orders {who} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}{(chosen.Count + alreadyN > 1 ? " together" : "")}{odds}.{(fired ? " Artillery on it first." : "")}");
         }
     }
 
@@ -254,17 +275,18 @@ public sealed class BattalionCommander
         foreach (var p in bn.Points.Where(k => !k.IsHq && bn.Held[k] == Battle.Enemy(bn.Side)).OrderBy(k => Vector2.Distance(k.Position, bn.OwnHq.Position)))
         {
             if (bn.Tasks.Values.Any(t => t.Kind == BattalionTaskKind.Counterattack && t.Point == p)) continue;
-            if (bn.FailedAt.TryGetValue(p, out float failed) && Time - failed < R.RetryDelay) continue;
+            if (bn.FailedAt.TryGetValue(p, out float failed) && Time - failed < RetryWait(bn, p)) continue;
             var c = Pick(bn, p, reserve: true) ?? (bn.Traits.Aggression >= 4 ? Pick(bn, p, reserve: false) : null);
             if (c == null) return;
-            int enemy = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange);
-            // A bold man counterattacks against odds; a careful one only when he has the men for it.
+            // A bold man counterattacks against odds; a careful one only when he has the men for it. He weighs the
+            // enemy there from his strength map (machine guns and tanks count for more than a man).
+            float enemy = EnemyStrengthAt(bn, p, assumeGarrison: false);
             float odds = 0.7f + 0.2f * (bn.Traits.Aggression - 3) - 0.1f * (bn.Traits.Caution - 3);
             if (enemy > bn.NewsOf(c).Strength * odds) continue;
             _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) });
             bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Counterattack, Point = p, Issued = Time };
             bool fired = FireOn(bn, p.Position, $"{p.Name}, before {c.Name}'s counterattack");
-            Say(bn, $"Orders {c.Name} to counterattack {p.Name} ({enemy} enemy known there).{(fired ? " Artillery on it first." : "")}");
+            Say(bn, $"Orders {c.Name} to counterattack {p.Name} (enemy strength there about {enemy:0}).{(fired ? " Artillery on it first." : "")}");
             return;
         }
     }

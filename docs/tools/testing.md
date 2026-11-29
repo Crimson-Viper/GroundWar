@@ -22,6 +22,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `SupportTests.cs` | Smoke blocks sight but not bullets and drifts; fire missions take time and land round the target; commanders plan and ask for mortar fire; attaching an MG section; defensive fire; ammunition running out |
 | `ReplayTests.cs` | Same seed and same player commands give the same battle; the after-action report adds up |
 | `CompanyTests.cs` | The company commander: brief-back, choosing the covered flank, approve and reject, refusing and being overruled, traits, company messages |
+| `StrengthMapTests.cs` | The battalion commander's strength map: sightings grouped, machine guns weighted, groups remembered then fading, a garrison assumed at enemy-held places (not for a counterattack), thresholds raised by failures, waiting on short odds, calling off an attack whose odds turn |
 | `MarchRouteTests.cs` | Commander-level routes in use: a long move comes with a march route along the road, squads make for the road and march faster on it, short moves get none, march cost counts the road |
 | `CompanyDefenceTests.cs` | The company on the defence: which squad is the reserve, two up and one back on new ground, keeping posts already held, backing up a pressed post, counterattacking a lost one only with the men for it, keeping the reserve back once the line has gone, the "falling back" report |
 | `HugeMapScaleTests.cs` | The route planning holds on a generated 20 km map: bake time and size, squad and commander route times, a battalion re-planning at once through the budget |

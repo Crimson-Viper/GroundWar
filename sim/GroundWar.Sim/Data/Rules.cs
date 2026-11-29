@@ -24,6 +24,7 @@ public sealed class Rules
     public DefenceRules Defence { get; set; } = new();
     public SupportRules Support { get; set; } = new();
     public BattalionRules Battalion { get; set; } = new();
+    public StrengthRules Strength { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
 
@@ -645,4 +646,36 @@ public sealed class DefenceRules
     public float ContactAge { get; set; } = 30f;
     /// <summary>"Hard pressed, no reserve left": he tells battalion no more often than this.</summary>
     public float HelpInterval { get; set; } = 180f;
+}
+
+/// <summary>The battalion commander's strength map and attack thresholds (docs/systems/strength-map.md).</summary>
+public sealed class StrengthRules
+{
+    /// <summary>Sightings within this many metres of each other are one enemy group.</summary>
+    public float GroupMerge { get; set; } = 80f;
+    /// <summary>A group nobody has reported for this long (seconds) fades from his map.</summary>
+    public float GroupMemory { get; set; } = 600f;
+    /// <summary>Two overlapping groups seen within this many seconds of each other are added together; otherwise
+    /// the fresher one replaces the older.</summary>
+    public float SameTime { get; set; } = 60f;
+    /// <summary>What a machine gun and a tank count for, against 1 for a man.</summary>
+    public float MachineGunWeight { get; set; } = 3f;
+    public float TankWeight { get; set; } = 8f;
+    /// <summary>The garrison he assumes at a place he believes the enemy holds but has seen nobody at.</summary>
+    public float AssumedGarrison { get; set; } = 20f;
+    /// <summary>What his artillery and his mortars add to his side of the odds.</summary>
+    public float ArtilleryWeight { get; set; } = 12f;
+    public float MortarWeight { get; set; } = 6f;
+    /// <summary>The odds (his strength over the enemy's at the place) he wants before he attacks.</summary>
+    public float AttackThreshold { get; set; } = 2f;
+    /// <summary>Each point of caution over aggression raises the threshold and the floor by this share (lowers them the other way, to half at most).</summary>
+    public float PersonalityStep { get; set; } = 0.15f;
+    /// <summary>Each failed attack on a place raises his threshold there by this share.</summary>
+    public float FailureStep { get; set; } = 0.25f;
+    /// <summary>He calls off an attack whose odds drop below this...</summary>
+    public float RetreatFloor { get; set; } = 0.8f;
+    /// <summary>...once it has been going this long (seconds).</summary>
+    public float OddsCheckAfter { get; set; } = 120f;
+    /// <summary>How often he says he is waiting for better odds at a place (seconds).</summary>
+    public float WaitingSayInterval { get; set; } = 300f;
 }

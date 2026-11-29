@@ -1,0 +1,112 @@
+# The strength map and attack thresholds
+
+## What it is
+How the battalion commander judges whether he is strong enough to attack, as the Core AI spec describes it
+("How commanders read local strength"):
+
+- **Enemy groups.** He groups the sightings that reach his HQ into enemy groups. Each group has a centre, a count of
+  men, machine guns and tanks, a weighted strength, and when it was last seen. Sightings within 80 m of each other
+  belong to one group.
+- **Memory.** HQ forgets a single sighting after two minutes, but a group stays on his map with its last estimate
+  for ten minutes after anyone last reported it. Positions he has seen stay with him; the spec's "fixed positions
+  remembered longer" comes from this.
+- **Local strength.** The enemy at a key point is the strength of the groups there. A machine gun counts as 3 men
+  and a tank as 8. At a place he believes the enemy holds, he assumes at least a garrison (20) even if he has seen
+  fewer men. His own side is the fit men of the companies he would send, as they last reported, plus 12 for his
+  artillery and 6 for his mortars.
+- **Threshold.** He attacks only when his strength there is at least twice the enemy's. A cautious commander wants
+  more, and a bold one less. If two companies aren't enough he adds more, his reserve included, as long as he has
+  them. If he still can't reach the odds, he waits and shells the place meanwhile.
+- **Failure makes him careful.** Each failed attack on a place raises his threshold there by a quarter. After the
+  first failure he also waits longer before trying that place again.
+- **Attacks keep checking.** Two minutes into an attack, he keeps comparing the companies attacking with the enemy
+  at the place. If the odds fall below 0.8 to 1, he calls the attack off and the companies fall back.
+- A defender's counterattack weighs the enemy on the lost place the same way, from what he has seen there. He
+  doesn't assume a garrison, because the enemy have only just got there.
+
+## Why
+Before this, the battalion commander attacked one key point after another with two companies whatever he knew of
+the enemy there. His only brakes were a company commander refusing, or an attack failing outright. The spec asks
+for something closer to how a real battalion commander thought: what do I believe is there, what do I have, are the
+odds good enough? Without this, there are no stalemates. It also stops endless repeated attacks on a position that
+keeps winning.
+
+## How it works
+Code: `sim/GroundWar.Sim/AI/BattalionCommander.Strength.cs`, with a few lines in `BattalionCommander.cs`. Each look
+(every 20 s), he does these in order:
+
+1. `UpdateEnemyGroups`:
+   - He clusters the sightings from the last 90 s (`battalion.contactAge`).
+   - Each cluster replaces the estimate of the group it overlaps, or starts a new group.
+   - Overlapping groups merge. If both were seen within `sameTime` (60 s) of each other, they add together;
+     otherwise the fresher picture wins.
+   - Groups older than `groupMemory` (600 s) fade from his map.
+2. `CheckTasks`: as before. A failed or abandoned attack now goes through `CountFailure`, which keeps a count per
+   place (`Battalion.Failures`).
+3. `CheckOdds` checks the attacks that are under way (see above).
+4. `Attack`:
+   - **Odds:** he works out `EnemyStrengthAt(place)` against `OwnStrength(companies)`.
+   - **Threshold:** `Threshold(place)` is `attackThreshold` × (1 + 0.15 × (caution − aggression)) × (1 + 0.25 ×
+     failures there).
+   - **Short odds:** he logs "Not strong enough to attack the farm yet (37 against 20, wants 2.5 to 1)" (no more
+     than every 5 minutes per place) and calls the artillery on it.
+   - **Retries:** the wait before trying a place again grows with each failure after the first.
+
+What he believes comes only from reports reaching his HQ: own companies' strengths as they last reported, enemy as
+sighted. A company cut to pieces counts as fresh until it says otherwise.
+
+## How to tune it
+All in `"strength"` in `data/rules.json`:
+
+| Number | Default | What it does |
+|---|---|---|
+| `groupMerge` | 80 m | sightings this close together are one group |
+| `groupMemory` | 600 s | how long a group stays on his map after the last report of it |
+| `sameTime` | 60 s | overlapping groups seen this close in time are added; otherwise the fresher replaces the older |
+| `machineGunWeight`, `tankWeight` | 3, 8 | what a machine gun and a tank count for, against 1 for a man |
+| `assumedGarrison` | 20 | the least he believes holds a place the enemy has (×1.15 per point of caution over 3) |
+| `artilleryWeight`, `mortarWeight` | 12, 6 | what his guns and mortars add to his side |
+| `attackThreshold` | 2 | the odds he wants before attacking |
+| `personalityStep` | 0.15 | how much each point of caution over aggression raises the threshold and the floor |
+| `failureStep` | 0.25 | how much each failure at a place raises the threshold there |
+| `retreatFloor`, `oddsCheckAfter` | 0.8, 120 s | an attack is called off below these odds, once it has been going this long |
+
+Raise `attackThreshold` for a more careful attacker who waits more often (and draws more battles). Lower
+`groupMemory` if commanders seem to fear places the enemy has left.
+
+## How to test it
+`sim/GroundWar.Sim.Tests/StrengthMapTests.cs`:
+- sightings close together become one group, and machine guns count for more;
+- a group is remembered after HQ forgets the sightings, then fades;
+- a place held by the enemy is assumed to have a garrison until he knows better (but not for a counterattack);
+- each failed attack raises the threshold there, and only there;
+- he waits when the odds are short;
+- an attack whose odds turn is called off and counted as a failure.
+
+In a battle, run `--scenario scenarios/battalion.json --seed N --log` and look for Maj. Ashford's "odds", "Not
+strong enough" and "The odds at ... have turned" lines.
+
+## Results
+Battalion battle, seeds 1 to 12, both battalions run by the computer:
+
+| | Before | After |
+|---|---|---|
+| Blue (attacker) wins | 5 | 5 |
+| Waiting for better odds | never | about 3 times a battle, mostly late on, with tired companies against the HQ or a place that has already thrown him back |
+| Attacks called off because the odds turned | never | about once a battle |
+
+Two versions were tried and rejected on the way:
+- Assuming a garrison at a place the defender had just lost meant Red's reserve never counterattacked (0
+  counterattacks in 12 battles, against 12 before), and Blue's wins rose to 5 for the wrong reason. The
+  defender now goes by what he has seen there.
+- Using only the men seen, with no garrison floor, meant Blue saw "odds 50 against 1" at places full of hidden
+  men. That is believable fog of war, but it made the threshold meaningless.
+
+The realism suite isn't affected: none of its scenarios has a battalion commander.
+
+## Not done yet
+- **Equipment and supply.** The spec's order of weight (manpower, equipment, supply routes, armour, artillery)
+  is only partly here: men, machine guns, tanks and support fire. Supply comes with logistics.
+- **The front.** He doesn't yet draw a front line where the balance tips. He judges key point by key point.
+- **"Go and look."** He doesn't send patrols to find out what is at a place he knows nothing about.
+- **Company commanders** still use their own loss estimate, not this map.

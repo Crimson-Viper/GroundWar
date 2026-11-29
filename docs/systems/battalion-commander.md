@@ -62,6 +62,11 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
   key point at a time. Only a bold man (aggression 4 or more) opens a second attack elsewhere, with whatever is left.
   Each company's order says how many others go in with it (`Order.Alongside`), and its commander counts on the
   defenders' fire being split between them when he weighs up his plan (see [Company commander](company-commander.md));
+- **attacks only when the odds are good enough**: he weighs the enemy he believes are at the place against the
+  companies he would send, and wants 2 to 1 (more for a careful man, less for a bold one, more again after each failed
+  attack there). If two companies aren't enough he adds more; if he still can't reach the odds he waits and shells the
+  place. Two minutes into an attack he keeps checking, and calls it off if the odds fall below 0.8 to 1. See
+  [Strength map](strength-map.md);
 - picks the fittest companies that are free (not attacking, not holding a key point the enemy is near), nearest the
   target. Each must have 55% of its men (`battalion.freshStrength`);
 - keeps his **reserve** back until an attack on a place has failed, or nobody else is fit to attack;
@@ -79,7 +84,7 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
 - holds his key points;
 - if enemy come within 350 m of his HQ (`battalion.hqThreatRange`), he brings his reserve back to guard it. A
   careful man (caution 4+) does this at the first sighting; others when three or more are seen;
-- when a key point falls, he **counterattacks** it with his reserve, if the enemy known there aren't too many:
+- when a key point falls, he **counterattacks** it with his reserve, if the enemy known there aren't too many (he goes by what he has seen there, from his strength map):
   no more than 70% of the reserve's strength, more for a bold man, less for a careful one. A very bold man
   (aggression 4+) will also counterattack with a company that is holding somewhere quiet;
 - calls the artillery on the place before the counterattack goes in.
@@ -142,6 +147,9 @@ and again on seeds 7 to 12. Red keeps its fourth gun.
 With the company defender brain ([Company defence](company-defence.md)) Blue won 5 of the 12. An early version of
 it pulled each Red company into a fresh line with one squad kept back, and Blue won only 2 of 12; Red's companies now
 keep the posts the scenario gives them when they are told to hold where they already are.
+
+With the strength map ([Strength map](strength-map.md)) Blue still won 5 of the 12; Blue now waits for better odds
+about three times a battle and calls off about one attack a battle when the odds turn.
 
 ## Not done yet
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
