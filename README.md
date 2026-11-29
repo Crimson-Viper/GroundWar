@@ -5,7 +5,8 @@ This repository is the **prototype**: simple shapes and placeholder models until
 
 Design docs: [Design document](https://claude.ai/artifact/Q1UHZQmTfqk9WJ5CzV6YGs) ·
 [How the AI works](https://claude.ai/artifact/HHYXkduRrMJMCjKFVfnkoz) ·
-[Build plan](https://claude.ai/artifact/RZdiTzT1fSPFsojRV7ECAe)
+[Build plan](https://claude.ai/artifact/RZdiTzT1fSPFsojRV7ECAe) ·
+[Core AI spec](docs/design/core-ai-spec.md) (the soldier's brain as it should work; the yardstick for all AI work)
 
 ## Where we are
 
@@ -21,13 +22,30 @@ Design docs: [Design document](https://claude.ai/artifact/Q1UHZQmTfqk9WJ5CzV6YGs
 | 7. Battalion, part 2: several companies, battalion commanders, artillery, destroy the HQ to win | done |
 | 8. Tank platoons with crew AI: crews of five, armour-piercing shot, platoon tactics, tanks in company plans | done |
 
+**Now (November 2026): new features are paused while the core AI is rebuilt to the [Core AI spec](docs/design/core-ai-spec.md).**
+Built so far against it:
+
+- **Soldiers:** risk tolerance (staying alive beats orders when danger is high), hearing gunfire and movement, holding fire for an
+  ambush, standing orders (contest the ground from the best cover, go back to the post), wounded men crawling to cover.
+- **Squads:** battle drill (keeping spacing, breaking out of an ambush, machine guns doing the heavy work, grenades and SMGs at close
+  range) and route planning for long moves that keeps out of known enemies' sight.
+- **Commanders:** a company defender brain (reserve, backing up, counterattacking), battalion attacks concentrated two companies to a
+  key point, a strength map with attack thresholds, and march routes on roads.
+- **Huge maps:** the world now fits maps 20 km across (R.U.S.E.-sized): cover, the battlefield grid and path finding are built only
+  where needed, and a map bake gives three levels of route planning. Squads think more or less often depending on how close they are
+  to a fight (activity LOD), so big battles run fast.
+- **Yardstick:** a realism report and small drill scenarios measure *how* battles are fought, not just who wins.
+
+Each of these has its own page in [docs/](docs/README.md).
+
 ![Two squads taking the wall](docs/screenshots/m3-squad-attack.png)
 
 ## One-time setup
 
 1. **Godot 4.7, .NET edition.** From [godotengine.org/download](https://godotengine.org/download), pick the version labelled **.NET** (it runs C#). Unzip it anywhere.
 2. **.NET SDK 8** (or newer) from [dotnet.microsoft.com/download](https://dotnet.microsoft.com/download).
-3. **Clone this repository** with GitHub Desktop (File → Clone repository → `GroundWar`).
+3. **Get the code.** Either download it as a zip from the green **Code** button on GitHub (**Download ZIP**) and unzip it, or clone
+   it with GitHub Desktop (File → Clone repository → `GroundWar`).
 
 ## Play it
 
@@ -45,9 +63,16 @@ Design docs: [Design document](https://claude.ai/artifact/Q1UHZQmTfqk9WJ5CzV6YGs
    - **Tank platoons** (milestone 8): the farmhouse attack with a platoon of four Blue tanks that battalion attaches to A Company. Captain Hale gives the tanks a part in his plan; the platoon leader drives them in a wedge, then bounds them half at a time while the other half watches. Each tank has a crew of five: lose the gunner and the loader takes over the gun, lose the commander and the tank is half blind. Knocked-out tanks brew up and their crews bail out and run for it. Red has an anti-tank rifle, a bazooka team and two tanks of its own. Click a tank to see its crew and ammunition. See [docs/systems/tanks.md](docs/systems/tanks.md).
    - **Battalion battle** (milestone 7): three companies a side on a valley a kilometre long. Red holds a village and a farm, with a reserve company at the churchyard and its HQ in the manor house at the far end. Overrun Red's HQ to win. Order your companies yourself, or press **K** to hand the battle to your second in command, Maj. Ashford, and watch the two battalion commanders fight it out. Y and U call your artillery. See [docs/systems/battalion-commander.md](docs/systems/battalion-commander.md).
    - **Stress test**: 1,000 soldiers a side on a big field, to check the game stays smooth at battalion size. Zoom out to see it all.
+   - **Drills** (the yardstick for the core AI, see [docs/systems/realism-report.md](docs/systems/realism-report.md)): small set pieces
+     on one pasture, each testing one classic situation. **A squad meets a machine gun** (a Red gun team in a hedge, a Blue squad
+     crossing open ground), **A squad is flanked** (a Red squad on a wall, fired on from the front and from round its end), **An ambush**
+     (a Blue squad marching down a lane past a wood where a Red squad lies in wait).
+   - **Company defence drill**: the farmhouse attack, watched for how Red's company commander uses his reserve, backs up a pressed post
+     and counterattacks a lost one. See [docs/systems/company-defence.md](docs/systems/company-defence.md).
 
-To get a new version: in GitHub Desktop press **Fetch origin**, then **Pull**, then press F5 in Godot again.
-To try a pull request before it is merged: in GitHub Desktop pick its branch from **Current branch**.
+To get a new version: download the zip again (or in GitHub Desktop press **Fetch origin**, then **Pull**), then press F5 in Godot again.
+To try a pull request before it is merged: download its branch as a zip from
+`https://github.com/Crimson-Viper/GroundWar/archive/refs/heads/<branch>.zip` (or pick the branch in GitHub Desktop's **Current branch**).
 
 ### Controls
 
@@ -106,10 +131,14 @@ words in [docs/](docs/README.md): what it does, how it works, why, where the cod
 
 All tuning numbers live in plain text files in `data/`. Edit one in any text editor, save, and press **R** in the game.
 
-- `data/rules.json`: spotting, cover, morale and suppression thresholds, how long men stay in a spot before the next rush.
+- `data/rules.json`: every AI and battle number, in sections: spotting, hearing, cover, morale and suppression, risk tolerance,
+  holding fire, squad drill, standing orders, routes, company and defence, battalion, strength map, activity LOD, terrain. Each
+  number has a comment, and the doc page for its system explains it.
 - `data/weapons.json`: accuracy by range, rate of fire, how frightening each weapon is, and armour penetration.
 - `data/vehicles.json`: the tank's speed, armour, guns, and the chances when a shot gets through.
-- `data/maps/test_range.json`: walls and craters (positions in metres).
+- `data/realism.json`: the target ranges the realism report checks battles against.
+- `data/maps/*.json`: the maps: walls, craters, hills, woods, hedgerows, roads (positions in metres). Some are made by the scripts in
+  `tools/` (farm, town, valley); change the script and run it again rather than editing those by hand.
 - `data/scenarios/*.json`: who fights, how many, with what orders.
 
 ## Change how units look
@@ -131,6 +160,7 @@ Standing, Crouched, Prone and Dead and the tank's turret "Turret".
 | `models/` | 3D models for soldiers and tanks (`.glb`). Replace them with your own: see [docs/models.md](docs/models.md). |
 | `sounds/` | Placeholder battle sounds (`.wav`), made by `tools/make_sounds.py`. Replace them with real recordings of the same name. |
 | `tools/` | Scripts that generate content: the maps, the placeholder models and sounds. |
+| `docs/` | How every system works ([docs/README.md](docs/README.md)), the [Core AI spec](docs/design/core-ai-spec.md), screenshots. |
 
 For developers (no Godot needed):
 
@@ -140,4 +170,11 @@ dotnet run --project sim/GroundWar.Runner -- --battles 30                   # re
 dotnet run --project sim/GroundWar.Runner -- --battles 1 --seed 4 --log     # every decision in one battle
 dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/meeting.json --map maps/meeting_field_c.json --battles 300   # same scenario, other ground
 dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/stress_1000.json --battles 1 --profile   # 1,000 a side, timing
+dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/farmhouse.json --battles 50 --realism   # how the battles were fought
+dotnet run -c Release --project sim/GroundWar.Runner -- --realism-suite --battles 100   # the realism report over every scenario and drill (~4 min)
+dotnet run -c Release --project sim/GroundWar.Runner -- --bake-generated 20000          # bake a generated 20 km map, timing
+dotnet run -c Release --project sim/GroundWar.Runner -- --bench-paths                   # route-planning benchmark on huge maps
 ```
+
+Every pull request runs the tests and 10 headless battles on GitHub (the `test` check); pull requests are set to merge themselves once it passes.
+More in [docs/tools/testing.md](docs/tools/testing.md).
