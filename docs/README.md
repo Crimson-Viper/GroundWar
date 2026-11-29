@@ -6,6 +6,12 @@ code. **Every pull request that adds or changes a system updates its page here i
 
 The design (what the game should become) lives in the design docs. These pages describe what is actually built.
 
+## Design specs
+
+| Page | What it covers |
+|---|---|
+| [Core AI spec](design/core-ai-spec.md) | The soldier's brain as the game should work (redefined November 2026): self-preservation, risk tolerance, orders as objectives, squad leaders, how frontlines form, open questions, and a gap list against the prototype |
+
 ## Systems
 
 | Page | What it covers |
