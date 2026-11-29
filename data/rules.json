@@ -315,7 +315,9 @@
     "alertPerceiveFactor": 2, "quietPerceiveFactor": 4, // how many times less often men look around
     "alertThinkFactor": 2.5, "quietThinkFactor": 4,     // ...and think
     "quietSquadThinkFactor": 2,  // a quiet squad's sergeant thinks half as often
-    "budget": 400                // looks (and thoughts) per tick for men outside Contact; the rest wait their turn
+    "budget": 400,               // looks (and thoughts) per tick for men outside Contact; the rest wait their turn
+    "blockMarch": true,          // quiet squads on the march move as one block around the sergeant, no senses for each man
+    "blockSlack": 30, "blockSpread": 25 // a man this far from his place drops out of the block; places within 25 m of the sergeant
   },
   "terrain": {                   // hills, woods, hedgerows and crops: see docs/systems/terrain.md
     "treeHeight": 8,             // a line of sight that passes above this clears a wood
