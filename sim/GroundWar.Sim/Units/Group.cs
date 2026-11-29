@@ -203,6 +203,8 @@ public sealed class Group
     public int ReportedLossQuarter { get; set; }
     public bool ReportedPinned { get; set; }
     public bool ReportedBroken { get; set; }
+    /// <summary>The fall-back it last reported (its LastFallBack time then).</summary>
+    public float ReportedFallBack { get; set; } = -999f;
     public bool ReportedTaken { get; set; }
     public bool ReportedFailed { get; set; }
     /// <summary>Has been ordered to attack, advance or suppress at some point (for the time-limit result).</summary>

@@ -139,10 +139,15 @@ attacks stalled rather than ran out of time. Taking the three extra Red squads b
 Wood Squad, so each Red company has three squads again, 85 men against Blue's 145) gave 3 wins each on seeds 1 to 6
 and again on seeds 7 to 12. Red keeps its fourth gun.
 
+With the company defender brain ([Company defence](company-defence.md)) Blue won 5 of the 12. An early version of
+it pulled each Red company into a fresh line with one squad kept back, and Blue won only 2 of 12; Red's companies now
+keep the posts the scenario gives them when they are told to hold where they already are.
+
 ## Not done yet
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
   soldiers, so they need a way to bring men on during the battle.
 - The battalion commander doesn't move his HQ, use his mortars himself, or attach the MG section (the scenario does).
 - He doesn't plan a whole battle (a main effort, a feint, timings); he takes one place at a time with two companies.
   The two companies make their own plans and don't co-ordinate them (one may be moving up while the other assaults).
+- A company that reports "hard pressed, no reserve left" gets no help from him yet.
 - Your battalion panel counts your men on each key point; it doesn't yet let you order companies from it.

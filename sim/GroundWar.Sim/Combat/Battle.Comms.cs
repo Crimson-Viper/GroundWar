@@ -421,6 +421,12 @@ public sealed partial class Battle
         bool pinned = g.Members.Count(m => m.IsEffective && m.MoraleState == MoraleState.Pinned) * 2 >= effective;
         if (pinned && !g.ReportedPinned) { g.ReportedPinned = true; SendReport(g, "pinned down", true, MessageKind.Pinned); }
         else if (!pinned) g.ReportedPinned = false;
+        // A holding squad that couldn't stay (nerve gone, enemy close or round the side) says so.
+        if (g.Order == GroupOrder.Hold && g.LastFallBack > g.ReportedFallBack)
+        {
+            g.ReportedFallBack = g.LastFallBack;
+            SendReport(g, "can't hold, falling back", false, MessageKind.FellBack);
+        }
         if (g.TookObjective && !g.ReportedTaken) { g.ReportedTaken = true; SendReport(g, "objective taken", true, MessageKind.Taken); }
         if (g.AttackFailed && !g.ReportedFailed) { g.ReportedFailed = true; SendReport(g, "attack failed, holding where we are", true, MessageKind.Failed); }
     }

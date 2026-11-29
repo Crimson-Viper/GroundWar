@@ -22,6 +22,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `SupportTests.cs` | Smoke blocks sight but not bullets and drifts; fire missions take time and land round the target; commanders plan and ask for mortar fire; attaching an MG section; defensive fire; ammunition running out |
 | `ReplayTests.cs` | Same seed and same player commands give the same battle; the after-action report adds up |
 | `CompanyTests.cs` | The company commander: brief-back, choosing the covered flank, approve and reject, refusing and being overruled, traits, company messages |
+| `CompanyDefenceTests.cs` | The company on the defence: which squad is the reserve, two up and one back on new ground, keeping posts already held, backing up a pressed post, counterattacking a lost one only with the men for it, keeping the reserve back once the line has gone, the "falling back" report |
 | `HugeMapScaleTests.cs` | The route planning holds on a generated 20 km map: bake time and size, squad and commander route times, a battalion re-planning at once through the budget |
 | `MapBakeTests.cs` | The map bake for huge maps: pockets, crossings, islands, ground numbers, saving/loading, stale-bake refusal, repeatability, a 5 km bake |
 | `CommanderRouteTests.cs` | Commander routes on ~1 km areas and roads: roads in map files, taking the road, road vs track, junctions, bridges, agreement with squad routes, save/load |
@@ -75,7 +76,7 @@ minute of computer time each (an hour of battle with some 250 men); run several 
 | Tank support | 168 | 32 | 0 |
 | Orders under fire | 117 | 83 | 0 |
 | Farmhouse with support (mortars, smoke, MG section) | 99 | 77 | 24 |
-| Battalion battle (12 battles, seeds 1–12, both battalions run by the computer; November 2026, after Red went back to three squads a company) | 6 | 6 | 0 |
+| Battalion battle (12 battles, seeds 1–12, both battalions run by the computer; November 2026, with the company defender brain) | 5 | 7 | 0 |
 | Farmhouse (company attack) | 94 | 99 | 7 |
 
 **After the ground was added** (100 battles each, 12 Nov 2026; only scenarios on the farmhouse and valley maps
@@ -124,6 +125,7 @@ facing and weapons. Tab in the game cycles through them in the order listed in `
 | `tank_platoons` | Milestone 8: the farmhouse with a Blue platoon of four tanks attached to A Company. Red has an anti-tank rifle, a bazooka team and two tanks of its own |
 | `stress_1000` | 1,000 a side, to check speed |
 | `drill_mg`, `drill_flanked`, `drill_ambush` | The three drills on the small drill field: a squad meets a machine gun, a squad is flanked, an ambush. See [The realism report and the drills](../systems/realism-report.md) |
+| `drill_defence` | The farmhouse attack against a Red company with a fourth squad kept back: the company defender brain (reserve, back-up, counterattack). See [Company defence](../systems/company-defence.md) |
 
 ## Maps
 Hand-written JSON (see [Map and cover](../systems/map-and-cover.md)). `tools/make_town_map.py` generates `town.json`

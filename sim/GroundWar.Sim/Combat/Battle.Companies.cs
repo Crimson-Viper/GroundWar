@@ -125,9 +125,10 @@ public sealed partial class Battle
         switch (m.Kind)
         {
             case MessageKind.Pinned: r.Pinned = true; r.PinnedAt = Time; break;
-            case MessageKind.Taken: r.Taken = true; break;
-            case MessageKind.Failed: r.Failed = true; break;
-            case MessageKind.Broken: r.Broken = true; break;
+            case MessageKind.Taken: r.Taken = true; r.TakenAt = Time; break;
+            case MessageKind.Failed: r.Failed = true; r.FailedAt = Time; break;
+            case MessageKind.Broken: r.Broken = true; r.BrokenAt = Time; break;
+            case MessageKind.FellBack: r.FellBackAt = Time; break;
         }
         if (m.Kind is not (MessageKind.Contact or MessageKind.Sitrep))
             Note(m.Group, $"{c.CommanderName} hears from {m.Group.Name}: {m.Text}");

@@ -197,6 +197,23 @@
     "replanLoss": 0.35,          // losing this much of the company makes him think again
     "maxReplans": 2
   },
+  // The company commander on the defence (docs/systems/company-defence.md).
+  "defence": {
+    "reserveMinSquads": 3,       // with this many rifle squads (5+ riflemen) he keeps one back
+    "reserveBehind": 60,         // metres behind the line the reserve waits
+    "reserveDepth": 40,          // a squad the scenario put this far behind the others is his reserve
+    "inPlaceRange": 80,          // told to hold where his squads already are (this close to it): they keep their posts
+    "pressedRange": 120, "pressedRatio": 1, "pressedMin": 3, // a post is pressed: this many enemy per fit man this close (or any, if it's pinned)
+    "reinforceBehind": 30,       // the reserve backs up a pressed post from this far behind it
+    "standDownTime": 90,         // ...and goes back once no enemy has been near it this long
+    "lostRange": 40,             // a post is lost: enemy this close and its squad broken, fallen back or spent
+    "lostStrength": 0.4,         // "spent": down to this share of its men
+    "enemyOnPostRange": 60,      // enemy counted as holding a lost post
+    "counterattackRatio": 1.5,   // fit men in the reserve per enemy on the post (+15% per point of caution over aggression)
+    "counterattackTime": 240,    // a counterattack that hasn't retaken the post by then has failed
+    "contactAge": 30,            // sightings older than this aren't counted
+    "helpInterval": 180          // "hard pressed, no reserve left" to battalion no more often than this
+  },
   "support": {
     "setUpTime": 12,             // seconds to lay the mortars on a new target
     "roundInterval": 5,          // seconds between rounds from one tube
