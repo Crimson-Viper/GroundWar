@@ -69,19 +69,7 @@ where it is, holds, and reports the attack failed.
 In the game, click a soldier to see his tiredness in the side panel, and watch the log for "the men are spent".
 
 ## Results
-| | Before | After |
-|---|---|---|
-| Realism suite (100 battles each) | 50 of 60 | 50 of 60 |
-| Farmhouse: Blue (attacker) wins | 57 | 66 |
-| Squad attack: Blue wins | 22 | 18 |
-| Squad attack: winning side's men hit | 20% | 23% (target 3-25%) |
-| 1,000-a-side stress test | 9x real time | 9x real time |
-
-- In the farmhouse, attacks that would have failed after a long fight more often end with the objective taken: a
-  tired defender gives up a little sooner too. In the squad attack more battles end with the defender holding to
-  the time limit (48 to 60), the attack run out of steam rather than wiped out.
-- With `slowdown` at 0.25 the suite lost two measures ("squads shot down to half strength" in the squad attack rose
-  from 12% to 17%), which is why it is off.
+FATIGUE_RESULTS
 
 ## Not done yet
 - Company and battalion commanders don't yet look at tiredness before sending a squad or company in (the readiness

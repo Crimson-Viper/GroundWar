@@ -294,6 +294,15 @@
     "slowdown": 0.0, "accuracyLoss": 0.2, "toleranceLoss": 12, // effects at 100 fatigue (grow with the square of it); slowdown is on running only
     "spentAt": 65                // a squad this tired on average stops its attack where it is
   },
+  "readiness": {                 // readiness and preparation in the attack decision: see docs/systems/readiness.md
+    "enabled": true,
+    "restWeight": 0.4, "nerveWeight": 0.35, "ammoWeight": 0.25, // readiness = rested + steady + ammunition (fresh = 1)
+    "companyMinimum": 0.55,      // a company commander refuses an attack below this
+    "battalionMinimum": 0.6,     // battalion won't pick a company reported below this
+    "prepTime": 300,             // seconds settled with no new order for full preparation
+    "prepLossCut": 0.2,          // fully prepared: expects 20% less loss
+    "prepThresholdCut": 0.2      // fully prepared: battalion wants 20% less advantage
+  },
   "patrol": {                    // a squad sent to go and look at a suspected contact: see docs/systems/patrols.md
     "minMen": 5, "arriveRadius": 25, "timeLimit": 360
   },

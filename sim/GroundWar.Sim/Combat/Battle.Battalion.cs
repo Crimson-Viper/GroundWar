@@ -76,6 +76,7 @@ public sealed partial class Battle
         var n = bn.NewsOf(c);
         n.Time = Time;
         n.Strength = m.Strength;
+        n.Readiness = m.Readiness;
         n.Last = m.Kind;
         switch (m.Kind)
         {

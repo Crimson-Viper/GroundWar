@@ -27,6 +27,7 @@ public sealed class Rules
     public StrengthRules Strength { get; set; } = new();
     public PatrolRules Patrol { get; set; } = new();
     public FatigueRules Fatigue { get; set; } = new();
+    public ReadinessRules Readiness { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -794,4 +795,24 @@ public sealed class FatigueRules
     public float ToleranceLoss { get; set; } = 12f;
     /// <summary>A squad whose fit men average this tired stops its attack where it is: it is spent.</summary>
     public float SpentAt { get; set; } = 65f;
+}
+
+/// <summary>Readiness and preparation in the attack decision (spec, Agreed 29 Nov 2026). See docs/systems/readiness.md.</summary>
+public sealed class ReadinessRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>How readiness is made up (weights add to 1): rested men, steady nerves, ammunition.</summary>
+    public float RestWeight { get; set; } = 0.4f;
+    public float NerveWeight { get; set; } = 0.35f;
+    public float AmmoWeight { get; set; } = 0.25f;
+    /// <summary>A company commander refuses an attack when his company's readiness is below this (unless insisted on).</summary>
+    public float CompanyMinimum { get; set; } = 0.55f;
+    /// <summary>Battalion won't pick a company for an attack whose last reported readiness is below this.</summary>
+    public float BattalionMinimum { get; set; } = 0.6f;
+    /// <summary>Seconds settled in place, with no new order, for full preparation.</summary>
+    public float PrepTime { get; set; } = 300f;
+    /// <summary>Fully prepared, the company commander expects this much less loss (ground scouted, men settled).</summary>
+    public float PrepLossCut { get; set; } = 0.2f;
+    /// <summary>Fully prepared companies need this much less local advantage from battalion before he sends them.</summary>
+    public float PrepThresholdCut { get; set; } = 0.2f;
 }

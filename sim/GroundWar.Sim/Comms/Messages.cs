@@ -87,6 +87,8 @@ public sealed class Message
     public MessageKind Kind { get; init; }
     /// <summary>For a report: how many of the sender's men were still fit when it was written.</summary>
     public int Strength { get; set; }
+    /// <summary>A company's readiness (0 to 1) when it sent this.</summary>
+    public float Readiness { get; set; } = 1f;
     public string Text { get; init; } = "";
     public List<ReportedContact> Contacts { get; init; } = new();
     public float SentTime { get; init; }

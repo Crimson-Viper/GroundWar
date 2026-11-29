@@ -182,6 +182,11 @@ public sealed class Company
     /// <summary>A squad he has sent to go and look at a place battalion asked about, if any (see docs/systems/patrols.md).</summary>
     public CompanyPatrol? Patrol { get; set; }
 
+    /// <summary>When the company last got a new order: since then it has been settling in and preparing.</summary>
+    public float SettledSince { get; set; }
+    /// <summary>How prepared (0 to 1) its current attack was when ordered: time settled, lost on every change of plan.</summary>
+    public float Preparation { get; set; }
+
     public PlanPhase? Phase => Plan != null && PhaseIndex < Plan.Phases.Count ? Plan.Phases[PhaseIndex] : null;
     public int Effective => Squads.Sum(s => s.CountEffective);
     public int StartStrength => Squads.Sum(s => s.StartStrength);

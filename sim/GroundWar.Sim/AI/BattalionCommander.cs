@@ -112,7 +112,8 @@ public sealed partial class BattalionCommander
                 }
                 else if (Time - t.RefusedAt > R.RefusalWait)
                 {
-                    if (!t.Insisted && bn.Traits.Aggression >= 3 && bn.StrengthOf(c) >= R.FreshStrength)
+                    if (!t.Insisted && bn.Traits.Aggression >= 3 && bn.StrengthOf(c) >= R.FreshStrength
+                        && (!_b.Rules.Readiness.Enabled || bn.NewsOf(c).Readiness >= _b.Rules.Readiness.BattalionMinimum))
                     {
                         // Send the same order again: the company commander obeys an order he is given twice.
                         _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) });
@@ -182,8 +183,16 @@ public sealed partial class BattalionCommander
             var already = bn.Tasks.Where(kv => kv.Value.Kind == BattalionTaskKind.Attack && kv.Value.Point == p).Select(kv => kv.Key).ToList();
             float enemy = EnemyStrengthAt(bn, p);
             float need = Threshold(bn, p);
+            float NeedFor(IEnumerable<Company> cs)
+            {
+                // Preparation pays: companies that have been settled a while need less of an edge.
+                var list = cs.ToList();
+                if (list.Count == 0 || !_b.Rules.Readiness.Enabled) return need;
+                float prep = list.Average(c => Prepared(bn, c));
+                return need * (1f - _b.Rules.Readiness.PrepThresholdCut * prep);
+            }
             float Odds() => enemy <= 0f ? float.MaxValue : OwnStrength(bn, already.Concat(chosen.Select(x => x.C))) / enemy;
-            while (chosen.Count + already.Count < perPoint || Odds() < need)
+            while (chosen.Count + already.Count < perPoint || Odds() < NeedFor(chosen.Select(x => x.C)))
             {
                 var c = Pick(bn, p, reserve: false, chosen.Select(x => x.C));
                 bool reserve = false;
@@ -193,6 +202,7 @@ public sealed partial class BattalionCommander
                 chosen.Add((c, reserve));
             }
             if (chosen.Count == 0) continue;
+            need = NeedFor(chosen.Select(x => x.C));
             if (Odds() < need)
             {
                 // Not strong enough there yet: he waits, and works the place over with the guns meanwhile.
@@ -221,6 +231,10 @@ public sealed partial class BattalionCommander
         }
     }
 
+    /// <summary>How settled (0 to 1) a company is, as he sees it: time since he last gave it an order.</summary>
+    private float Prepared(Battalion bn, Company c) =>
+        _b.Rules.Readiness.Enabled && bn.Tasks.TryGetValue(c, out var t) ? Math.Clamp((Time - t.Issued) / MathF.Max(1f, _b.Rules.Readiness.PrepTime), 0f, 1f) : 0f;
+
     private static float AttackRadius(KeyPoint p) => MathF.Min(p.Radius * 0.6f, p.IsHq ? 20f : 30f);
 
     /// <summary>The fittest company free for a new job (not already attacking, not holding a key point the enemy
@@ -242,6 +256,8 @@ public sealed partial class BattalionCommander
     {
         if (c.CommanderDown || c.HqGroup.CountEffective == 0) return false;
         if (bn.StrengthOf(c) < R.FreshStrength) return false;
+        // Readiness, not only odds: a company that has said it is spent isn't sent in again until it reports better.
+        if (_b.Rules.Readiness.Enabled && bn.NewsOf(c).Readiness < _b.Rules.Readiness.BattalionMinimum) return false;
         if (!bn.Tasks.TryGetValue(c, out var t)) return !reserve;
         if (t.Kind == BattalionTaskKind.Reserve) return reserve;
         if (reserve) return false;
@@ -250,6 +266,8 @@ public sealed partial class BattalionCommander
         if (t.Point is { } p && (p == bn.OwnHq || EnemyNear(bn, p.Position, p.Radius + 150f) > 0)) return false;
         return true;
     }
+
+    internal bool FreeForTest(Battalion bn, Company c, bool reserve) => Free(bn, c, reserve);
 
     private bool AnyFresh(Battalion bn, bool reserve) => bn.Companies.Any(c => Free(bn, c, reserve));
 
