@@ -142,6 +142,8 @@ public sealed class GroupDef
     /// <summary>Vehicle id to count, e.g. { "tank": 1 }. A group with vehicles is a vehicle section, not a squad.</summary>
     public Dictionary<string, int> Vehicles { get; set; } = new();
     public float MoraleBonus { get; set; }
+    /// <summary>Rules of engagement: "FireAtWill" (default), "ReturnFire" or "HoldFire".</summary>
+    public string Fire { get; set; } = "FireAtWill";
     /// <summary>The squad carries a radio set (rare for a WW2 squad).</summary>
     public bool Radio { get; set; }
     /// <summary>A mortar section: number of tubes, and rounds of HE and smoke. The men in "weapons" are the crew.</summary>

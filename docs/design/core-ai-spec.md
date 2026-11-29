@@ -381,7 +381,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: risk tolerance, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: hearing and holding fire, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -390,10 +390,10 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Risk tolerance per soldier | Built-in bravery on a bell curve; tolerance = nerve + leader nearby − squad losses − no ammo ([Risk tolerance](../systems/risk-tolerance.md)) | His own wounds don't count (wounded men are out of the fight); the wider battle only reaches him through nerve |
 | Reaction depends on situation | Past tolerance he goes to ground in good cover, crawls to cover within 8 m, falls back to cover behind him, or freezes | No surrender and no run to the rear short of breaking (open question 1) |
 | Cover rated against direction of fire | Cover scored against known threats; danger rated against his own cover and the direction each man is shot from | Built |
-| Hearing | Muzzle flashes give a 50% sure guess of position ([Fog of war](../systems/fog-of-war.md)) | No general hearing of gunfire or movement |
+| Hearing | Gunfire (500 to 900 m), running men (40 m) and moving tanks (300 m) give a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | Tank guns, mortars and artillery aren't heard yet |
 | Memory of last-seen enemy | Sightings kept 30 s, squads within 80 m share | Matches the spec; memory length is short for a front that holds for hours |
-| Holding fire | Never fires near a friend; otherwise fires whenever he can | No holding fire to stay hidden or for an ambush |
-| Ammunition | Magazines tracked; out of ammo lowers morale | Low ammo doesn't make him cautious or shoot less |
+| Holding fire | A hidden squad holding ground lies in wait and opens up together when the enemy is within 100 m, it is spotted, fired on or loses a man | An ambush is sprung by range, not by the enemy entering a chosen killing ground |
+| Ammunition | Under 30% left: no covering fire, only good shots, slower fire; out of ammo lowers tolerance | Built |
 | Wounds | A wounded man is out of the fight and drops where he is | Doesn't seek cover |
 | Orders as objectives | Squad orders Hold, Advance, Attack, Suppress; tactics picked by if-chains ([Squad AI](../systems/squad-ai.md)) | Squad leader runs fixed tactics; soldiers choose cover and targets but not their own route |
 | Squad leader succession | Next man takes over at once, squad loses morale | No delay without a plan |
@@ -407,7 +407,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |
 | Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits aren't a tier; company and squad orders aren't kept and resumed after an interruption |
 | Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
-| "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3) | Not "firing at me" specifically; no rules of engagement on orders |
+| "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3). Rules of engagement (fire at will, return fire, hold fire) on a squad, set in the scenario | Not "firing at me" specifically; no AI commander sets rules of engagement yet |
 | Leash parts, shared company order | Squads move to and hold positions; company tracks phases | No notice distance, dead zone or recall delay; no shared order |
 | Enemy groups, retreat check, "go and look" | Company commander works from contacts and a loss estimate | No clustering into enemy groups; no running retreat check; no patrol task |
 | Contact always on time, cosmetic stream | Every soldier thinks on his own timer; sounds and effects drawn in Godot | No thinking budget yet; check that Godot effects never draw from the battle's random numbers |

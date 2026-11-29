@@ -10,7 +10,6 @@ public sealed partial class Battle
     private void Perceive(Soldier s)
     {
         var pr = Rules.Perception;
-        var knowledge = s.Group.Knowledge;
         s.VisibleEnemies.Clear();
         var enemySide = s.Side == Side.Blue ? Side.Red : Side.Blue;
         // A man lying flat in standing crops is hidden, and blind: he sees only what is almost on top of him.
@@ -20,23 +19,31 @@ public sealed partial class Battle
         {
             if (s.VisibleEnemies.Count >= pr.MaxTracked) break;
             float d = Vector2.Distance(s.Position, e.Position);
-            if (inTheWheat && d > Rules.Terrain.CropsProneViewRange) continue;
-
-            // Roll the dice first and only do the (expensive) sight-line check if he might see him.
-            float chance;
-            if (d <= pr.AutoSpotRange) chance = 1f;
-            else if (knowledge.SeenRecently(e.Id, Time, pr.SharedContactWindow)) chance = 0.9f; // a mate shouted it out
-            else chance = SpotChance(e, d);
-            // A tank whose commander is gone is buttoned up: it sees much less (milestone 8).
-            if (s.IsTank && chance < 1f) chance *= LookoutFactor(s);
-            if (chance < 1f && !Rng.Chance(chance)) continue;
-            if (Map.SightBlocked(s.Position, e.Position)) continue;
-            // A man behind cover is harder to pick out (only for a fresh sighting).
-            if (chance < 0.9f && Map.ProtectionAt(e.Position, s.Position) >= 0.5f && !Rng.Chance(pr.CoverMultiplier)) continue;
-
+            if (!TrySee(s, e, d, inTheWheat)) { HearMovement(s, e, d); continue; }
             s.VisibleEnemies.Add(e);
             Report(s.Group, e, e.Position, 1f);
         }
+    }
+
+    /// <summary>Does he see this enemy now? Range, luck, sight lines and cover all come into it.</summary>
+    private bool TrySee(Soldier s, Soldier e, float d, bool inTheWheat)
+    {
+        var pr = Rules.Perception;
+        var knowledge = s.Group.Knowledge;
+        if (inTheWheat && d > Rules.Terrain.CropsProneViewRange) return false;
+
+        // Roll the dice first and only do the (expensive) sight-line check if he might see him.
+        float chance;
+        if (d <= pr.AutoSpotRange) chance = 1f;
+        else if (knowledge.SeenRecently(e.Id, Time, pr.SharedContactWindow)) chance = 0.9f; // a mate shouted it out
+        else chance = SpotChance(e, d);
+        // A tank whose commander is gone is buttoned up: it sees much less (milestone 8).
+        if (s.IsTank && chance < 1f) chance *= LookoutFactor(s);
+        if (chance < 1f && !Rng.Chance(chance)) return false;
+        if (Map.SightBlocked(s.Position, e.Position)) return false;
+        // A man behind cover is harder to pick out (only for a fresh sighting).
+        if (chance < 0.9f && Map.ProtectionAt(e.Position, s.Position) >= 0.5f && !Rng.Chance(pr.CoverMultiplier)) return false;
+        return true;
     }
 
     private float SpotChance(Soldier target, float distance)

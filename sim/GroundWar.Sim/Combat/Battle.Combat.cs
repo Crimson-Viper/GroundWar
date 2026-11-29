@@ -57,6 +57,8 @@ public sealed partial class Battle
 
         // Frightened men shoot more slowly as well as worse.
         float slow = 1f + s.Suppression / 100f;
+        // Down to his last rounds, he makes each one count.
+        if (LowOnAmmo(s)) slow *= Rules.FireDiscipline.LowAmmoSlowdown;
         s.FireTimer = (w.FireInterval + w.FireIntervalJitter * Rng.Range(-1f, 1f)) * slow;
         if (!s.IsTank) s.Facing = Geo.SafeNormalize(aim - s.Position, s.Facing); // a tank's hull doesn't swing to its machine gun
         FireRound(s, t, aim);
@@ -139,6 +141,7 @@ public sealed partial class Battle
         }
         _shots.Add(new ShotEvent(s.Id, s.Position, impact, hit, w.IsMachineGun, Shell: w.Backblast));
         if (FirstShotTime < 0f) FirstShot(s);
+        if (!s.IsTank) HearShot(s);
 
         // Near misses frighten everyone close to where the bullet went.
         float radius = w.SuppressionRadius;

@@ -25,6 +25,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Morale and suppression](systems/morale-and-suppression.md) | Steady, shaken, pinned, broken; what raises and lowers a man's nerve; squad cohesion; rallying |
 | [Risk tolerance](systems/risk-tolerance.md) | Bravery, tolerance and danger: when staying alive beats orders, and how a man chooses between going to ground, crawling, falling back or freezing |
 | [Squad AI](systems/squad-ai.md) | Orders, teams and tactics: travel, bounding, fire and movement, flank, assault, suppress, defend, fall back |
+| [Hearing and holding fire](systems/hearing-and-holding-fire.md) | Gunfire and movement heard as rough positions; ambushes by hidden squads; rules of engagement; saving the last rounds |
 | [Fog of war](systems/fog-of-war.md) | What each side knows, sightings, sharing between squads, what the player sees |
 | [Messages and delay](systems/messages-and-delay.md) | HQ, telephone, radio, runners and flares; orders and reports that take time; the order panel |
 | [Company commander](systems/company-commander.md) | Companies: the commander's personality, how he plans, the brief-back, phases, re-planning, refusing death traps |

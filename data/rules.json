@@ -58,6 +58,25 @@
     "crawlRadius": 8,            // better cover this close: crawl to it
     "fallBackRadius": 40         // otherwise run back to cover up to this far that isn't nearer the enemy
   },
+  // Hearing: gunfire and movement give a rough position (docs/systems/hearing-and-holding-fire.md).
+  "hearing": {
+    "rifleRange": 500, "machineGunRange": 800, "heavyRange": 900, // how far a squad hears each
+    "shotInterval": 2,           // a shooter is heard once per burst, at most every 2 s
+    "errorBase": 5, "errorPerMetre": 0.08, // guess is off by about 5 m + 8% of the distance (45 m at 500 m)
+    "confidence": 0.3,           // a sighting is 1, a muzzle flash 0.5
+    "runningRange": 40,          // men running are heard this close
+    "tankRange": 300             // a moving tank is heard this far
+  },
+  // Holding fire: ambushes, rules of engagement, saving the last rounds (docs/systems/hearing-and-holding-fire.md).
+  "fireDiscipline": {
+    "ambushOpenRange": 100,      // a hidden squad holding ground opens up when an enemy it sees comes this close
+    "concealedShare": 0.5, "concealmentAtMost": 0.7, // half its men in woods, hedge or crops = hidden
+    "spottedWindow": 10,         // ...unless the enemy has seen one of them in the last 10 s
+    "resetQuietTime": 60,        // a sprung ambush is set again after a minute of quiet
+    "selfDefenceRange": 30,      // "hold fire" still shoots at an enemy this close
+    "returnFireWindow": 10,      // "return fire" shoots for 10 s after being shot at
+    "lowAmmoShare": 0.3, "lowAmmoMinHitChance": 0.06, "lowAmmoSlowdown": 1.5 // under 30% ammo: good shots only, slower
+  },
   // Squad cohesion: the squad's nerve as a unit, 0 to 100 (docs/systems/morale-and-suppression.md).
   "cohesion": {
     "shakenBelow": 60,           // shaken: an attacking squad goes to ground and shoots back

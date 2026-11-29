@@ -126,6 +126,7 @@ public sealed partial class Battle
                     HasRadio = gd.Radio,
                     Mortars = gd.Mortars > 0 ? new MortarSection { Tubes = gd.Mortars, AmmoHe = gd.MortarHe, AmmoSmoke = gd.MortarSmoke } : null,
                     IsAsset = gd.Asset || gd.Mortars > 0,
+                    FireRule = Enum.Parse<FireRule>(gd.Fire, ignoreCase: true),
                 };
                 group.OriginalOrder = group.Order;
                 _groups.Add(group);
@@ -285,7 +286,10 @@ public sealed partial class Battle
         foreach (var g in _groups)
         {
             int fit = 0;
-            foreach (var m in g.Members) if (m.IsEffective) fit++;
+            Vector2 sum = Vector2.Zero;
+            foreach (var m in g.Members) if (m.IsEffective) { fit++; sum += m.Position; }
+            if (fit > 0) g.Center = sum / fit;
+            UpdateFireDiscipline(g);
             g.LossShare = g.StartStrength > 0 ? Math.Clamp(1f - fit / (float)g.StartStrength, 0f, 1f) : 0f;
         }
         foreach (var s in _soldiers) if (s.IsActive && !s.IsTank) UpdateMorale(s);

@@ -29,8 +29,8 @@ Each time:
 | Assault (follow orders) | 88 | His squad is assaulting |
 | Follow orders (move) | 66–72 | His squad wants him somewhere else |
 | Run for cover | 60–115 | Cover nearby is clearly better than where he is, more so under fire |
-| Fire at an enemy | 55–70 | He can see one, has ammo and suppression is under 80; more if he's already in cover |
-| Covering fire | 50–68 | No enemy in sight, but his squad wants fire on a spot where one was seen |
+| Fire at an enemy | 55–70 | He can see one, has ammo, suppression is under 80 and his squad isn't holding fire ([Hearing and holding fire](hearing-and-holding-fire.md)); more if he's already in cover. Low on ammo, only shots with a fair chance |
+| Covering fire | 50–68 | No enemy in sight, but his squad wants fire on a spot where one was seen (not while holding fire or low on ammo) |
 | Dig a foxhole | 40 | His squad is holding, he's in place, nothing is happening (see [Map and cover](map-and-cover.md)) |
 | Idle | 10 | Nothing better: stay put, face the threat, watch |
 
