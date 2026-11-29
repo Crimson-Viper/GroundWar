@@ -17,7 +17,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | Page | What it covers |
 |---|---|
 | [Architecture](systems/architecture.md) | How the code is split (simulation vs Godot), the battle loop, data files, determinism |
-| [Map and cover](systems/map-and-cover.md) | Walls, craters, cover points, protection, foxholes, the battlefield grid, path finding |
+| [Map and cover](systems/map-and-cover.md) | Walls, craters, cover points, protection, foxholes, the battlefield grid, path finding, and how each is built only where needed so it fits a 20 km map |
 | [Huge maps: bake and routes](systems/map-bake.md) | R.U.S.E.-sized maps: the map bake (64 m sectors, walkable pockets, crossings, saved beside the map) and the three-level route planning built on it |
 | [The ground](systems/terrain.md) | Hills and dead ground, woods, hedgerows, crops: what hides, what protects, what slows, and how the AI uses it |
 | [Soldier AI](systems/soldier-ai.md) | How each man decides what to do: utility scoring, cover, shooting, digging in, fleeing |
@@ -50,4 +50,4 @@ The design (what the game should become) lives in the design docs. These pages d
 | Page | What it covers |
 |---|---|
 | [Testing and tuning](tools/testing.md) | Automated tests, the headless battle runner, screenshots, scenarios and maps |
-| [The realism report and the drills](systems/realism-report.md) | The yardstick for the core AI: how battles are fought (men who break vs men hit, losses before a side gives up, pinned time, bunching, rounds per hit) against target ranges, and three small drill scenarios |
+| [The realism report and the drills](systems/realism-report.md) | The yardstick for the core AI: how battles are fought (men who break vs men hit, losses before a side gives up, pinned time, bunching, rounds per hit) against target ranges, the three drill scenarios and the company defence drill |
