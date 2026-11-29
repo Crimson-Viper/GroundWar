@@ -378,6 +378,7 @@ decides):
 - **Q4, how much men differ:** built-in bravery on a bell curve, most men close to average; about one in twenty
   clearly brave and one in twenty clearly shaky.
 - **Q5, leaders:** his own squad sergeant or his company officer counts as a leader nearby. No veterans yet.
+- **Q9, sounds:** a rough position whose error grows with distance (about 5 m plus 8% of the range), never a sighting.
 
 ## Gap list: prototype vs this spec
 
