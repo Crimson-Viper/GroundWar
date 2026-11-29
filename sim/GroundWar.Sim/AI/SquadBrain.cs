@@ -36,6 +36,9 @@ public sealed partial class SquadBrain
             // Shaken while getting out of an ambush's killing ground: keep going (lying down in it is worse).
             if (g.Nerve == SquadNerve.Shaken && g.Order != GroupOrder.Suppress && g.BreakContactTo == null && GoToGround(g)) return;
         }
+        // Attacks run out of steam (docs/systems/tiredness.md): too tired to go on, it stops where it is.
+        if (g.HasCohesion && g.Order is GroupOrder.Attack or GroupOrder.Advance && !g.MoveOnly && _b.Rules.Fatigue.Enabled
+            && g.Fatigue >= _b.Rules.Fatigue.SpentAt && g.Tactic != Tactic.Assault) { RunOutOfSteam(g); return; }
         // Squad drill: an ambush on the move (SquadBrain.Ambush.cs).
         if (ReactToAmbush(g)) return;
 
@@ -424,6 +427,22 @@ public sealed partial class SquadBrain
         g.LastFallBack = _b.Time;
         Defend(g, spot, R.TeamRadius * 2f);
         g.Status = "Had enough: pulling back";
+    }
+
+    /// <summary>The men are worn out: the attack stops and the squad holds what it has, and it reports the attack as
+    /// failed (spent). Under fire it first gets back into cover a short way behind, rather than lying out in the open.</summary>
+    private void RunOutOfSteam(Group g)
+    {
+        bool underFire = _b.Time - g.LastUnderFire < _b.Rules.Cohesion.QuietTime;
+        var spot = underFire ? _b.PullBackSpot(g, _b.Rules.Cohesion.PullBackDistance * 0.5f) : g.Centroid;
+        _b.Note(g, $"{g.Name}: the men are spent (tiredness {g.Fatigue:0}), the attack stops {(underFire ? "and they get back into cover" : "here")}", LogKind.Key);
+        g.AttackFailed = true;
+        g.Spent = true;
+        g.HoldPosition = spot;
+        g.Order = GroupOrder.Hold;
+        if (underFire) g.LastFallBack = _b.Time;
+        Defend(g, spot, R.TeamRadius * 2f);
+        g.Status = "Spent: holding where it stopped";
     }
 
     /// <summary>A shaken squad on the attack stops where it is and shoots back until it has steadied. An assault

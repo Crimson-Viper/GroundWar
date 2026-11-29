@@ -89,6 +89,10 @@ public sealed class Group
     public int StartStrength { get; set; }
     /// <summary>Share of the squad killed, wounded, routed or broken (updated every tick). Lowers each man's risk tolerance.</summary>
     public float LossShare { get; set; }
+    /// <summary>How tired its fit men are on average (0 to 100), worked out once a tick. See docs/systems/tiredness.md.</summary>
+    public float Fatigue { get; set; }
+    /// <summary>Its attack ran out of steam: the men were too tired to go on.</summary>
+    public bool Spent { get; set; }
     /// <summary>Middle of the squad's fighting men, worked out once a tick.</summary>
     public Vector2 Center { get; set; }
     /// <summary>Rules of engagement on its order: fire at will (normal), return fire only, hold fire.</summary>

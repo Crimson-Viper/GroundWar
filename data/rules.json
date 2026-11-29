@@ -286,6 +286,14 @@
     "oddsCheckAfter": 120,       // ...once it has been going this long
     "waitingSayInterval": 300    // how often he says he's waiting for better odds at a place
   },
+  "fatigue": {                   // tiredness, points (0-100) per second: see docs/systems/tiredness.md
+    "enabled": true,
+    "walkPerSecond": 0.012, "runPerSecond": 0.10, "crawlPerSecond": 0.06, "assaultPerSecond": 0.22, "digPerSecond": 0.03,
+    "takingGround": 12,          // every fit man of a squad that takes its objective
+    "restPerSecond": 0.025,      // standing still with nobody shooting at him
+    "slowdown": 0.0, "accuracyLoss": 0.2, "toleranceLoss": 12, // effects at 100 fatigue (grow with the square of it); slowdown is on running only
+    "spentAt": 65                // a squad this tired on average stops its attack where it is
+  },
   "patrol": {                    // a squad sent to go and look at a suspected contact: see docs/systems/patrols.md
     "minMen": 5, "arriveRadius": 25, "timeLimit": 360
   },

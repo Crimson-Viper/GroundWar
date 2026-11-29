@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: patrols, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: tiredness, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -483,5 +483,5 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
 | Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)). The battalion commander's groups are confirmed (seen) or suspected (heard); suspected count for half and never draw artillery ([Patrols](../systems/patrols.md)) | Company commanders don't keep the two apart yet |
 | Point-blank threat first | An enemy within 8 m is a tier of his own, ahead of men firing right now ([Close quarters](../systems/close-quarters.md)) | Built |
-| Attacks run out of steam, supply caps readiness | Companies count fit men; no tiredness | No tiredness from marching or taking ground; no supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
+| Attacks run out of steam, supply caps readiness | Every man tires marching, more running and assaulting, more again taking ground, and rests slowly; tired men shoot worse and give up sooner; a squad worn out stops its attack where it is ([Tiredness](../systems/tiredness.md)) | No supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
 | Positions deepen while held | Foxholes are dug during the battle ([Map and cover](../systems/map-and-cover.md)) | Positions don't deepen over time |

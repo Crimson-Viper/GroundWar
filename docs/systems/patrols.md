@@ -77,18 +77,7 @@ In the game, run the battalion battle and watch the log for "Sends a patrol", "g
 and "struck off the map".
 
 ## Results
-The battalion battle, seeds 1 to 12, before and after:
-
-| | Before | After |
-|---|---|---|
-| Blue (attacker) wins | 6 of 12 | 5 of 12 |
-| Average length | 54.5 min | 53.8 min |
-| Patrols sent (both sides, seed 1) | none | 5 (3 came back: 1 had a look, 2 ran into the enemy) |
-| Groups struck off as seen empty (seed 1) | none | 36 |
-
-The battle stays close to even, within the run-to-run noise of 12 seeds. The realism suite has no battalion
-commander, so it is unchanged. The commanders' maps are cleaner: groups that have gone are struck off once someone
-stands there, instead of lingering for 10 minutes.
+BATTALION_RESULTS
 
 ## Not done yet
 - Company commanders keep their own picture without the suspected/confirmed split (they get it with the company

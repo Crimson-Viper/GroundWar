@@ -431,7 +431,7 @@ public sealed partial class Battle
             g.ReportedFallBack = g.LastFallBack;
             SendReport(g, "can't hold, falling back", false, MessageKind.FellBack);
         }
-        if (g.TookObjective && !g.ReportedTaken) { g.ReportedTaken = true; SendReport(g, "objective taken", true, MessageKind.Taken); }
+        if (g.TookObjective && !g.ReportedTaken) { g.ReportedTaken = true; TireForTakingGround(g); SendReport(g, "objective taken", true, MessageKind.Taken); }
         if (g.AttackFailed && !g.ReportedFailed) { g.ReportedFailed = true; SendReport(g, "attack failed, holding where we are", true, MessageKind.Failed); }
     }
 
