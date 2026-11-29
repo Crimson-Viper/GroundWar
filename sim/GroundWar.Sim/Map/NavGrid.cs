@@ -2,16 +2,47 @@ using System.Numerics;
 
 namespace GroundWar.Sim.Map;
 
-/// <summary>1 m walkability grid with A* pathfinding. Walls block movement; craters slow it (handled by the mover).</summary>
+/// <summary>
+/// 1 m walkability grid with A* pathfinding. Walls block movement; craters slow it (handled by the mover).
+///
+/// Built to scale to a 20 x 20 km map (400 million cells). Nothing in it is sized to the whole map:
+/// <list type="bullet">
+/// <item>Blocked cells live in 64 x 64 m tiles, one bit per cell (512 bytes a tile). A tile with nothing blocked in
+/// it is never allocated, so open country costs nothing; only the tile directory (one reference per tile) is.</item>
+/// <item>A* scratch (cost so far, parent, visit stamp) is paged in 64 x 64 pages, handed out only for the tiles a
+/// search actually touches and reused by the next search. A search is capped by <see cref="MaxExpansions"/>, so
+/// its scratch is bounded by that, not by the map.</item>
+/// </list>
+/// See docs/systems/map-and-cover.md, "Path finding".
+/// </summary>
 public sealed class NavGrid
 {
     public const float CellSize = 1f;
+    /// <summary>Tile edge in cells (64). Tiles are the unit of storage for blocked cells and for A* scratch.</summary>
+    public const int TileSize = 1 << TileShift;
+    private const int TileShift = 6;
+    private const int TileMask = TileSize - 1;
+    private const int TileCells = TileSize * TileSize;
+
     public int Width { get; }
     public int Height { get; }
-    private readonly bool[] _blocked;
-    private readonly float[] _g;
-    private readonly int[] _parent;
-    private readonly int[] _stamp;
+    public int TilesX { get; }
+    public int TilesY { get; }
+
+    // One bit per cell, one ulong per 64-cell row of a tile. Null = nothing blocked in the tile.
+    private readonly ulong[]?[] _tiles;
+
+    // A* scratch, paged per tile and reused between searches.
+    private sealed class ScratchPage
+    {
+        public readonly float[] G = new float[TileCells];
+        public readonly int[] Parent = new int[TileCells];
+        public readonly int[] Stamp = new int[TileCells];
+    }
+    private readonly List<ScratchPage> _pages = new();
+    private int _pagesUsed;
+    private readonly int[] _pageOfTile;      // which page a tile uses in the current search
+    private readonly int[] _pageStampOfTile; // ...valid only if this equals _currentStamp
     private int _currentStamp;
     private readonly PriorityQueue<int, float> _open = new();
 
@@ -19,13 +50,13 @@ public sealed class NavGrid
 
     public NavGrid(float worldWidth, float worldHeight, IEnumerable<Wall> walls, float agentRadius)
     {
-        Width = (int)MathF.Ceiling(worldWidth / CellSize);
-        Height = (int)MathF.Ceiling(worldHeight / CellSize);
-        int n = Width * Height;
-        _blocked = new bool[n];
-        _g = new float[n];
-        _parent = new int[n];
-        _stamp = new int[n];
+        Width = Math.Max(1, (int)MathF.Ceiling(worldWidth / CellSize));
+        Height = Math.Max(1, (int)MathF.Ceiling(worldHeight / CellSize));
+        TilesX = (Width + TileMask) >> TileShift;
+        TilesY = (Height + TileMask) >> TileShift;
+        _tiles = new ulong[TilesX * TilesY][];
+        _pageOfTile = new int[TilesX * TilesY];
+        _pageStampOfTile = new int[TilesX * TilesY];
         foreach (var w in walls) Rasterize(w, agentRadius);
     }
 
@@ -41,19 +72,55 @@ public sealed class NavGrid
         for (int x = x0; x <= x1; x++)
         {
             if (Core.Geo.PointSegmentDistSq(CellCenter(x, y), w.A, w.B, out _) < r2)
-                _blocked[y * Width + x] = true;
+                SetBlocked(x, y);
         }
     }
 
-    public void Block(int x, int y) { if (InBounds(x, y)) _blocked[y * Width + x] = true; }
+    private void SetBlocked(int x, int y)
+    {
+        ref var tile = ref _tiles[(y >> TileShift) * TilesX + (x >> TileShift)];
+        tile ??= new ulong[TileSize];
+        tile[y & TileMask] |= 1UL << (x & TileMask);
+    }
+
+    public void Block(int x, int y) { if (InBounds(x, y)) SetBlocked(x, y); }
+
+    /// <summary>Block every cell in the rectangle (inclusive, clipped to the grid).</summary>
+    public void BlockRect(int x0, int y0, int x1, int y1)
+    {
+        x0 = Math.Max(0, x0); y0 = Math.Max(0, y0);
+        x1 = Math.Min(Width - 1, x1); y1 = Math.Min(Height - 1, y1);
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+            SetBlocked(x, y);
+    }
 
     public Vector2 CellCenter(int x, int y) => new((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
 
-    public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
+    public bool InBounds(int x, int y) => (uint)x < (uint)Width && (uint)y < (uint)Height;
 
-    public bool IsBlocked(int x, int y) => !InBounds(x, y) || _blocked[y * Width + x];
+    public bool IsBlocked(int x, int y)
+    {
+        if ((uint)x >= (uint)Width || (uint)y >= (uint)Height) return true;
+        var tile = _tiles[(y >> TileShift) * TilesX + (x >> TileShift)];
+        return tile != null && ((tile[y & TileMask] >> (x & TileMask)) & 1UL) != 0;
+    }
 
     public bool IsWalkable(Vector2 p) => !IsBlocked((int)(p.X / CellSize), (int)(p.Y / CellSize));
+
+    // ---------------------------------------------------------------- memory report (for tests and the docs)
+
+    /// <summary>Tiles that hold at least one blocked cell.</summary>
+    public int AllocatedTiles { get { int n = 0; foreach (var t in _tiles) if (t != null) n++; return n; } }
+
+    /// <summary>A* scratch pages ever handed out (the most tiles any one search has touched).</summary>
+    public int ScratchPages => _pages.Count;
+
+    /// <summary>Rough bytes held: tile directory and per-tile search bookkeeping, blocked tiles, A* scratch pages.</summary>
+    public long ApproxBytes =>
+        (long)_tiles.Length * (8 + 4 + 4) + (long)AllocatedTiles * (TileSize * 8 + 24) + (long)_pages.Count * TileCells * 12;
+
+    // ---------------------------------------------------------------- queries
 
     /// <summary>Nearest walkable spot to p (searches up to maxRadius metres). Returns p if already walkable.</summary>
     public Vector2 NearestWalkable(Vector2 p, float maxRadius = 6f)
@@ -91,7 +158,8 @@ public sealed class NavGrid
         return true;
     }
 
-    /// <summary>A* path from start to goal as a list of waypoints (smoothed). Null if unreachable.</summary>
+    /// <summary>A* path from start to goal as a list of waypoints (smoothed). Null if unreachable
+    /// (or if the search gives up after <see cref="MaxExpansions"/> squares).</summary>
     public List<Vector2>? FindPath(Vector2 start, Vector2 goal)
     {
         start = NearestWalkable(start);
@@ -103,9 +171,10 @@ public sealed class NavGrid
         if (IsBlocked(sx, sy) || IsBlocked(gx, gy)) return null;
 
         _currentStamp++;
+        _pagesUsed = 0;
         _open.Clear();
         int startIdx = sy * Width + sx, goalIdx = gy * Width + gx;
-        Visit(startIdx, 0f, -1);
+        Visit(sx, sy, 0f, -1);
         _open.Enqueue(startIdx, Heuristic(sx, sy, gx, gy));
         int expansions = 0;
         bool found = false;
@@ -113,7 +182,8 @@ public sealed class NavGrid
         {
             if (idx == goalIdx) { found = true; break; }
             int x = idx % Width, y = idx / Width;
-            float g = _g[idx];
+            var page = PageFor(x, y);
+            float g = page.G[Local(x, y)];
             if (f - Heuristic(x, y, gx, gy) > g + 0.001f) continue; // stale queue entry
             if (++expansions > MaxExpansions) break;
             for (int dy = -1; dy <= 1; dy++)
@@ -123,27 +193,50 @@ public sealed class NavGrid
                 int nx = x + dx, ny = y + dy;
                 if (IsBlocked(nx, ny)) continue;
                 if (dx != 0 && dy != 0 && (IsBlocked(x + dx, y) || IsBlocked(x, y + dy))) continue; // no corner cutting
-                int nIdx = ny * Width + nx;
                 float ng = g + (dx != 0 && dy != 0 ? 1.41421f : 1f);
-                if (_stamp[nIdx] == _currentStamp && _g[nIdx] <= ng) continue;
-                Visit(nIdx, ng, idx);
-                _open.Enqueue(nIdx, ng + Heuristic(nx, ny, gx, gy));
+                var np = PageFor(nx, ny);
+                int nl = Local(nx, ny);
+                if (np.Stamp[nl] == _currentStamp && np.G[nl] <= ng) continue;
+                np.Stamp[nl] = _currentStamp; np.G[nl] = ng; np.Parent[nl] = idx;
+                _open.Enqueue(ny * Width + nx, ng + Heuristic(nx, ny, gx, gy));
             }
         }
         if (!found) return null;
 
         var cells = new List<Vector2>();
-        for (int i = goalIdx; i != -1; i = _parent[i]) cells.Add(CellCenter(i % Width, i / Width));
+        for (int i = goalIdx; i != -1;)
+        {
+            int x = i % Width, y = i / Width;
+            cells.Add(CellCenter(x, y));
+            i = PageFor(x, y).Parent[Local(x, y)];
+        }
         cells.Reverse();
         cells[^1] = goal;
         return Smooth(start, cells);
     }
 
-    private void Visit(int idx, float g, int parent)
+    private static int Local(int x, int y) => ((y & TileMask) << TileShift) | (x & TileMask);
+
+    /// <summary>The scratch page for the tile holding (x, y) in the current search, handing one out if the
+    /// search hasn't touched that tile yet. Pages keep stale stamps from earlier searches; the stamp check
+    /// in the search ignores them, so pages are never cleared.</summary>
+    private ScratchPage PageFor(int x, int y)
     {
-        _stamp[idx] = _currentStamp;
-        _g[idx] = g;
-        _parent[idx] = parent;
+        int t = (y >> TileShift) * TilesX + (x >> TileShift);
+        if (_pageStampOfTile[t] == _currentStamp) return _pages[_pageOfTile[t]];
+        if (_pagesUsed == _pages.Count) _pages.Add(new ScratchPage());
+        _pageOfTile[t] = _pagesUsed;
+        _pageStampOfTile[t] = _currentStamp;
+        return _pages[_pagesUsed++];
+    }
+
+    private void Visit(int x, int y, float g, int parent)
+    {
+        var page = PageFor(x, y);
+        int l = Local(x, y);
+        page.Stamp[l] = _currentStamp;
+        page.G[l] = g;
+        page.Parent[l] = parent;
     }
 
     private static float Heuristic(int x, int y, int gx, int gy)
