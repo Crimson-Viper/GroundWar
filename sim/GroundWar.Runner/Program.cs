@@ -11,6 +11,8 @@ using GroundWar.Sim.Units;
 //   --realism adds the realism report for the scenario: how the battles were fought, against the targets in
 //     data/realism.json (docs/systems/realism-report.md).
 //   --realism-suite plays every scenario listed in data/realism.json and prints one table of all of them.
+//   --bake bakes every map in data/maps; --bake-generated 20000 times the bake of a made-up 20 km map
+//     (docs/systems/map-bake.md).
 
 string scenario = "scenarios/firefight.json";
 int battles = 20;
@@ -18,7 +20,8 @@ bool report = false;
 ulong seed = 1;
 bool log = false;
 string? mapOverride = null;
-bool realism = false, suite = false, battlesGiven = false;
+bool realism = false, suite = false, battlesGiven = false, bakeAll = false;
+float bakeGenerated = 0f;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -32,12 +35,17 @@ for (int i = 0; i < args.Length; i++)
         case "--map": mapOverride = args[++i]; break;
         case "--report": report = true; break;
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
+        case "--bake": bakeAll = true; break;
+        case "--bake-generated": bakeGenerated = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
     }
 }
 
 var source = FolderDataSource.FindFrom(AppContext.BaseDirectory);
 var sourceCwd = Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "data"))
     ? new FolderDataSource(Path.Combine(Directory.GetCurrentDirectory(), "data")) : source;
+
+if (bakeAll) { BakeTool.BakeAll(sourceCwd); return; }
+if (bakeGenerated > 0f) { BakeTool.BakeGenerated(bakeGenerated, seed); return; }
 
 if (suite)
 {

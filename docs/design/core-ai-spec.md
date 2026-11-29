@@ -331,4 +331,4 @@ The prototype on main (after core AI rework step 3, PR #17) against this spec. G
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | All sightings kept 30 s | Fixed positions aren't remembered longer |
 | Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |
-| R.U.S.E.-sized maps | Maps 3 to 5 km; every soldier runs the full brain; one battlefield grid for paths; one map-table zoom switch | No level of detail, no layered route planning or map bake, no path budget, one zoom rung instead of four |
+| R.U.S.E.-sized maps | Maps 3 to 5 km; every soldier runs the full brain; one battlefield grid for paths; one map-table zoom switch | No level of detail, no layered route planning, no path budget, one zoom rung instead of four. The map bake exists (64 m sectors and pocket graph, [Huge maps](../systems/map-bake.md)) but nothing uses it yet |

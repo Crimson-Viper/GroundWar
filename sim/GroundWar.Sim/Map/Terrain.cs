@@ -39,7 +39,9 @@ public sealed class Terrain
     private readonly float _mapW, _mapH;
     private readonly TerrainRules _r;
 
-    public Terrain(MapDef def, TerrainRules rules)
+    /// <param name="spawnTrees">False skips placing the woodland trees (the map bake only needs heights and
+    /// ground kinds, and on a 20 km map the trees run to millions).</param>
+    public Terrain(MapDef def, TerrainRules rules, bool spawnTrees = true)
     {
         _r = rules;
         _mapW = def.Width; _mapH = def.Height;
@@ -47,23 +49,28 @@ public sealed class Terrain
         Height = Math.Max(1, (int)MathF.Ceiling(def.Height / CellSize));
         _h = new float[(Width + 1) * (Height + 1)];
         _kind = new GroundKind[Width * Height];
-        _treeBuckets = new List<int>[Width * Height];
+        _treeBuckets = spawnTrees ? new List<int>[Width * Height] : Array.Empty<List<int>>();
 
+        // Each hill and ridge only touches the corners inside its own reach, so the cost grows with the size of
+        // the features, not (map size x number of features). This is what lets a 20 km map with hundreds of hills
+        // build in seconds (docs/systems/map-bake.md).
         float min = 0f, max = 0f;
         if (def.Hills.Count > 0 || def.Ridges.Count > 0)
         {
-            for (int y = 0; y <= Height; y++)
-            for (int x = 0; x <= Width; x++)
+            foreach (var hill in def.Hills)
             {
-                var p = new Vector2(x * CellSize, y * CellSize);
-                float h = 0f;
-                foreach (var hill in def.Hills)
-                    h += Bump(Vector2.Distance(p, BattleMap.V(hill.Center)), hill.Radius) * hill.Height;
-                foreach (var r in def.Ridges)
-                    h += Bump(MathF.Sqrt(Geo.PointSegmentDistSq(p, BattleMap.V(r.A), BattleMap.V(r.B), out _)), r.Width) * r.Height;
-                _h[y * (Width + 1) + x] = h;
-                min = MathF.Min(min, h); max = MathF.Max(max, h);
+                var c = BattleMap.V(hill.Center);
+                AddBump(c.X - hill.Radius, c.Y - hill.Radius, c.X + hill.Radius, c.Y + hill.Radius,
+                    p => Bump(Vector2.Distance(p, c), hill.Radius) * hill.Height);
             }
+            foreach (var r in def.Ridges)
+            {
+                Vector2 a = BattleMap.V(r.A), b = BattleMap.V(r.B);
+                AddBump(MathF.Min(a.X, b.X) - r.Width, MathF.Min(a.Y, b.Y) - r.Width,
+                    MathF.Max(a.X, b.X) + r.Width, MathF.Max(a.Y, b.Y) + r.Width,
+                    p => Bump(MathF.Sqrt(Geo.PointSegmentDistSq(p, a, b, out _)), r.Width) * r.Height);
+            }
+            foreach (float h in _h) { min = MathF.Min(min, h); max = MathF.Max(max, h); }
         }
         MinHeight = min; MaxHeight = max;
         Flat = max - min < 0.05f;
@@ -93,7 +100,7 @@ public sealed class Terrain
             var k = _kind[y * Width + x];
             if (k == GroundKind.Woods) HasWoods = true;
             if (k == GroundKind.Crops) HasCrops = true;
-            if (k != GroundKind.Woods) continue;
+            if (k != GroundKind.Woods || !spawnTrees) continue;
             uint seed = (uint)(x * 73856093) ^ (uint)(y * 19349663);
             int n = 1 + (int)(Hash01(seed) * 2f);
             for (int i = 0; i < n; i++)
@@ -103,7 +110,16 @@ public sealed class Terrain
                 AddTree(p, 0.25f + 0.2f * Hash01(seed + 5u * (uint)i + 3u), 7f + 5f * Hash01(seed + 7u * (uint)i + 4u));
             }
         }
-        foreach (var t in def.Trees) AddTree(BattleMap.V(t), 0.4f, 9f);
+        if (spawnTrees) foreach (var t in def.Trees) AddTree(BattleMap.V(t), 0.4f, 9f);
+    }
+
+    private void AddBump(float x0, float y0, float x1, float y1, Func<Vector2, float> height)
+    {
+        int cx0 = Math.Max(0, (int)MathF.Floor(x0 / CellSize)), cy0 = Math.Max(0, (int)MathF.Floor(y0 / CellSize));
+        int cx1 = Math.Min(Width, (int)MathF.Ceiling(x1 / CellSize)), cy1 = Math.Min(Height, (int)MathF.Ceiling(y1 / CellSize));
+        for (int y = cy0; y <= cy1; y++)
+        for (int x = cx0; x <= cx1; x++)
+            _h[y * (Width + 1) + x] += height(new Vector2(x * CellSize, y * CellSize));
     }
 
     private void AddTree(Vector2 p, float radius, float height)
@@ -215,6 +231,7 @@ public sealed class Terrain
     /// <summary>Trees within a few metres of a spot (for placing cover points).</summary>
     public IEnumerable<Tree> TreesIn(int cellX, int cellY)
     {
+        if (_treeBuckets.Length == 0) yield break;
         var bucket = _treeBuckets[cellY * Width + cellX];
         if (bucket == null) yield break;
         foreach (int ti in bucket) yield return _trees[ti];
