@@ -153,6 +153,12 @@ public sealed class Soldier
     public float NextThink { get; set; }
     public float NextPerceive { get; set; }
     public float LastFiredTime { get; set; } = -999f;
+    /// <summary>Until this time he has given himself away (fired, threw a grenade, ran) and is easy to pick out.</summary>
+    public float ExposedUntil { get; set; } = -999f;
+    /// <summary>How noticeable what he last did was (the weapon's signature; 1 for running or throwing).</summary>
+    public float ExposedSignature { get; set; } = 1f;
+    /// <summary>Until this time he has just been running: not marked like a shooter, but he can't vanish by lying still.</summary>
+    public float StirredUntil { get; set; } = -999f;
     /// <summary>When the enemy last heard him fire (hearing is once per burst, see Battle.Hearing.cs).</summary>
     public float LastHeardTime { get; set; } = -999f;
     public float LastSuppressedTime { get; set; } = -999f;

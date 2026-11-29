@@ -22,6 +22,7 @@ public sealed partial class Battle
         if (s.IsActive && s.Action != SoldierAction.Flee && MateRightAhead(s)) speed *= Rules.Squad.IntervalSlowdown;
         speed *= Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(s.Path[s.PathIndex] - s.Position, s.Facing));
         s.Stance = s.MoveMode == MoveMode.Crawl || !s.IsActive ? Stance.Prone : Stance.Standing;
+        if (s.MoveMode == MoveMode.Run && !s.IsTank) s.StirredUntil = Time + Rules.Perception.RunExposure; // he can't vanish the moment he drops
 
         float remaining = speed * Dt;
         while (remaining > 0f && s.Path != null)

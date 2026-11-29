@@ -16,6 +16,8 @@
     "baseSpotChance": 0.5, "farSpotChance": 0.04,
     "firingMultiplier": 4, "firingWindow": 3,
     "movingMultiplier": 1.5, "proneMultiplier": 0.5, "coverMultiplier": 0.5,
+    "throwExposure": 3, "runExposure": 1.5, // seconds a man who threw a grenade stays marked; after running, before he can lie hidden
+    "aimingMultiplier": 1.5,     // up on his weapon between shots
     "stillHiddenMultiplier": 0.2, "stillHiddenRange": 60, // lying still and prone in woods, hedge or crops, not firing: unseen beyond 60 m
     "contactMemory": 30,         // seconds before an unseen enemy is forgotten
     "sharedContactWindow": 2,

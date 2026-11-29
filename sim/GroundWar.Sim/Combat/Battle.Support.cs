@@ -351,6 +351,8 @@ public sealed partial class Battle
         fm.RoundsFired++;
         var crew = g.Members.FirstOrDefault(m => m.IsEffective) ?? g.Members[0];
         crew.LastFiredTime = Time;
+        // A mortar going off is seen and heard a long way: the crews at the tubes are marked for a good while.
+        foreach (var m in g.Members) if (m.IsEffective) Expose(m, MortarHe.Signature, MortarHe.MarkedTime);
         float d = Vector2.Distance(g.Centroid, at);
         _inFlight.Add((Time + Sr.FlightTime + d / Sr.FlightSpeed, at, fm, crew, false));
         _shots.Add(new ShotEvent(crew.Id, crew.Position, at, false, false, Shell: false, Indirect: true));

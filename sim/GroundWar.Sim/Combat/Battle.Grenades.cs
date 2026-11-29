@@ -78,6 +78,7 @@ public sealed partial class Battle
         s.Grenades--;
         s.NextGrenade = Time + cc.ThrowCooldown;
         s.LastFiredTime = Time; // throwing gives him away like firing does
+        Expose(s, 1f, Rules.Perception.ThrowExposure);
         s.Facing = Geo.SafeNormalize(target.Position - s.Position, s.Facing);
         _grenades.Add((at, s, Time + cc.Fuse));
         Note(s, $"throws a grenade at {target.Label}, {d:0} m");

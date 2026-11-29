@@ -52,12 +52,25 @@ public sealed partial class Battle
         return true;
     }
 
-    private float SpotChance(Soldier target, float distance)
+    /// <summary>He has given himself away: for <paramref name="seconds"/> he is easy to pick out, from further off the
+    /// more noticeable it was (<paramref name="signature"/>), and he can't lie hidden. See docs/systems/spotting-and-shooting.md.</summary>
+    internal void Expose(Soldier s, float signature, float seconds)
+    {
+        if (Time >= s.ExposedUntil) s.ExposedSignature = signature;
+        else s.ExposedSignature = MathF.Max(s.ExposedSignature, signature);
+        s.ExposedUntil = MathF.Max(s.ExposedUntil, Time + seconds);
+    }
+
+    internal float SpotChance(Soldier target, float distance)
     {
         var pr = Rules.Perception;
+        bool exposed = Time < target.ExposedUntil;
+        // A machine gun or a mortar going off draws the eye from much further than a rifle shot.
+        if (exposed) distance /= MathF.Max(1f, target.ExposedSignature);
         float t = Math.Clamp((distance - pr.AutoSpotRange) / MathF.Max(pr.ViewRange - pr.AutoSpotRange, 1f), 0f, 1f);
         float p = pr.BaseSpotChance + (pr.FarSpotChance - pr.BaseSpotChance) * t;
-        if (Time - target.LastFiredTime < pr.FiringWindow) p *= pr.FiringMultiplier;
+        if (exposed) p *= pr.FiringMultiplier;
+        else if (target.Action == SoldierAction.Engage && target.Target != null && !target.IsTank) p *= pr.AimingMultiplier;
         if (target.IsMoving && target.MoveMode != MoveMode.Crawl) p *= pr.MovingMultiplier;
         if (target.IsTank) p *= target.Vehicle!.SpotMultiplier;
         else
@@ -67,7 +80,7 @@ public sealed partial class Battle
             float concealment = Map.Concealment(target.Position, target.Stance == Stance.Prone ? 2 : target.Stance == Stance.Crouched ? 1 : 0);
             p *= concealment;
             // Lying still and low in cover like this, he can't be picked out at all from further off.
-            if (concealment < 1f && (!target.IsMoving || target.MoveMode == MoveMode.Crawl) && Time - target.LastFiredTime >= pr.FiringWindow && target.Stance == Stance.Prone)
+            if (concealment < 1f && (!target.IsMoving || target.MoveMode == MoveMode.Crawl) && !exposed && Time >= target.StirredUntil && target.Stance == Stance.Prone)
                 p = distance > pr.StillHiddenRange ? 0f : p * pr.StillHiddenMultiplier;
         }
         return Math.Clamp(p, 0f, 0.95f);

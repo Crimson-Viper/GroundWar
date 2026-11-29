@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: incoming shells, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: firing gives you away, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -478,7 +478,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Contact always on time, cosmetic stream | Squads in Contact always think on time; men in Alert and Quiet squads share a per-tick budget and take turns ([Activity LOD](../systems/activity-lod.md)). Sounds and effects in Godot use Godot's own random numbers, never the battle's | None |
 | R.U.S.E.-sized maps | Maps 3 to 5 km; each squad is at Contact, Alert or Quiet, chosen from the battle, and men in quiet squads look and think less often ([Activity LOD](../systems/activity-lod.md)); one battlefield grid for paths; one map-table zoom switch | Quiet squads don't yet move as one block without senses for each man; one zoom rung instead of four. The map bake, commander routes on areas and roads, squad routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)). Squad leaders plan their moves on it ([Squad routes](../systems/squad-routes.md)); company commanders give march routes on the commander level and men march faster on roads ([Commander routes](../systems/commander-routes.md)) |
 | Fear weight per weapon, artillery | Each weapon sets its own fear for near misses (`data/weapons.json`); mortar and shell bursts frighten men out to 30 and 45 m. Men hear rounds coming (shells 2.5 s, mortar bombs 1.2 s ahead) and most drop flat, halving the harm from the blast; the first rounds catch men by surprise ([Battalion support](../systems/support-fire.md)). A test checks that a mortar barrage pins far more men than it hits | Built |
-| Firing gives position away | A muzzle flash has a 35% chance to give the shooter's rough position to the men he shoots at; a man who fired in the last 3 s can't stay hidden ([Spotting and shooting](../systems/spotting-and-shooting.md)) | No marked spell after firing scaled by weapon; heavy weapons aren't marked longer; running, aiming and throwing don't expose |
+| Firing gives position away | Each weapon has a signature and a marked time (rifle 3 s, MG 8 to 10 s, mortar and guns 10 to 12 s). While marked a man is easy to pick out, from further off the heavier the weapon, and can't lie hidden; throwing a grenade marks him, aiming makes him easier to see, and a man just off a run can't vanish at once ([Spotting and shooting](../systems/spotting-and-shooting.md)) | Built (no silenced weapons yet) |
 | Cover up close | Against bullets, cover keeps its full worth from 20 m out and 30% of it at 3 m or less (foxholes a bit more); blasts don't fade ([Close quarters](../systems/close-quarters.md)) | Built (no bunker slits yet to make exceptions for) |
 | Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
 | Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | The commanders' maps don't keep heard contacts apart from seen ones |

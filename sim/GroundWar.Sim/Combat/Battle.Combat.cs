@@ -112,6 +112,7 @@ public sealed partial class Battle
         s.Magazine--;
         s.ShotsFired++;
         s.LastFiredTime = Time;
+        Expose(s, w.Signature, w.MarkedTime);
         var enemySide = Enemy(s.Side);
 
         // Area fire can still hit someone who happens to be there.
@@ -163,7 +164,7 @@ public sealed partial class Battle
             // Nobody misses a bazooka going off: everyone near the target knows exactly where it came from.
             foreach (var u in Hash.Near(enemySide, aim, 60f)) Report(u.Group, s, s.Position, 1f);
         }
-        else if (reveal != null && Rng.Chance(Rules.Perception.MuzzleFlashRevealChance))
+        else if (reveal != null && Rng.Chance(MathF.Min(1f, Rules.Perception.MuzzleFlashRevealChance * w.Signature)))
         {
             var guess = s.Position + new Vector2(Rng.Gaussian(), Rng.Gaussian()) * 3f;
             Report(reveal.Group, s, guess, 0.5f);
