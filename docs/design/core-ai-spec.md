@@ -382,7 +382,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: hearing and holding fire, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: squad drill, spacing, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -390,6 +390,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Self-preservation as baseline | Danger against tolerance every tick; past it the man drops his orders ([Risk tolerance](../systems/risk-tolerance.md)) | Built |
 | Risk tolerance per soldier | Built-in bravery on a bell curve; tolerance = nerve + leader nearby − squad losses − no ammo ([Risk tolerance](../systems/risk-tolerance.md)) | His own wounds don't count (wounded men are out of the fight); the wider battle only reaches him through nerve |
 | Reaction depends on situation | Past tolerance he goes to ground in good cover, crawls to cover within 8 m, falls back to cover behind him, or freezes | No surrender and no run to the rear short of breaking (open question 1) |
+| Teammates' positions | Men keep about 5 m apart: open-ground places, not the cover next to a squad mate, keeping the interval on the move ([Squad drill](../systems/squad-drill.md)); alone counts as danger | A man doesn't weigh whether his mates are moving or covering him |
 | Cover rated against direction of fire | Cover scored against known threats; danger rated against his own cover and the direction each man is shot from | Built |
 | Hearing | Gunfire (500 to 900 m), running men (40 m) and moving tanks (300 m) give a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | Tank guns, mortars and artillery aren't heard yet |
 | Memory of last-seen enemy | Sightings kept 30 s, squads within 80 m share | Matches the spec; memory length is short for a front that holds for hours |

@@ -18,6 +18,7 @@ public sealed partial class Battle
         if (s.Status == SoldierStatus.Wounded) speed *= Rules.Standing.WoundedCrawlSpeed;
         if (Map.InCrater(s.Position)) speed *= sr.CraterSpeedFactor;
         if (s.MoraleState == MoraleState.Shaken && s.Action != SoldierAction.Flee) speed *= 0.9f;
+        if (s.IsActive && s.Action != SoldierAction.Flee && MateRightAhead(s)) speed *= Rules.Squad.IntervalSlowdown;
         speed *= Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(s.Path[s.PathIndex] - s.Position, s.Facing));
         s.Stance = s.MoveMode == MoveMode.Crawl || !s.IsActive ? Stance.Prone : Stance.Standing;
 
@@ -97,5 +98,23 @@ public sealed partial class Battle
         s.Path = null;
         s.MoveMode = MoveMode.None;
         s.Destination = null;
+    }
+
+    /// <summary>Squad drill: keep your interval. A squad mate a few metres ahead, in the way he is going, and he eases
+    /// off until the gap opens, so men strung along the same path spread out instead of walking in a clump.</summary>
+    private bool MateRightAhead(Soldier s)
+    {
+        if (s.Path == null) return false;
+        var dir = Core.Geo.SafeNormalize(s.Path[s.PathIndex] - s.Position, s.Facing);
+        float gap = Rules.Squad.KeepInterval;
+        foreach (var m in s.Group.Members)
+        {
+            if (m == s || !m.IsActive) continue;
+            var d = m.Position - s.Position;
+            float dist2 = d.LengthSquared();
+            if (dist2 > gap * gap || dist2 < 1e-4f) continue;
+            if (Vector2.Dot(d, dir) > 0.5f * MathF.Sqrt(dist2)) return true; // within 60 degrees of straight ahead
+        }
+        return false;
     }
 }

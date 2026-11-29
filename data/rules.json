@@ -133,6 +133,8 @@
     "deadGroundBonus": 0.5,      // how much a squad prefers to end a bound out of the enemy's sight (cover scores up to 1.2)
     "rushStep": 22,              // metres per rush under fire
     "teamRadius": 9,             // how spread out a team settles at its destination
+    "manSpacing": 5,             // men keep about 5 m apart: open-ground places, and cover spots taken by a squad mate
+    "keepInterval": 3, "intervalSlowdown": 0.4, // a man with a squad mate within 3 m ahead slows to 40% until the gap opens
     "maxBoundTime": 40,
     "boundingRange": 150,        // start bounding this close to the objective or known enemy
     "contactRange": 350,         // known enemy closer than this makes the squad fight, not travel
