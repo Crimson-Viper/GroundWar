@@ -115,6 +115,9 @@ public sealed class Soldier
     // Weapon
     public int Magazine { get; set; }
     public int SpareMagazines { get; set; }
+    /// <summary>Hand grenades left, and when he next looks for a chance to throw one.</summary>
+    public int Grenades { get; set; }
+    public float NextGrenade { get; set; }
     public float ReloadTimer { get; set; }
     public float FireTimer { get; set; }
     public int BurstRemaining { get; set; }

@@ -7,7 +7,7 @@ namespace GroundWar.Sim;
 /// Indirect = a mortar round leaving the tube: no tracer; it lands later (see Battle.Impacts).</summary>
 public readonly record struct ShotEvent(int ShooterId, Vector2 From, Vector2 Impact, bool Hit, bool MachineGun, bool Shell = false, bool Indirect = false);
 
-public readonly record struct CasualtyEvent(int SoldierId, int ShooterId, bool Killed);
+public readonly record struct CasualtyEvent(int SoldierId, int ShooterId, bool Killed, bool Grenade = false);
 
 /// <summary>What a log line is about. Thoughts are every soldier's change of action, so there are a lot of them;
 /// events are what a commander would hear about (casualties, men breaking, squads changing tactic). Key moments are

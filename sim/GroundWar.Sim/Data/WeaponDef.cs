@@ -27,6 +27,8 @@ public sealed class WeaponDef
     /// <summary>Radius of the explosion in metres, for shells. 0 = a bullet.</summary>
     public float BlastRadius { get; set; }
     public bool IsShell => BlastRadius > 0f;
+    /// <summary>A hand grenade (thrown, not fired; see Battle.Grenades.cs).</summary>
+    public bool IsGrenade { get; set; }
     public bool CanHurtArmour => Penetration > 0f;
     /// <summary>Only ever fired at tanks (a bazooka): the man carrying it ignores infantry.</summary>
     public bool AntiTankOnly { get; set; }

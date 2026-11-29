@@ -191,7 +191,7 @@ public sealed partial class Battle
                     float k = 1f - dist / r;
                     // Most of a burst's fragments fly up and out: lying flat or behind a wall saves most men.
                     float pHit = 0.6f * k * k * (u.Stance == Stance.Prone ? 0.5f : 1f) * (1f - prot);
-                    if (Rng.Chance(pHit)) { ApplyHit(u, shooter); continue; }
+                    if (Rng.Chance(pHit)) { ApplyHit(u, shooter, gun.IsGrenade); continue; }
                 }
                 float fear = gun.Suppression * (1f - dist / gun.SuppressionRadius) * (1f - Rules.Combat.CoverSuppressionShield * prot);
                 if (u.Side != shooter.Side) AddSuppression(u, fear, shooter);

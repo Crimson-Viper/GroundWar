@@ -134,11 +134,19 @@ public sealed partial class Battle
                 var center = BattleMap.V(gd.SpawnCenter);
                 var size = BattleMap.V(gd.SpawnSize);
                 // Sorted so the same scenario always spawns in the same order.
+                // The sergeant of a rifle squad carries a submachine gun (he is the first rifleman, see MakeLeader below).
+                int menInGroup = gd.Weapons.Values.Sum();
+                bool leaderSmg = Rules.CloseCombat.LeaderSmg && menInGroup >= 3 && gd != staffDef && gd.Mortars == 0
+                                 && gd.Weapons.GetValueOrDefault("rifle") > 0 && Data.Weapons.ContainsKey("smg");
                 foreach (var (weaponId, count) in gd.Weapons.OrderBy(kv => kv.Key == "rifle" ? 0 : 1).ThenBy(kv => kv.Key))
                 {
                     if (!Data.Weapons.TryGetValue(weaponId, out var weapon))
                         throw new InvalidDataException($"Scenario uses unknown weapon '{weaponId}'");
-                    for (int i = 0; i < count; i++) AddSoldier(group, weapon, center, size, gd.MoraleBonus);
+                    for (int i = 0; i < count; i++)
+                    {
+                        var w = leaderSmg && weaponId == "rifle" && i == 0 ? Data.Weapons["smg"] : weapon;
+                        AddSoldier(group, w, center, size, gd.MoraleBonus);
+                    }
                 }
                 foreach (var (vehicleId, count) in gd.Vehicles.OrderBy(kv => kv.Key))
                 {
@@ -192,6 +200,7 @@ public sealed partial class Battle
             NextThink = Rng.Range(0f, Rules.Ai.ThinkInterval),
             NextPerceive = Rng.Range(0f, Rules.Perception.Interval),
             FireTimer = Rng.Range(0f, weapon.FireInterval),
+            Grenades = weapon.IsMachineGun || weapon.AntiTankOnly || weapon.IsShell ? 0 : Rules.CloseCombat.GrenadesPerMan,
         };
         _soldiers.Add(s);
         group.Members.Add(s);
@@ -283,6 +292,7 @@ public sealed partial class Battle
             UpdateWeapon(s);
             if (s.IsTank) UpdateMainGun(s);
         }
+        UpdateGrenades();
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)

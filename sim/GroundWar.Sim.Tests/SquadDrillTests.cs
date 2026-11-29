@@ -95,4 +95,33 @@ public class SquadDrillTests
         }
         Assert.True(close >= 5, $"the ambush was sprung close in only {close} of 6 times");
     }
+
+    [Fact]
+    public void ARiflemanThrowsAGrenadeAtACloseEnemyAndItBursts()
+    {
+        var b = Load("drill_mg");
+        var blue = b.Soldiers.First(x => x.Side == Side.Blue && x.Grenades > 0 && !x.IsLeader);
+        var red = b.Soldiers.First(x => x.Side == Side.Red);
+        // Everybody else well out of the way; the two of them 15 m apart in the open.
+        foreach (var x in b.Soldiers.Where(x => x != blue && x != red)) { x.Position = x.Side == Side.Blue ? new Vector2(10f, 10f) : new Vector2(290f, 10f); x.NextThink = 999f; }
+        foreach (var g in b.Groups) g.NextThink = 999f;
+        red.Position = b.Map.Nav.NearestWalkable(new Vector2(120f, 30f));
+        blue.Position = b.Map.Nav.NearestWalkable(red.Position + new Vector2(-15f, 0f));
+        foreach (var x in new[] { blue, red }) { x.NextThink = 999f; x.Path = null; x.MoveMode = MoveMode.None; }
+        int before = blue.Grenades;
+        for (int i = 0; i < 60; i++) b.Step();
+        Assert.True(b.Log.Entries.Any(e => e.Text.StartsWith($"{blue.Label} throws a grenade")),
+            $"no throw: sees {blue.VisibleEnemies.Count}, {Vector2.Distance(blue.Position, red.Position):0} m, active {blue.IsEffective}, hold {blue.Group.HoldingFire}, red {red.Status}, time {b.Time}");
+        Assert.Equal(before - 1, blue.Grenades);
+    }
+
+    [Fact]
+    public void TheSquadLeaderCarriesASubmachineGunAndGunnersNoGrenades()
+    {
+        var b = Load("squad_attack");
+        foreach (var g in b.Groups.Where(x => x.HasCohesion && x.Members.Any(m => m.Weapon.Id == "rifle")))
+            Assert.Equal("smg", g.Leader!.Weapon.Id);
+        Assert.All(b.Soldiers.Where(x => x.Weapon.IsMachineGun), x => Assert.Equal(0, x.Grenades));
+        Assert.All(b.Soldiers.Where(x => x.Weapon.Id is "rifle" or "smg"), x => Assert.Equal(b.Rules.CloseCombat.GrenadesPerMan, x.Grenades));
+    }
 }

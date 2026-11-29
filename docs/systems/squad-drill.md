@@ -1,7 +1,7 @@
-# Squad drill: spacing, ambushes, machine-gun weight
+# Squad drill: spacing, ambushes, machine guns, close assault
 
 Squad battle drill, step 4 of the core AI rework (now part of the [Core AI spec](../design/core-ai-spec.md) build),
-built in parts: **keeping spacing**, **breaking out of an ambush**, and **machine-gun weight**.
+built in parts: **keeping spacing**, **breaking out of an ambush**, **machine-gun weight** and **close assault**.
 
 ## Part 1: keeping spacing
 
@@ -270,8 +270,93 @@ No new tests: the weapons are data, and the realism suite is their measure. The 
 (several seeds, and "the ambush is sprung close in" rather than "never spotted"), because with fewer hits an ambushed
 squad now and then gets away untouched.
 
+## Part 4: close assault (grenades and SMGs)
+
+### What it is
+- **Hand grenades.** Every rifleman and squad leader carries two (`closeCombat.grenadesPerMan`); machine gunners,
+  bazooka men and mortar crews carry none. A man throws one at an enemy he can see between 8 and 30 m away
+  (`closeCombat.minThrowRange`, `closeCombat.throwRange`) when it is worth it:
+  - the enemy is behind cover that protects him at least 0.3 from the thrower (`closeCombat.throwAtCover`): a wall,
+    a foxhole, a window. That is what a grenade is for: it goes where a bullet can't;
+  - or the thrower is assaulting;
+  - or the enemy is within 20 m (`closeCombat.alwaysThrowRange`).
+
+  He picks the enemy in the best cover, with a bonus for other enemies close to him. He won't throw if a squad mate is
+  within 8 m of where it would land (`closeCombat.friendClear`), nor while his squad is lying in wait, broken, or he is
+  too frightened to fire. After a throw he waits 8 s before the next (`closeCombat.throwCooldown`).
+- **Where it lands and what it does.** It lands within 1.5 m plus 10% of the distance of where he aimed
+  (`closeCombat.scatterBase`, `closeCombat.scatterPerMetre`), and bursts 2.5 s after the throw (`closeCombat.fuse`).
+  The burst works like a small shell (`grenade` in `data/weapons.json`): fragments can hit anyone within 5 m, friend
+  or foe, much less if he is lying flat or a wall is between him and the burst; everyone within 12 m gets a fright of
+  up to 45 suppression. A wall protects the man behind it from a grenade that lands on the far side, not from one that
+  lands next to him. Throwing gives the thrower away like firing does.
+- **The squad leader's submachine gun.** In a rifle squad the sergeant carries an SMG (`smg` in `data/weapons.json`,
+  `closeCombat.leaderSmg`) instead of a rifle: bursts of 5, about as good as a rifle within 25 m, little use past 100 m.
+  The scenario's weapon counts are unchanged: the sergeant is one of its riflemen.
+
+The log says "B3 throws a grenade at R59, 15 m", and a man hit by one is "wounded by a grenade from B3". The realism
+report counts grenade casualties on their own line ("Hit by grenades") and leaves them out of rounds per man hit.
+
+Code: `sim/GroundWar.Sim/Combat/Battle.Grenades.cs` (all of it), the burst in `Battle.Tanks.cs` (`Blast`), the SMG and
+grenades handed out in `Battle.Spawn`/`AddSoldier` (`Battle.cs`). Tuning: `data/rules.json` → `closeCombat`;
+`data/weapons.json` → `smg`, `grenade`.
+
+### Why
+The review of the core AI (November 2026) found no grenades, SMGs or close assault: a squad that reached a wall full
+of defenders could only shoot at the top of the wall, and a defender in a foxhole could only be hit by the few
+rounds that got through. In WW2 the last 30 m of an attack were grenade range, and the SMG was the squad leader's
+close-quarters weapon.
+
+### What it did to the battles
+100 battles of each scenario in the realism suite, before (main after the machine-gun PR) and after.
+A `*` marks a value outside its target.
+
+| Measure | Target | Farmhouse | Squad attack | Meeting | Drill: MG | Drill: flanked | Drill: ambush |
+|---|---|---|---|---|---|---|---|
+| Men out of the fight who ran rather than were hit | 30–75% | 42% → 40% | 43% → 45% | 59% → 58% | 41% → 45% | 72% → 70% | 33% → 39% |
+| Beaten side: men hit by the end | 10–40% | 38% → 36% | 30% → 31% | 30% → 31% | 48%* → 46%* | 26% → 28% | 20% → 22% |
+| Winning side: men hit by the end | 3–25% | 18% → 21% | 24% → 19% | 9% → 9% | 11% → 9% | 1%* → 1%* | 2%* → 2%* |
+| A squad breaks after losing | 15–45% | 29% → 27% | 34% → 33% | 33% → 33% | 50%* → 49%* | 26% → 28% | 40% → 39% |
+| Squads shot down to half strength or less | 0–15% | 15% → 14% | **19%* → 14%** | 0% → 2% | 53%* → 56%* | 0% → 0% | 2% → 2% |
+| Time under fire spent pinned down | 30–70% | 39% → 39% | 36% → 41% | 31% → 35% | 31% → 35% | 47% → 44% | 35% → 40% |
+| Moving men bunched up | 0–15% | 10% → 10% | 19%* → 23%* | 8% → 7% | 7% → 6% | 23%* → 21%* | 6% → 6% |
+| Typical range of rifle and MG fire | 50–300 m | 205 → 195 m | 135 → 135 m | 145 → 145 m | 95 → 95 m | 95 → 95 m | 75 → 75 m |
+| Rounds fired per man hit | 150–2,000 | **139* → 161** | 160 → 181 | 231 → 227 | 58* → 78* | 57* → 63* | 66* → 71* |
+| Men hit who are killed outright | 20–35% | 29% → 28% | 29% → 26% | 27% → 26% | 28% → 28% | 27% → 28% | 28% → 28% |
+| **In range** | | **9 → 10** | **8 → 9** | **10 → 10** | **6 → 6** | **7 → 7** | **8 → 8** |
+
+**Overall: 48 of 60 before, 50 of 60 after.**
+
+Grenades did 10% of the hitting in the farmhouse and 2% in the MG drill; none elsewhere.
+
+Winners (Blue / Red / draw), before → after: Farmhouse 51/45/4 → 61/36/3, Squad attack 20/80/0 → 26/73/1, Meeting
+46/49/5 → 44/52/4, MG drill 92/8/0 → 86/14/0, Flanked drill 100/0/0 → 100/0/0, Ambush drill 0/100/0 → 0/100/0.
+
+What it says, in plain words:
+- **The farmhouse attack works better** (the attacker wins 61 in 100, was 51), and all ten of its measures are in
+  range for the first time. Its fight is the one that ends at walls and windows at close range, and that is where
+  grenades come in: one hit in ten there is a grenade, and the attacker's rifles no longer have to do all the work.
+- **The squad attack's squads are shot to pieces less** (19% → 14%, now in range).
+- **Elsewhere grenades rarely come up.** The squad attack is usually decided before anyone is within 30 m (the
+  defender held to the time limit in half the battles), and the meeting engagement and drills are fought at 75–150 m.
+- **Speed:** the stress test (1,000 a side) runs at about 12 times real time.
+
+### Tuning
+| You want | Change |
+|---|---|
+| More or fewer grenades | `closeCombat.grenadesPerMan` |
+| Grenades thrown further, or more readily | `closeCombat.throwRange`, `closeCombat.alwaysThrowRange`, lower `closeCombat.throwAtCover` |
+| Grenades to be deadlier or more frightening | `grenade.blastRadius`, `grenade.suppression` in `data/weapons.json` |
+| Rifles for the squad leaders again | `closeCombat.leaderSmg: false` |
+
+### Tests
+`sim/GroundWar.Sim.Tests/SquadDrillTests.cs`:
+- a rifleman 15 m from an enemy throws a grenade;
+- the squad leader carries an SMG; riflemen and leaders carry grenades, machine gunners don't.
+
 ## What it doesn't do yet
-The rest of squad drill comes next: close assault (grenades, SMGs). Heavy machine guns on tripods (longer range,
-grazing fire) come with the weapons they belong to. An ambushed squad doesn't
-yet call for help or for fire on the ambushers, and an ambush party has no cut-off group and doesn't pick its killing
-ground in advance.
+- The assault itself is still a rush onto the position. Men don't fire on the move, clear a building room by room or
+  fight hand to hand.
+- In the game's view a grenade shows only as its burst (the same puff and bang as a shell landing); there is no
+  throw yet. An SMG burst sounds like rifle shots.
+- Heavy machine guns on tripods (longer range, grazing fire) come with the weapons they belong to.
