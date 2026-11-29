@@ -763,6 +763,13 @@ public sealed class ActivityRules
     public float QuietSquadThinkFactor { get; set; } = 2f;
     /// <summary>Looks, and separately thoughts, that men outside Contact may have in one tick; the rest wait their turn.</summary>
     public int Budget { get; set; } = 400;
+    /// <summary>Quiet squads on the march move as one block: the sergeant looks, thinks and finds the way, his men keep
+    /// their places around him with no senses of their own (docs/systems/activity-lod.md, "Marching as one block").</summary>
+    public bool BlockMarch { get; set; } = true;
+    /// <summary>A man further than this from his place in the block (metres) drops out of it and finds his own way.</summary>
+    public float BlockSlack { get; set; } = 30f;
+    /// <summary>Places in the block are no further than this from the sergeant.</summary>
+    public float BlockSpread { get; set; } = 25f;
 }
 
 /// <summary>Patrols sent to go and look at suspected contacts. See docs/systems/patrols.md.</summary>

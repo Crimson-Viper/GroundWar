@@ -93,6 +93,9 @@ public sealed class Group
     public float Fatigue { get; set; }
     /// <summary>Its attack ran out of steam: the men were too tired to go on.</summary>
     public bool Spent { get; set; }
+    /// <summary>Marching as one block (activity LOD): the man who leads it, or null when it isn't.</summary>
+    public Soldier? BlockLeader { get; set; }
+    internal float BlockLeaderStopped { get; set; } = -1f;
     /// <summary>Middle of the squad's fighting men, worked out once a tick.</summary>
     public Vector2 Center { get; set; }
     /// <summary>Rules of engagement on its order: fire at will (normal), return fire only, hold fire.</summary>

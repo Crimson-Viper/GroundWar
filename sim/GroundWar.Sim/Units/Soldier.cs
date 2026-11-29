@@ -101,6 +101,11 @@ public sealed class Soldier
     /// <summary>How tired he is, 0 (fresh) to 100 (done in). Marching, running and assaulting tire him; rest brings
     /// him back slowly. See docs/systems/tiredness.md.</summary>
     public float Fatigue { get; set; }
+    /// <summary>He is marching in his squad's block (activity LOD): no senses or thoughts of his own, he keeps his
+    /// place around the sergeant (<see cref="BlockOffset"/>, in the sergeant's facing).</summary>
+    public bool InBlock { get; set; }
+    public Vector2 BlockOffset { get; set; }
+    internal List<Vector2>? BlockPath { get; set; }
     /// <summary>Standing in woods or crops (from his last think): he believes he can't be seen.</summary>
     public bool Concealed { get; set; }
     /// <summary>His unhurt sergeant or company officer is close by (from his last think).</summary>

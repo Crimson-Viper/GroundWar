@@ -287,11 +287,12 @@ public sealed partial class Battle
         {
             if (!s.IsActive)
             {
+                if (s.InBlock) { s.InBlock = false; if (s.Path == s.BlockPath) { s.Path = null; s.MoveMode = MoveMode.None; } }
                 if (s.Status == SoldierStatus.Wounded && s.Path != null && !s.IsTank) Move(s); // crawling into cover
                 continue;
             }
             if (s.IsTank) MoveTank(s);
-            else { Move(s); UpdateFatigue(s); }
+            else { if (s.InBlock) MoveInBlock(s); else Move(s); UpdateFatigue(s); }
         }
         if (Tick % 5 == 0) CarryCrews();
         t0 = Profile.Lap("move", t0);

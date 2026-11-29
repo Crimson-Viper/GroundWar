@@ -47,6 +47,17 @@ Code: `sim/GroundWar.Sim/Combat/Battle.Activity.cs`, called from `Battle.Step`.
 4. `TrySee` (`Battle.Perception.cs`): for a fresh sighting, the chance on one look becomes 1 − (1 − p)^k, where k is
    the look factor, capped at 95% as before.
 5. The squad leader's think interval is doubled in a Quiet squad (`Battle.Step`).
+6. **Marching as one block** (`UpdateBlock`, `MoveInBlock`). A Quiet squad that is on the move (any order but
+   Hold, together, not broken) becomes one block: the sergeant, or whoever leads if he is down, looks, thinks and
+   finds the way as usual. Every other fit man takes his place around him (where he stood when the block formed,
+   pulled in to within `blockSpread` of the sergeant, kept in the sergeant's frame so the block turns with him) and
+   simply walks to it each tick. Men in the block are skipped by `PerceiveAll` and `ThinkAll`: no looks, no
+   thoughts, no route of their own.
+   - The block breaks up (`EndBlock`) the moment the squad is anything but Quiet, gets a Hold order, loses its
+     cohesion, or the sergeant halts for more than 3 seconds. A short pause at a turn doesn't count. Every man then
+     looks and thinks that same tick, so a squad waking from the march reacts as fast as before.
+   - A man who can't reach his place in a straight line (a wall, a hedge, water), or who falls more than
+     `blockSlack` behind it, drops out on his own and finds his own way until the block next forms.
 
 Everything is decided from simulation state, so the same seed still gives the same battle.
 
@@ -63,6 +74,9 @@ Everything is decided from simulation state, so the same seed still gives the sa
 | `alertThinkFactor`, `quietThinkFactor` | 2.5, 4 | how many times less often men think |
 | `quietSquadThinkFactor` | 2 | how many times less often a quiet squad's sergeant thinks |
 | `budget` | 400 | looks (and, separately, thoughts) per tick for men outside Contact |
+| `blockMarch` | true | quiet squads on the move march as one block (false: every man walks for himself) |
+| `blockSlack` | 30 m | a man this far from his place in the block drops out and finds his own way |
+| `blockSpread` | 25 m | places in the block are no further than this from the sergeant |
 
 If squads seem slow to react to something they should have noticed, lower the Quiet factors or raise
 `contactRange`. The runner's `--profile` flag shows the time spent looking and thinking, and the share of squad time
@@ -78,6 +92,11 @@ at each level.
 - squads in Contact look on time whatever the budget, and quiet men take turns with none left out;
 - turned off, every squad runs in full;
 - the same seed gives the same battle.
+
+`sim/GroundWar.Sim.Tests/BlockMarchTests.cs`:
+- a quiet squad marching to the rear forms a block around its sergeant;
+- men in the block neither look nor think, while the sergeant does;
+- the block keeps together on the move, and breaks up when the squad is alarmed, with every man looking again at once.
 
 In a battle: `--scenario scenarios/battalion.json --seed 1 --profile`.
 
@@ -97,7 +116,19 @@ In a battle: `--scenario scenarios/battalion.json --seed 1 --profile`.
 - In the stress test every squad is in a fight the whole time, so nothing changes, and the battle comes out exactly
   the same. A fight is never slowed down or thinned out.
 
+**Marching as one block** (battalion battle seeds 1 and 2, block march on against off, same code otherwise):
+
+| | Off | On |
+|---|---|---|
+| Speed | 35x real time | 37x real time |
+| Seed 1 | Red, 2409 s | Red, 2409 s, the same battle |
+
+- On today's one-kilometre map squads are Quiet only 6% to 11% of the time, and a quiet squad is usually holding
+  or in reserve, not marching, so the block rarely forms and the saving is small. It is built for the long marches
+  of the big maps, where most of an army is on the move far from the enemy.
+- The realism suite stays at 51 of 60 with it on (its squad fights start in contact, so no block forms).
+- The 1,000-a-side stress test doesn't change (9x real time): every squad is in a fight the whole time.
+
 ## Not done yet
-- **Squads moving as one block.** The spec's lowest level moves a marching squad as one block along its route with
-  no senses for each man. Here the men still walk and look for themselves, only less often.
+- **Blocks of vehicles and guns.** Tanks and towed guns still move for themselves; only infantry joins the block.
 - **Senses only near.** Alert men still look out to full range; the spec has them check only men nearby.

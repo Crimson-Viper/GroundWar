@@ -52,6 +52,7 @@ public sealed partial class Battle
             ActivityTicks[(int)level]++;
             if (level == Activity.Contact && g.Activity != Activity.Contact) Wake(g);
             else g.Activity = level;
+            UpdateBlock(g);
         }
     }
 
@@ -82,6 +83,7 @@ public sealed partial class Battle
     /// <summary>The squad goes to Contact: every man looks and decides now, and so does the sergeant.</summary>
     private void Wake(Group g)
     {
+        EndBlock(g);
         g.Activity = Activity.Contact;
         g.LastAlarm = Time;
         if (g.NextThink > Time) g.NextThink = Time;
@@ -115,7 +117,7 @@ public sealed partial class Battle
         {
             int k = (_perceiveFrom + i) % n;
             var s = _soldiers[k];
-            if (!s.IsActive || Time < s.NextPerceive) continue;
+            if (!s.IsActive || s.InBlock || Time < s.NextPerceive) continue;
             float f = PerceiveFactor(s);
             if (f > 1f)
             {
@@ -136,7 +138,7 @@ public sealed partial class Battle
         {
             int k = (_thinkFrom + i) % n;
             var s = _soldiers[k];
-            if (!s.IsActive || Time < s.NextThink) continue;
+            if (!s.IsActive || s.InBlock || Time < s.NextThink) continue;
             float f = s.IsTank ? 1f : ThinkFactor(s);
             if (f > 1f)
             {
@@ -150,5 +152,104 @@ public sealed partial class Battle
             s.NextThink = Time + thinkInterval * MathF.Max(busy ? 1f : 2.5f, f) * Rng.Range(0.8f, 1.2f);
         }
         if (stoppedAt >= 0) { _thinkFrom = stoppedAt; DeferredTicks++; }
+    }
+
+    // ---------------------------------------------------------------- marching as one block
+
+    /// <summary>A quiet squad on the march moves as one block (Core AI spec, Level of detail, "Moving or reserve"):
+    /// the sergeant (or whoever leads) looks, thinks and finds the way as usual; every other fit man keeps his place
+    /// around him, in his facing, with no senses or thoughts of his own. The moment the squad is anything but Quiet, or
+    /// stops, or loses its leader, the block breaks up and every man looks and thinks again at once.</summary>
+    private void UpdateBlock(Group g)
+    {
+        var ar = Rules.Activity;
+        bool want = ar.Enabled && ar.BlockMarch && g.Activity == Activity.Quiet && g.HasCohesion && !g.HasBroken
+                    && g.Order != GroupOrder.Hold;
+        var lead = want ? BlockLeaderOf(g) : null;
+        if (lead == null) { EndBlock(g); return; }
+        if (!lead.IsMoving)
+        {
+            // A pause at a turn or a gap doesn't break the block; a real halt does.
+            if (g.BlockLeader != lead) return;
+            if (g.BlockLeaderStopped < 0f) g.BlockLeaderStopped = Time;
+            if (Time - g.BlockLeaderStopped > 3f) EndBlock(g);
+            return;
+        }
+        g.BlockLeaderStopped = -1f;
+        if (g.BlockLeader != lead)
+        {
+            EndBlock(g);
+            g.BlockLeader = lead;
+            var heading = Core.Geo.SafeNormalize(lead.Facing, Vector2.UnitX);
+            float ang = MathF.Atan2(heading.Y, heading.X);
+            foreach (var m in g.Members)
+            {
+                if (m == lead || !m.IsEffective || m.IsTank) continue;
+                var off = m.Position - lead.Position;
+                if (off.Length() > ar.BlockSpread) off = Core.Geo.SafeNormalize(off, -heading) * ar.BlockSpread;
+                m.BlockOffset = Core.Geo.Rotate(off, -ang); // in the leader's frame
+                m.InBlock = true;
+            }
+        }
+    }
+
+    private static Soldier? BlockLeaderOf(Group g)
+    {
+        if (g.Leader is { IsEffective: true } l) return l;
+        foreach (var m in g.Members) if (m.IsEffective && !m.IsTank) return m;
+        return null;
+    }
+
+    /// <summary>The block breaks up: every man finds his own way, looks and thinks again now.</summary>
+    internal void EndBlock(Group g)
+    {
+        if (g.BlockLeader == null) return;
+        g.BlockLeader = null;
+        foreach (var m in g.Members)
+        {
+            if (!m.InBlock) continue;
+            m.InBlock = false;
+            if (m.Path == m.BlockPath) { m.Path = null; m.MoveMode = MoveMode.None; }
+            m.NextPerceive = MathF.Min(m.NextPerceive, Time);
+            m.NextThink = MathF.Min(m.NextThink, Time);
+        }
+    }
+
+    /// <summary>A man in the block walks to his place around the leader. If he can't get there in a straight line, or
+    /// has fallen too far behind, he drops out and finds his own way.</summary>
+    private void MoveInBlock(Soldier s)
+    {
+        var g = s.Group;
+        var lead = g.BlockLeader;
+        if (lead == null || !s.IsEffective) { s.InBlock = false; return; }
+        var heading = Core.Geo.SafeNormalize(lead.Facing, Vector2.UnitX);
+        var slot = lead.Position + Core.Geo.Rotate(s.BlockOffset, MathF.Atan2(heading.Y, heading.X));
+        var to = slot - s.Position;
+        float dist = to.Length();
+        if (dist > Rules.Activity.BlockSlack) { DropOut(s); return; }
+        float speed = Rules.Soldier.WalkSpeed * (lead.MoveMode == MoveMode.Run ? Rules.Soldier.RunSpeed / Rules.Soldier.WalkSpeed : 1f);
+        // Catch up a little faster than the leader when behind his place; ease off when there.
+        float step = MathF.Min(dist, speed * 1.25f * Dt * Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(to, heading)));
+        if (step > 0.001f)
+        {
+            var next = s.Position + to / dist * step;
+            if (!Map.Nav.IsWalkable(next)) { DropOut(s); return; }
+            s.Position = next;
+        }
+        s.Facing = heading;
+        s.Stance = Stance.Standing;
+        s.BlockPath ??= new List<Vector2>(1) { slot };
+        s.BlockPath[0] = slot;
+        s.Path = s.BlockPath;
+        s.PathIndex = 0;
+        s.MoveMode = lead.MoveMode == MoveMode.Run ? MoveMode.Run : MoveMode.Walk;
+    }
+
+    private void DropOut(Soldier s)
+    {
+        s.InBlock = false;
+        if (s.Path == s.BlockPath) { s.Path = null; s.MoveMode = MoveMode.None; }
+        s.NextThink = Time;
+        s.NextPerceive = Time;
     }
 }
