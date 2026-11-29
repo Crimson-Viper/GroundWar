@@ -563,7 +563,7 @@ public sealed class DrillRules
     /// <summary>Otherwise it breaks contact to a spot about this far away, out of the ambushers' sight if it can.</summary>
     public float BreakContactDistance { get; set; } = 80f;
     /// <summary>It gives up getting clear after this long and carries on.</summary>
-    public float BreakContactTime { get; set; } = 60f;
+    public float BreakContactTime { get; set; } = 90f;
     /// <summary>After reacting to an ambush it won't react to another for this long (seconds).</summary>
     public float AmbushCooldown { get; set; } = 90f;
 }

@@ -154,8 +154,13 @@ public sealed partial class Battle
                 if (group.Order == GroupOrder.Hold) { group.Post = group.Objective; group.PostOrdered = true; }
                 group.NextResite = Rules.Standing.ResiteInterval;
                 group.NextThink = Rng.Range(0f, Rules.Squad.ThinkInterval);
+                // A squad holding ground at the start is already in position: its sergeant settles it at once, and
+                // its men are down, not standing about (lying flat where there is something to hide in).
+                bool inPosition = group.Order == GroupOrder.Hold && !group.IsVehicles;
+                if (inPosition) group.NextThink = 0f;
                 foreach (var m in group.Members)
                 {
+                    if (inPosition && !m.IsTank) m.Stance = Map.Concealment(m.Position, 2) < 1f ? Stance.Prone : Stance.Crouched;
                     m.Task = TaskMode.Hold;
                     m.TaskPosition = m.Position;
                     m.TaskRadius = Rules.Squad.TeamRadius;
@@ -249,6 +254,7 @@ public sealed partial class Battle
             // Each tank thinks for itself; a platoon leader places his tanks every 2 s (milestone 8).
             if (g.IsVehicles) { _tankBrain.ThinkPlatoon(g); g.NextThink = Time + 2f; continue; }
             _squadBrain.Think(g);
+            UpdateFireDiscipline(g); // so his men know at once whether they are lying in wait
             g.NextThink = Time + Rules.Squad.ThinkInterval * Rng.Range(0.85f, 1.15f);
         }
         UpdateCompanies();

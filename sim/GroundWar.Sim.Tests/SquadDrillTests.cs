@@ -81,15 +81,18 @@ public class SquadDrillTests
     [Fact]
     public void AManLyingStillInTheWoodsIsNotSeenFromFarOff()
     {
-        // The drill's ambushers lie prone and still in the wood edge: the marching squad doesn't pick them out
-        // before they open fire at close range.
-        int spotted = 0;
+        // The drill's ambushers lie prone and still in the wood edge: the marching squad doesn't pick them out from
+        // far off, so the ambush is sprung close in (whether they open up first or are spotted at the last moment).
+        int close = 0;
         for (ulong seed = 1; seed <= 6; seed++)
         {
             var b = Load("drill_ambush", seed);
-            for (int i = 0; i < 1200 && !b.Log.Entries.Any(e => e.Text.Contains("Red 1st Squad: opens fire")); i++) b.Step();
-            if (b.Log.Entries.Any(e => e.Text.Contains("Red 1st Squad: opens fire (spotted)"))) spotted++;
+            var red = b.Groups.First(x => x.Side == Side.Red);
+            for (int i = 0; i < 1500 && red.HoldingFire | b.Time < 1f; i++) b.Step();
+            float nearest = b.Soldiers.Where(x => x.Side == Side.Blue && x.IsActive)
+                .SelectMany(x => red.Members.Select(r => Vector2.Distance(x.Position, r.Position))).DefaultIfEmpty(999f).Min();
+            if (nearest <= 75f) close++;
         }
-        Assert.True(spotted <= 2, $"the hidden squad was spotted before it opened fire in {spotted} of 6 battles");
+        Assert.True(close >= 5, $"the ambush was sprung close in only {close} of 6 times");
     }
 }

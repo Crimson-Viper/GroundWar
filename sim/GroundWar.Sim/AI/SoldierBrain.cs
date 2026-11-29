@@ -267,6 +267,7 @@ public sealed class SoldierBrain
                 if (taskCover != null && !Claim(s, taskCover)) break;
                 if (taskCover == null) _b.ReleaseCover(s);
                 var mode = s.TaskRun || realThreats ? MoveMode.Run : MoveMode.Walk;
+                if (s.Group.HoldingFire && s.Group.Order == GroupOrder.Hold) mode = MoveMode.Crawl; // lying in wait: shifting place without showing himself
                 if (_b.SetMove(s, taskDest, mode))
                 {
                     string where = taskCover != null ? Describe(taskCover) : "open ground";
