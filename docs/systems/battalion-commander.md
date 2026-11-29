@@ -124,25 +124,20 @@ counterattacks it; artillery takes time to arrive and lands around the target; e
 and win the battle; an HQ still defended is not overrun; older scenarios aren't won that way.
 
 ## Results
-**Today the attacker loses.** After the squad drill work (November 2026: spacing, ambushes, machine-gun weight,
-grenades) fights are less deadly and slower, and Blue no longer gets through the defence within the hour. On main
-before the concentration change, 6 battles (seeds 1 to 6): Red 6, Blue 0, all but one to the time limit; Blue held
-3 key points at the end across the six. With concentration (two companies per key point) and the stalled-plan fix
-in [Company commander](company-commander.md): still Red 6, Blue 0, but Blue held 7 key points at the end and took
-more of Red's men out (30 a battle on average, was 23). In one battle Blue took the village and the farm and was
-going in on the churchyard when time ran out. Balancing this battle again (time limit, the companies' loss
-estimates, the defender's strength) is the next step.
+Runner, seeds 1 to 12, both battalions run by the computer: **Blue 6, Red 6, no draws.** Blue won three by
+overrunning Red's HQ and three when Red could no longer fight; Red won four by holding to the time limit and two when
+the fighting died down with its HQ still standing. Battles last about 50 minutes.
 
-The figures from when this page was first written, before the squad drill work:
-Runner, 100 battles (seeds 1 to 100), both battalions run by the computer: **Blue 51, Red 49, no draws**. Battles
-last 47 minutes on average. Blue wins by overrunning Red's HQ; Red wins when Blue's attack runs out of companies fit
-to attack, or time runs out.
-
-Getting there: the first version (Red with three squads in each company and three guns) lost 10 of 12. Red then got
-a fourth squad in the village and farm companies, then a fourth in the reserve and a fourth gun. Blue's companies
-nearly always say the first attack is a death trap; Maj. Ashford calls the artillery and, two minutes later,
-insists. Red's reserve counterattacks a fallen village or farm in most battles. The full runner table is in
-[Testing and tuning](../tools/testing.md).
+How it got there (November 2026). When this page was first written, Red had been given a fourth squad in each company
+(the village, the farm and the reserve) and a fourth gun, because Blue won too easily: fights then were short and
+deadly. The squad drill work (spacing, ambushes, machine-gun weight, grenades) made fights slower and less deadly, and
+the extra squads swung it the other way: on seeds 1 to 6 Red won all six, five of them by holding to the hour, and
+Blue held 3 key points at the end across the six battles. Concentration of force (two companies per key point) and the
+stalled-plan fix in [Company commander](company-commander.md) raised that to 7 key points but no wins. Insisting on a
+refused attack sooner (1 minute instead of 2) gave Blue one win in six, a longer time limit (90 minutes) none: the
+attacks stalled rather than ran out of time. Taking the three extra Red squads back out (Village East, Orchard Squad,
+Wood Squad, so each Red company has three squads again, 85 men against Blue's 145) gave 3 wins each on seeds 1 to 6
+and again on seeds 7 to 12. Red keeps its fourth gun.
 
 ## Not done yet
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
