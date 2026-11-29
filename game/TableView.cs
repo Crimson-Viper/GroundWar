@@ -38,7 +38,7 @@ public partial class TableView : Node3D
     {
         float w = _battle.Map.Width, h = _battle.Map.Height;
         var terrain = _battle.Map.Terrain;
-        Height = 4.2f + terrain.MaxHeight + (terrain.Trees.Count > 0 ? 9f : 0f);
+        Height = 4.2f + terrain.MaxHeight + (terrain.HasTrees ? 9f : 0f);
         _paperMat = new StandardMaterial3D
         {
             AlbedoTexture = ImageTexture.CreateFromImage(Paint()),

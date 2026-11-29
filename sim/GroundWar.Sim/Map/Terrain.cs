@@ -30,12 +30,37 @@ public sealed class Terrain
     public bool HasCrops { get; }
     public float MinHeight { get; }
     public float MaxHeight { get; }
-    public IReadOnlyList<Tree> Trees => _trees;
+    /// <summary>True if there is any tree on the map (woods, or single trees from the map file).</summary>
+    public bool HasTrees { get; }
+
+    /// <summary>Every tree on the map, in a fixed order (woods squares row by row, then the map file's single trees).
+    /// Built the first time it is asked for. For drawing and tests on battle-sized maps: on a 20 km map this is
+    /// millions of trees, so the sim itself never calls it and uses <see cref="TreesIn"/> / <see cref="BehindTree"/>,
+    /// which make trees only for the 80 m chunks they look at.</summary>
+    public IReadOnlyList<Tree> Trees => _allTrees ??= BuildAllTrees();
+
+    /// <summary>Trees are made per chunk of 20 x 20 terrain squares (80 m), the first time anything looks there.</summary>
+    public const int TreeChunkCells = 20;
+    /// <summary>Tree chunks made so far (for the memory checks).</summary>
+    public int TreeChunksBuilt { get; private set; }
 
     private readonly float[] _h;          // (Width+1) x (Height+1) corner heights
     private readonly GroundKind[] _kind;  // Width x Height
-    private readonly List<Tree> _trees = new();
-    private readonly List<int>[] _treeBuckets;
+    private readonly bool _spawnTrees;
+    private readonly int _chunksX, _chunksY;
+    private readonly TreeChunk?[] _treeChunks;
+    private readonly List<(int Index, Tree Tree)> _singleTrees = new();   // from the map file, in file order
+    private readonly Dictionary<int, List<int>> _singleTreesByCell = new(); // terrain square -> indexes into _singleTrees
+    private List<Tree>? _allTrees;
+
+    /// <summary>The trees of one 80 m chunk, grouped by terrain square: the trees of square (x, y) are
+    /// Trees[CellStart[i]..CellStart[i+1]) where i is the square's index inside the chunk.</summary>
+    private sealed class TreeChunk
+    {
+        public Tree[] Trees = Array.Empty<Tree>();
+        public long[] Keys = Array.Empty<long>();
+        public readonly int[] CellStart = new int[TreeChunkCells * TreeChunkCells + 1];
+    }
     private readonly float _mapW, _mapH;
     private readonly TerrainRules _r;
 
@@ -49,7 +74,10 @@ public sealed class Terrain
         Height = Math.Max(1, (int)MathF.Ceiling(def.Height / CellSize));
         _h = new float[(Width + 1) * (Height + 1)];
         _kind = new GroundKind[Width * Height];
-        _treeBuckets = spawnTrees ? new List<int>[Width * Height] : Array.Empty<List<int>>();
+        _spawnTrees = spawnTrees;
+        _chunksX = (Width + TreeChunkCells - 1) / TreeChunkCells;
+        _chunksY = (Height + TreeChunkCells - 1) / TreeChunkCells;
+        _treeChunks = new TreeChunk?[spawnTrees ? _chunksX * _chunksY : 0];
 
         // Each hill and ridge only touches the corners inside its own reach, so the cost grows with the size of
         // the features, not (map size x number of features). This is what lets a 20 km map with hundreds of hills
@@ -92,25 +120,85 @@ public sealed class Terrain
                     _kind[y * Width + x] = kind;
         }
 
-        // Trees: one or two to each square of woods, always in the same places for the same map
-        // (the sim and the picture must agree, and a replay must find them where they were).
-        for (int y = 0; y < Height; y++)
-        for (int x = 0; x < Width; x++)
+        foreach (var k in _kind)
         {
-            var k = _kind[y * Width + x];
             if (k == GroundKind.Woods) HasWoods = true;
-            if (k == GroundKind.Crops) HasCrops = true;
-            if (k != GroundKind.Woods || !spawnTrees) continue;
-            uint seed = (uint)(x * 73856093) ^ (uint)(y * 19349663);
-            int n = 1 + (int)(Hash01(seed) * 2f);
-            for (int i = 0; i < n; i++)
-            {
-                var p = new Vector2((x + 0.15f + 0.7f * Hash01(seed + 11u * (uint)i + 1u)) * CellSize,
-                                    (y + 0.15f + 0.7f * Hash01(seed + 17u * (uint)i + 2u)) * CellSize);
-                AddTree(p, 0.25f + 0.2f * Hash01(seed + 5u * (uint)i + 3u), 7f + 5f * Hash01(seed + 7u * (uint)i + 4u));
-            }
+            else if (k == GroundKind.Crops) HasCrops = true;
         }
-        if (spawnTrees) foreach (var t in def.Trees) AddTree(BattleMap.V(t), 0.4f, 9f);
+
+        // Trees: one or two to each square of woods, always in the same places for the same map (the sim and the
+        // picture must agree, and a replay must find them where they were). Woodland trees are a pure function of
+        // the square they stand in, so they are made per 80 m chunk only when something looks there
+        // (EnsureChunk). Single trees from the map file are few and are just filed by square here.
+        if (spawnTrees)
+            foreach (var t in def.Trees)
+            {
+                var p = BattleMap.V(t);
+                if (p.X < 0 || p.Y < 0 || p.X >= _mapW || p.Y >= _mapH) continue;
+                int cell = CellIndex(p);
+                if (!_singleTreesByCell.TryGetValue(cell, out var list)) _singleTreesByCell[cell] = list = new List<int>();
+                list.Add(_singleTrees.Count);
+                _singleTrees.Add((_singleTrees.Count, new Tree(p, 0.4f, 9f)));
+            }
+        HasTrees = spawnTrees && (HasWoods || _singleTrees.Count > 0);
+    }
+
+    /// <summary>Sort key for a tree that gives the same order as the old whole-map tree list: woods trees by
+    /// square (row by row) then by number within the square, then single trees in map-file order.</summary>
+    private long WoodsKey(int cellIndex, int i) => (long)cellIndex * 2 + i;
+    private long SingleKey(int index) => (long)Width * Height * 2 + index;
+
+    /// <summary>The woodland trees of one terrain square (none if it isn't woods).</summary>
+    private void WoodsTreesOf(int x, int y, List<Tree> into, List<long>? keys)
+    {
+        if (_kind[y * Width + x] != GroundKind.Woods) return;
+        uint seed = (uint)(x * 73856093) ^ (uint)(y * 19349663);
+        int n = 1 + (int)(Hash01(seed) * 2f);
+        for (int i = 0; i < n; i++)
+        {
+            var p = new Vector2((x + 0.15f + 0.7f * Hash01(seed + 11u * (uint)i + 1u)) * CellSize,
+                                (y + 0.15f + 0.7f * Hash01(seed + 17u * (uint)i + 2u)) * CellSize);
+            if (p.X >= _mapW || p.Y >= _mapH) continue; // a square cut by the map edge
+            into.Add(new Tree(p, 0.25f + 0.2f * Hash01(seed + 5u * (uint)i + 3u), 7f + 5f * Hash01(seed + 7u * (uint)i + 4u)));
+            keys?.Add(WoodsKey(y * Width + x, i));
+        }
+    }
+
+    private TreeChunk EnsureChunk(int chunkX, int chunkY)
+    {
+        ref var chunk = ref _treeChunks[chunkY * _chunksX + chunkX];
+        if (chunk != null) return chunk;
+        var c = new TreeChunk();
+        var trees = new List<Tree>();
+        var keys = new List<long>();
+        int x0 = chunkX * TreeChunkCells, y0 = chunkY * TreeChunkCells;
+        for (int ly = 0; ly < TreeChunkCells; ly++)
+        for (int lx = 0; lx < TreeChunkCells; lx++)
+        {
+            int x = x0 + lx, y = y0 + ly;
+            c.CellStart[ly * TreeChunkCells + lx] = trees.Count;
+            if (x >= Width || y >= Height) continue;
+            WoodsTreesOf(x, y, trees, keys);
+            if (_singleTreesByCell.TryGetValue(y * Width + x, out var singles))
+                foreach (int si in singles) { trees.Add(_singleTrees[si].Tree); keys.Add(SingleKey(si)); }
+        }
+        c.CellStart[^1] = trees.Count;
+        c.Trees = trees.ToArray();
+        c.Keys = keys.ToArray();
+        TreeChunksBuilt++;
+        return chunk = c;
+    }
+
+    private List<Tree> BuildAllTrees()
+    {
+        var all = new List<Tree>();
+        if (!_spawnTrees) return all;
+        if (HasWoods)
+            for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+                WoodsTreesOf(x, y, all, null);
+        foreach (var (_, t) in _singleTrees) all.Add(t);
+        return all;
     }
 
     private void AddBump(float x0, float y0, float x1, float y1, Func<Vector2, float> height)
@@ -120,14 +208,6 @@ public sealed class Terrain
         for (int y = cy0; y <= cy1; y++)
         for (int x = cx0; x <= cx1; x++)
             _h[y * (Width + 1) + x] += height(new Vector2(x * CellSize, y * CellSize));
-    }
-
-    private void AddTree(Vector2 p, float radius, float height)
-    {
-        if (p.X < 0 || p.Y < 0 || p.X >= _mapW || p.Y >= _mapH) return;
-        int idx = CellIndex(p);
-        (_treeBuckets[idx] ??= new List<int>()).Add(_trees.Count);
-        _trees.Add(new Tree(p, radius, height));
     }
 
     /// <summary>A smooth mound: 1 in the middle, 0 at the edge and beyond.</summary>
@@ -212,17 +292,16 @@ public sealed class Terrain
     /// <summary>Is there a tree trunk close in front of a man here, between him and where the fire comes from?</summary>
     public bool BehindTree(Vector2 pos, Vector2 from)
     {
-        if (_trees.Count == 0) return false;
+        if (!HasTrees) return false;
         var toFire = Geo.SafeNormalize(from - pos, Vector2.UnitX);
         int cx = Math.Clamp((int)(pos.X / CellSize), 0, Width - 1), cy = Math.Clamp((int)(pos.Y / CellSize), 0, Height - 1);
         for (int y = Math.Max(0, cy - 1); y <= Math.Min(Height - 1, cy + 1); y++)
         for (int x = Math.Max(0, cx - 1); x <= Math.Min(Width - 1, cx + 1); x++)
         {
-            var bucket = _treeBuckets[y * Width + x];
-            if (bucket == null) continue;
-            foreach (int ti in bucket)
+            var (trees, start, end) = CellTrees(x, y);
+            for (int ti = start; ti < end; ti++)
             {
-                var d = _trees[ti].Position - pos;
+                var d = trees[ti].Position - pos;
                 float len = d.Length();
                 if (len > _r.TreeCoverDistance) continue;
                 if (len < 0.05f || Vector2.Dot(d / len, toFire) > 0.7f) return true;
@@ -231,12 +310,36 @@ public sealed class Terrain
         return false;
     }
 
-    /// <summary>Trees within a few metres of a spot (for placing cover points).</summary>
+    /// <summary>The trees standing in terrain square (cellX, cellY), making its chunk's trees if needed.</summary>
     public IEnumerable<Tree> TreesIn(int cellX, int cellY)
     {
-        if (_treeBuckets.Length == 0) yield break;
-        var bucket = _treeBuckets[cellY * Width + cellX];
-        if (bucket == null) yield break;
-        foreach (int ti in bucket) yield return _trees[ti];
+        if (!HasTrees) yield break;
+        var (trees, start, end) = CellTrees(cellX, cellY);
+        for (int i = start; i < end; i++) yield return trees[i];
+    }
+
+    private (Tree[] trees, int start, int end) CellTrees(int x, int y)
+    {
+        if (!HasTrees) return (Array.Empty<Tree>(), 0, 0);
+        var c = EnsureChunk(x / TreeChunkCells, y / TreeChunkCells);
+        int li = (y % TreeChunkCells) * TreeChunkCells + x % TreeChunkCells;
+        return (c.Trees, c.CellStart[li], c.CellStart[li + 1]);
+    }
+
+    /// <summary>Every tree whose square overlaps the rectangle (metres), with a key that sorts trees into the same
+    /// fixed order as <see cref="Trees"/>. Used to place cover points chunk by chunk (BattleMap).</summary>
+    public void TreesInRect(float minX, float minY, float maxX, float maxY, List<(long Key, Tree Tree)> into)
+    {
+        if (!HasTrees) return;
+        int x0 = Math.Max(0, (int)(minX / CellSize)), x1 = Math.Min(Width - 1, (int)(maxX / CellSize));
+        int y0 = Math.Max(0, (int)(minY / CellSize)), y1 = Math.Min(Height - 1, (int)(maxY / CellSize));
+        if (maxX < 0 || maxY < 0) return;
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+        {
+            var c = EnsureChunk(x / TreeChunkCells, y / TreeChunkCells);
+            int li = (y % TreeChunkCells) * TreeChunkCells + x % TreeChunkCells;
+            for (int i = c.CellStart[li]; i < c.CellStart[li + 1]; i++) into.Add((c.Keys[i], c.Trees[i]));
+        }
     }
 }

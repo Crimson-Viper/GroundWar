@@ -15,7 +15,9 @@ public sealed class BattleMap
     public float Height { get; }
     public IReadOnlyList<Wall> Walls => _walls;
     public IReadOnlyList<Crater> Craters => _craters;
-    public IReadOnlyList<CoverPoint> CoverPoints => _cover;
+    /// <summary>Every cover point on the map. Makes the cover for every chunk not yet made, so it is for drawing
+    /// and tests on battle-sized maps; the sim uses <see cref="CoverNear"/>, which makes cover only where it looks.</summary>
+    public IReadOnlyList<CoverPoint> CoverPoints { get { EnsureAllCover(); return _cover; } }
     public NavGrid Nav { get; }
     private NavGrid? _tankNav;
     /// <summary>Where a tank fits: walls get a wide margin, so tanks keep to streets and open ground.
@@ -25,17 +27,16 @@ public sealed class BattleMap
     public Terrain Terrain { get; }
     private readonly TerrainRules _tr;
     private readonly List<Wall> _hedges = new();
-    private readonly List<Wall>[] _hedgeBuckets;
+    private readonly SparseBuckets<Wall> _hedgeBuckets;
 
     private readonly List<Wall> _walls = new();
     private readonly List<Wall> _highWalls = new();
     private readonly List<Crater> _craters = new();
     private readonly List<CoverPoint> _cover = new();
     private readonly int _bucketsX, _bucketsY;
-    private readonly List<CoverPoint>[] _coverBuckets;
-    private readonly List<Wall>[] _wallBuckets;
-    private readonly List<Crater>[] _craterBuckets;
-    private readonly List<Wall>[] _highWallBuckets;
+    private readonly SparseBuckets<Wall> _wallBuckets;
+    private readonly SparseBuckets<Crater> _craterBuckets;
+    private readonly SparseBuckets<Wall> _highWallBuckets;
     private readonly int[] _wallStamp;
     private int _sightStamp;
     private readonly CombatRules _combat;
@@ -62,7 +63,6 @@ public sealed class BattleMap
 
         _bucketsX = (int)MathF.Ceiling(Width / BucketSize);
         _bucketsY = (int)MathF.Ceiling(Height / BucketSize);
-        _coverBuckets = NewBuckets<CoverPoint>();
         _wallBuckets = NewBuckets<Wall>();
         _craterBuckets = NewBuckets<Crater>();
         _highWallBuckets = NewBuckets<Wall>();
@@ -86,7 +86,21 @@ public sealed class BattleMap
         foreach (var c in _craters)
             AddToBuckets(_craterBuckets, c, c.Center.X - c.Radius, c.Center.Y - c.Radius, c.Center.X + c.Radius, c.Center.Y + c.Radius);
 
-        GenerateCover();
+        _coverChunksX = (_bucketsX + CoverChunkBuckets - 1) / CoverChunkBuckets;
+        _coverChunksY = (_bucketsY + CoverChunkBuckets - 1) / CoverChunkBuckets;
+        _coverChunks = new CoverChunk?[_coverChunksX * _coverChunksY];
+        _wallsByChunk = new SparseBuckets<Wall>(_coverChunksX, _coverChunksY);
+        _cratersByChunk = new SparseBuckets<Crater>(_coverChunksX, _coverChunksY);
+        float reach = CoverStepOut + CoverWindowMargin;
+        foreach (var w in _walls)
+        {
+            float pad = w.Thickness * 0.5f + reach;
+            AddToChunks(_wallsByChunk, w, MathF.Min(w.A.X, w.B.X) - pad, MathF.Min(w.A.Y, w.B.Y) - pad,
+                MathF.Max(w.A.X, w.B.X) + pad, MathF.Max(w.A.Y, w.B.Y) + pad);
+        }
+        foreach (var c in _craters)
+            AddToChunks(_cratersByChunk, c, c.Center.X - c.Radius - reach, c.Center.Y - c.Radius - reach,
+                c.Center.X + c.Radius + reach, c.Center.Y + c.Radius + reach);
     }
 
     public static Vector2 V(float[] a) => a.Length >= 2 ? new Vector2(a[0], a[1]) : Vector2.Zero;
@@ -140,7 +154,7 @@ public sealed class BattleMap
     }
 
     /// <summary>Walk the 10 m squares the line passes through (Amanatides and Woo) and only test the walls in them.</summary>
-    private bool WalkBuckets(List<Wall>[] buckets, Vector2 a, Vector2 b, bool hedge)
+    private bool WalkBuckets(SparseBuckets<Wall> buckets, Vector2 a, Vector2 b, bool hedge)
     {
         _sightStamp++;
         int x = Math.Clamp((int)(a.X / BucketSize), 0, _bucketsX - 1), y = Math.Clamp((int)(a.Y / BucketSize), 0, _bucketsY - 1);
@@ -155,7 +169,9 @@ public sealed class BattleMap
         float tMaxY = d.Y != 0 ? (nextY - a.Y) / d.Y : float.MaxValue;
         for (int guard = 0; guard < 4 * (_bucketsX + _bucketsY); guard++)
         {
-            foreach (var w in buckets[y * _bucketsX + x])
+            var list = buckets.Get(x, y);
+            if (list != null)
+            foreach (var w in list)
             {
                 if (_wallStamp[w.Id] == _sightStamp) continue;
                 _wallStamp[w.Id] = _sightStamp;
@@ -213,7 +229,7 @@ public sealed class BattleMap
                     prot = MathF.Max(prot, c.Foxhole ? _combat.FoxholeProtection : _combat.CraterProtection);
             }
         }
-        if (Terrain.HasWoods || Terrain.Trees.Count > 0)
+        if (Terrain.HasWoods || Terrain.HasTrees)
         {
             // Among trees there is always something in the way; right behind a trunk, a good deal more.
             if (prot < _tr.TreeProtection && Terrain.BehindTree(pos, from)) prot = _tr.TreeProtection;
@@ -285,10 +301,11 @@ public sealed class BattleMap
         var c = new Crater { Id = _craters.Count, Center = pos, Radius = 0.9f, Foxhole = true };
         _craters.Add(c);
         AddToBuckets(_craterBuckets, c, pos.X - c.Radius, pos.Y - c.Radius, pos.X + c.Radius, pos.Y + c.Radius);
+        var chunk = EnsureCoverChunkAt(pos); // the map's own cover here first, so nothing depends on when it was dug
         var cp = new CoverPoint { Id = _cover.Count, Position = pos, Kind = CoverKind.Foxhole, Facing = Vector2.Zero,
             Strength = _combat.FoxholeProtection, CanFire = true };
         _cover.Add(cp);
-        BucketAt(_coverBuckets, pos)?.Add(cp);
+        AddToChunkBucket(chunk, cp);
         return cp;
     }
 
@@ -310,96 +327,178 @@ public sealed class BattleMap
         for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
         {
-            foreach (var c in _coverBuckets[y * _bucketsX + x])
+            var list = EnsureCoverChunk(x / CoverChunkBuckets, y / CoverChunkBuckets)
+                .Buckets[(y % CoverChunkBuckets) * CoverChunkBuckets + x % CoverChunkBuckets];
+            if (list == null) continue;
+            foreach (var c in list)
                 if (Vector2.DistanceSquared(c.Position, p) <= r2) yield return c;
         }
     }
 
-    // ---------------------------------------------------------------- cover generation
+    // ---------------------------------------------------------------- cover generation (per chunk, on demand)
+    //
+    // Cover points are made for one 80 m chunk at a time, the first time anything looks there (CoverNear, a
+    // foxhole, or CoverPoints for drawing). On a 20 km map the trees and hedgerows alone would make tens of millions
+    // of points up front. A chunk's points depend only on the map, never on which chunk was made first, so the
+    // game, the headless runner and a replay always get the same points. See docs/systems/map-and-cover.md.
 
-    private void GenerateCover()
+    /// <summary>A cover chunk is 8 x 8 of the 10 m lookup squares (80 m), lined up with the tree chunks.</summary>
+    public const int CoverChunkBuckets = 8;
+    public const float CoverChunkSize = BucketSize * CoverChunkBuckets;
+    /// <summary>Cover points closer than this to an earlier one are dropped (no piling up).</summary>
+    private const float CoverSpacing = 1.2f;
+    /// <summary>How far from its wall a wall cover point can end up: half the wall plus 0.6 m, plus up to four
+    /// 0.3 m steps out to reach walkable ground.</summary>
+    private const float CoverStepOut = 0.6f + 1.2f + 0.1f;
+    /// <summary>A chunk looks this far past its own edges when deciding which points crowd out which, so a point near
+    /// the edge is judged against the same neighbours as if the whole map had been done at once.</summary>
+    public const float CoverWindowMargin = 8f;
+
+    private sealed class CoverChunk
     {
-        const float spacing = 2f;
-        foreach (var w in _walls)
-        {
-            Vector2 dir = w.Direction, normal = Geo.Perp(dir);
-            float len = w.Length;
-            int count = Math.Max(1, (int)(len / spacing));
-            float offset = w.Thickness * 0.5f + 0.6f;
-            for (int i = 0; i <= count; i++)
-            {
-                float along = count == 0 ? len * 0.5f : len * i / count;
-                Vector2 basePos = w.A + dir * along;
-                bool nearEnd = along < 1.5f || along > len - 1.5f;
-                foreach (float side in new[] { 1f, -1f })
-                {
-                    // Step out from the wall until the spot is walkable (the nav grid is 1 m squares).
-                    Vector2 pos = basePos + normal * (offset * side);
-                    for (int n = 0; n < 4 && !Nav.IsWalkable(pos); n++) pos += normal * (0.3f * side);
-                    if (w.Hedge)
-                    {
-                        AddCover(pos, CoverKind.Hedge, -normal * side, _tr.HedgeProtection, true);
-                    }
-                    else if (w.High)
-                    {
-                        // Middle of a high wall: a safe hiding spot. Ends: you can lean out and fire.
-                        AddCover(pos, CoverKind.HighWall, -normal * side, nearEnd ? 0.85f : 0.95f, nearEnd);
-                    }
-                    else
-                    {
-                        AddCover(pos, CoverKind.LowWall, -normal * side, _combat.LowWallProtection, true);
-                    }
-                }
-            }
-        }
-        foreach (var c in _craters)
-        {
-            int count = Math.Clamp((int)(c.Radius * 1.6f), 3, 10);
-            for (int i = 0; i < count; i++)
-            {
-                float ang = MathF.Tau * i / count;
-                var pos = c.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (c.Radius * 0.55f);
-                AddCover(pos, CoverKind.Crater, Vector2.Zero, _combat.CraterProtection, true);
-            }
-        }
-        // A man can get behind any tree.
-        foreach (var t in Terrain.Trees)
-            AddCover(t.Position, CoverKind.Tree, Vector2.Zero, _tr.TreeProtection, true);
+        public readonly List<CoverPoint>?[] Buckets = new List<CoverPoint>?[CoverChunkBuckets * CoverChunkBuckets];
+    }
+    private readonly int _coverChunksX, _coverChunksY;
+    private readonly CoverChunk?[] _coverChunks;
+    private readonly SparseBuckets<Wall> _wallsByChunk;     // walls whose cover can reach each chunk's window
+    private readonly SparseBuckets<Crater> _cratersByChunk; // the map's craters likewise (not foxholes)
+    private bool _allCoverBuilt;
+    /// <summary>Cover chunks made so far (for the memory checks).</summary>
+    public int CoverChunksBuilt { get; private set; }
+
+    private readonly record struct Candidate(Vector2 Pos, CoverKind Kind, Vector2 Facing, float Strength, bool CanFire);
+
+    private CoverChunk EnsureCoverChunkAt(Vector2 p) =>
+        EnsureCoverChunk(Math.Clamp((int)(p.X / BucketSize), 0, _bucketsX - 1) / CoverChunkBuckets,
+                         Math.Clamp((int)(p.Y / BucketSize), 0, _bucketsY - 1) / CoverChunkBuckets);
+
+    private void AddToChunkBucket(CoverChunk chunk, CoverPoint cp)
+    {
+        int bx = (int)(cp.Position.X / BucketSize), by = (int)(cp.Position.Y / BucketSize);
+        if (cp.Position.X < 0 || cp.Position.Y < 0 || bx >= _bucketsX || by >= _bucketsY) return; // on the far edge line
+        (chunk.Buckets[(by % CoverChunkBuckets) * CoverChunkBuckets + bx % CoverChunkBuckets] ??= new List<CoverPoint>()).Add(cp);
     }
 
-    private void AddCover(Vector2 pos, CoverKind kind, Vector2 facing, float strength, bool canFire)
+    private void EnsureAllCover()
     {
-        if (!InBounds(pos) || !Nav.IsWalkable(pos)) return;
-        if (CoverNear(pos, 1.2f).Any()) return; // too close to an existing point
-        var cp = new CoverPoint { Id = _cover.Count, Position = pos, Kind = kind, Facing = facing, Strength = strength, CanFire = canFire };
-        _cover.Add(cp);
-        var b = BucketAt(_coverBuckets, pos);
-        b?.Add(cp);
+        if (_allCoverBuilt) return;
+        for (int y = 0; y < _coverChunksY; y++)
+        for (int x = 0; x < _coverChunksX; x++)
+            EnsureCoverChunk(x, y);
+        _allCoverBuilt = true;
+    }
+
+    private CoverChunk EnsureCoverChunk(int cx, int cy)
+    {
+        ref var slot = ref _coverChunks[cy * _coverChunksX + cx];
+        if (slot != null) return slot;
+        var chunk = new CoverChunk();
+        slot = chunk;
+        CoverChunksBuilt++;
+
+        // Every candidate spot in the chunk plus a margin, in one fixed order: walls by number (along each wall,
+        // both faces), then craters, then trees (the order of Terrain.Trees). Earlier candidates win.
+        float x0 = cx * CoverChunkSize, y0 = cy * CoverChunkSize;
+        float wx0 = x0 - CoverWindowMargin, wy0 = y0 - CoverWindowMargin;
+        float wx1 = x0 + CoverChunkSize + CoverWindowMargin, wy1 = y0 + CoverChunkSize + CoverWindowMargin;
+        bool InWindow(Vector2 p) => p.X >= wx0 && p.Y >= wy0 && p.X < wx1 && p.Y < wy1;
+        var cands = new List<Candidate>();
+        var walls = _wallsByChunk.Get(cx, cy);
+        if (walls != null) foreach (var w in walls) WallCandidates(w, cands, InWindow);
+        var craters = _cratersByChunk.Get(cx, cy);
+        if (craters != null)
+            foreach (var c in craters)
+            {
+                int count = Math.Clamp((int)(c.Radius * 1.6f), 3, 10);
+                for (int i = 0; i < count; i++)
+                {
+                    float ang = MathF.Tau * i / count;
+                    var pos = c.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (c.Radius * 0.55f);
+                    if (InWindow(pos)) cands.Add(new Candidate(pos, CoverKind.Crater, Vector2.Zero, _combat.CraterProtection, true));
+                }
+            }
+        if (Terrain.HasTrees)
+        {
+            // A man can get behind any tree.
+            var trees = new List<(long Key, Tree Tree)>();
+            Terrain.TreesInRect(wx0, wy0, wx1, wy1, trees);
+            trees.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach (var (_, t) in trees)
+                if (InWindow(t.Position)) cands.Add(new Candidate(t.Position, CoverKind.Tree, Vector2.Zero, _tr.TreeProtection, true));
+        }
+
+        // Greedy thinning in that order, over the whole window: a spot is kept unless an earlier kept spot is within
+        // 1.2 m. Only the kept spots inside this chunk are stored; the margin is there so spots near the edge see
+        // their neighbours in the next chunk.
+        var kept = new Dictionary<long, List<Vector2>>();
+        long Key(int gx, int gy) => ((long)gy << 32) ^ (uint)gx;
+        float r2 = CoverSpacing * CoverSpacing;
+        foreach (var c in cands)
+        {
+            if (!InBounds(c.Pos) || !Nav.IsWalkable(c.Pos)) continue;
+            int gx = (int)MathF.Floor(c.Pos.X / CoverSpacing), gy = (int)MathF.Floor(c.Pos.Y / CoverSpacing);
+            bool crowded = false;
+            for (int dy = -1; dy <= 1 && !crowded; dy++)
+            for (int dx = -1; dx <= 1 && !crowded; dx++)
+                if (kept.TryGetValue(Key(gx + dx, gy + dy), out var list))
+                    foreach (var q in list)
+                        if (Vector2.DistanceSquared(q, c.Pos) <= r2) { crowded = true; break; }
+            if (crowded) continue;
+            if (!kept.TryGetValue(Key(gx, gy), out var mine)) kept[Key(gx, gy)] = mine = new List<Vector2>();
+            mine.Add(c.Pos);
+
+            int bx = Math.Min((int)(c.Pos.X / BucketSize), _bucketsX - 1), by = Math.Min((int)(c.Pos.Y / BucketSize), _bucketsY - 1);
+            if (bx / CoverChunkBuckets != cx || by / CoverChunkBuckets != cy) continue; // belongs to a neighbour
+            var cp = new CoverPoint { Id = _cover.Count, Position = c.Pos, Kind = c.Kind, Facing = c.Facing, Strength = c.Strength, CanFire = c.CanFire };
+            _cover.Add(cp);
+            AddToChunkBucket(chunk, cp);
+        }
+        return chunk;
+    }
+
+    /// <summary>Spots every 2 m along both faces of a wall: low wall, hedge, or high wall (the middle of a high
+    /// wall is a safe hiding spot; its ends are corners you can lean out of and fire).</summary>
+    private void WallCandidates(Wall w, List<Candidate> into, Func<Vector2, bool> inWindow)
+    {
+        const float spacing = 2f;
+        Vector2 dir = w.Direction, normal = Geo.Perp(dir);
+        float len = w.Length;
+        int count = Math.Max(1, (int)(len / spacing));
+        float offset = w.Thickness * 0.5f + 0.6f;
+        for (int i = 0; i <= count; i++)
+        {
+            float along = count == 0 ? len * 0.5f : len * i / count;
+            Vector2 basePos = w.A + dir * along;
+            bool nearEnd = along < 1.5f || along > len - 1.5f;
+            for (int sideIndex = 0; sideIndex < 2; sideIndex++)
+            {
+                float side = sideIndex == 0 ? 1f : -1f;
+                Vector2 pos = basePos + normal * (offset * side);
+                if (!inWindow(pos) && !inWindow(pos + normal * (1.2f * side))) continue;
+                // Step out from the wall until the spot is walkable (the nav grid is 1 m squares).
+                for (int n = 0; n < 4 && !Nav.IsWalkable(pos); n++) pos += normal * (0.3f * side);
+                if (!inWindow(pos)) continue;
+                if (w.Hedge) into.Add(new Candidate(pos, CoverKind.Hedge, -normal * side, _tr.HedgeProtection, true));
+                else if (w.High) into.Add(new Candidate(pos, CoverKind.HighWall, -normal * side, nearEnd ? 0.85f : 0.95f, nearEnd));
+                else into.Add(new Candidate(pos, CoverKind.LowWall, -normal * side, _combat.LowWallProtection, true));
+            }
+        }
     }
 
     // ---------------------------------------------------------------- buckets
 
-    private List<T>[] NewBuckets<T>()
-    {
-        var arr = new List<T>[_bucketsX * _bucketsY];
-        for (int i = 0; i < arr.Length; i++) arr[i] = new List<T>();
-        return arr;
-    }
+    private SparseBuckets<T> NewBuckets<T>() => new(_bucketsX, _bucketsY);
 
-    private void AddToBuckets<T>(List<T>[] buckets, T item, float minX, float minY, float maxX, float maxY)
-    {
-        int x0 = Math.Max(0, (int)(minX / BucketSize)), x1 = Math.Min(_bucketsX - 1, (int)(maxX / BucketSize));
-        int y0 = Math.Max(0, (int)(minY / BucketSize)), y1 = Math.Min(_bucketsY - 1, (int)(maxY / BucketSize));
-        for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-            buckets[y * _bucketsX + x].Add(item);
-    }
+    private static void AddToBuckets<T>(SparseBuckets<T> buckets, T item, float minX, float minY, float maxX, float maxY) =>
+        buckets.AddRect(item, (int)(minX / BucketSize), (int)(minY / BucketSize), (int)(maxX / BucketSize), (int)(maxY / BucketSize));
 
-    private List<T>? BucketAt<T>(List<T>[] buckets, Vector2 p)
+    private static void AddToChunks<T>(SparseBuckets<T> chunks, T item, float minX, float minY, float maxX, float maxY) =>
+        chunks.AddRect(item, (int)MathF.Floor(minX / CoverChunkSize), (int)MathF.Floor(minY / CoverChunkSize),
+            (int)MathF.Floor(maxX / CoverChunkSize), (int)MathF.Floor(maxY / CoverChunkSize));
+
+    private static List<T>? BucketAt<T>(SparseBuckets<T> buckets, Vector2 p)
     {
-        int x = (int)(p.X / BucketSize), y = (int)(p.Y / BucketSize);
-        if (x < 0 || y < 0 || x >= _bucketsX || y >= _bucketsY) return null;
-        return buckets[y * _bucketsX + x];
+        return buckets.Get((int)(p.X / BucketSize), (int)(p.Y / BucketSize));
     }
 
     // ---------------------------------------------------------------- smoke screens (milestone 7)

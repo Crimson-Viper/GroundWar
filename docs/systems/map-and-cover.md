@@ -20,8 +20,9 @@ and `stress_field` (big, for 1,000 a side).
 ## Cover points
 **Why:** soldiers need a list of "good places to be", not to work out geometry every time they think.
 
-**How:** when the map loads (`BattleMap.GenerateCover`), cover points are placed every 2 m along both faces of every
-wall, and around every crater. Each has:
+**How:** cover points are placed every 2 m along both faces of every wall and hedgerow, around every crater, and at
+every tree. (They are made chunk by chunk as the battle looks at each part of the map; see "Cover is made where it is
+needed" below.) Each has:
 - a **kind**: low wall, high wall, crater or foxhole;
 - a **facing**: which way it protects (towards the wall). Craters and foxholes protect all round;
 - a **strength**: how much it protects;
@@ -31,6 +32,40 @@ wall, and around every crater. Each has:
 
 Press **C** in the game to see them: green low wall, yellow crater, cyan corner of a ruin, blue hiding spot,
 brown foxhole, orange claimed.
+
+### Cover is made where it is needed (huge maps)
+**Why:** on a 20 km map the trees and hedgerows alone would make tens of millions of cover points when the map
+loads, most of them kilometres from any soldier.
+
+**How** (`BattleMap.EnsureCoverChunk`):
+- The map is cut into **80 m chunks** (8 x 8 of the 10 m lookup squares, lined up with the 80 m tree chunks). A
+  chunk's cover points are made the first time anything looks there: `CoverNear` (soldiers looking for cover), a
+  foxhole being dug, or `CoverPoints` (every point, for the C overlay and tests; it makes every chunk, so the sim
+  doesn't use it).
+- When the map loads, each wall and crater is only filed under the chunks its cover could reach. Making a chunk
+  gathers the candidate spots from those walls and craters and from the trees there, in one fixed order (walls by
+  number, then craters, then trees in `Terrain.Trees` order), and drops any spot within 1.2 m of an earlier kept
+  one, which is exactly the rule the old load-time pass used.
+- **Same points whichever chunk is made first.** A chunk looks 8 m past its own edges (`CoverWindowMargin`) when
+  thinning, so a spot near the edge is judged against the same neighbours as if the whole map had been done at
+  once, and it only keeps the spots inside itself. Nothing depends on the order chunks are made in, so the game
+  (which may press C and make everything), the headless runner and a replay always get the same cover. On every
+  existing map the cover points are identical to the old load-time ones (checked point by point), and battles give
+  identical results.
+- A foxhole makes its chunk's map cover first, then adds itself, so it never changes what the map's own points are.
+- Cover point `Id`s are only for telling points apart; nothing should rely on their values.
+
+**The lookup squares are sparse too** (`Map/SparseBuckets.cs`). The 10 m squares that file walls, hedgerows, craters
+and high walls for sight lines and protection only allocate where something is filed (in blocks of 16 x 16
+squares). As plain lists they were 4 million lists per grid at 20 km.
+
+Measured (`HugeMapTests`): the generated 20 km test map (33,600 walls and hedges, 1,280 woods and fields) builds as a
+`BattleMap` in about 2 s holding about 160 MB, most of it the terrain's height and ground grids. No trees or cover are
+made up front. Asking for cover and protection over a 1 km square makes about 200 cover chunks and 256 tree chunks in
+about 150 ms.
+
+**Tuning:** `CoverWindowMargin` (8 m). Bigger is closer to a whole-map pass but costs more per chunk; 8 m already
+matches it exactly on every existing map.
 
 ## How much cover protects
 `BattleMap.ProtectionAt(position, from)` answers "how protected is a man here from fire coming from there?",
@@ -119,6 +154,6 @@ a long detour across several tiles (and that a second search reuses its pages), 
 
 ## Tests
 `sim/GroundWar.Sim.Tests/MapTests.cs` (cover points on both sides of walls, protection, sight lines),
-`HugeMapTests.cs` (the fine-level world at 20 km),
+`HugeMapTests.cs` (the fine-level world at 20 km: nav grid, cover chunks made in any order give the same points),
 `FairnessTests.cs` (the meeting maps are the same from both ends), `SquadTests.cs → DiggingTests`
 (defenders dig, attackers don't, a foxhole protects from every side).
