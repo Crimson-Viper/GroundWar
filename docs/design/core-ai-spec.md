@@ -5,6 +5,10 @@
 > if the two differ, the Claude Doc wins and this file should be updated to match.
 > This page describes what the game **should** do. The pages in [docs/systems](../systems) describe what is
 > **built** today. The gap list at the end says where they differ.
+>
+> Updated 29 November 2026 (later the same day): added Defaults for surprise fire, holding fire, order leashes,
+> memory length, how commanders read local strength, and how the brain scales to huge maps (time scale, level of
+> detail, route planning, zoom ladder).
 
 ## Purpose and status
 
@@ -63,6 +67,10 @@ from the flank.
 
 No soldier ever reads the true enemy positions. Everything he does works from this picture, including its mistakes.
 
+**Default.** How long something is remembered depends on what it is. Fixed things (a bunker, an MG nest, a dug-in
+position) are remembered for the whole battle until someone sees they are gone. A moving squad is remembered for a
+few minutes. Ground he has just looked at stays "recently seen" for a short while after he looks away, then fades.
+
 ### Risk tolerance
 
 **Agreed.** Each soldier has a risk tolerance: how much danger he will accept before self-preservation takes over.
@@ -76,6 +84,15 @@ It varies between men (some are built braver than others) and shifts during batt
 Danger is judged from the inputs above: how much fire, from which direction, how good his cover is against it, how
 close the enemy is and how alone he is.
 
+**Default.** Three refinements to how danger is felt:
+
+- **Surprise.** Fire from a shooter he did not know about counts several times more than fire from an enemy he
+  already knew was there. Ambushes and flank fire break men; a long, expected firefight wears them down slowly.
+- **Concealment.** Being hidden (woods, crops, smoke) lowers how frightening incoming fire is, not only how likely it
+  is to hit. A man who believes he cannot be seen holds on longer.
+- **Recovery.** Fear drains only after a quiet spell with no fire near him. It does not recover while rounds are
+  still landing close.
+
 ### When danger exceeds tolerance
 
 **Agreed.** Survival beats orders when danger is high. What he does then depends on the situation, not on a fixed
@@ -88,6 +105,10 @@ chosen is partly an open question (see Open questions).
 
 When danger drops back under his tolerance, his orders take over again.
 
+**Default.** A man whose nerve has broken falls back, but not at a sprint: he moves slowly enough that pursuers can
+catch him, and he is easy to overrun or capture. Going to ground in place and freezing are also built in as
+reactions; the full list stays an open question.
+
 ## Fighting
 
 ### Targets and holding fire
@@ -95,6 +116,12 @@ When danger drops back under his tolerance, his orders take over again.
 **Agreed.** Each soldier picks his own targets from what he knows. He sometimes holds fire: for example to stay
 hidden, to wait for a better shot, or because firing would give away his position. When and why he holds fire is not
 fully defined (see Open questions).
+
+**Default.** A squad that is concealed and has no attack order holds fire until the enemy comes close or it is
+spotted, then opens up together. This turns any quiet squad in woods or a hedge into a natural ambush.
+
+**Default.** A soldier keeps shooting at a target he is about to put down rather than switching to a new one each
+time he looks around.
 
 ### Fire and movement
 
@@ -121,6 +148,13 @@ fighting is not part of the default.
 
 **Agreed.** Orders work like capture points in Battlefield: "take this farm", "hold this hedge line". An order says
 what, never how. Each soldier chooses how he gets there and how he survives on the way.
+
+**Default.** Every objective carries a **leash**: a radius around it. Inside the leash the squad fights its own way,
+chasing, flanking or shifting cover as it sees fit. Outside the leash it comes back. A hold order has a short leash;
+an attack order a longer one. After driving off a local enemy push, a squad returns to its position.
+
+**Default.** A squad whose men are badly shaken cannot count as holding or taking an objective. Ground is only won by
+men steady enough to stay on it.
 
 ### Chain of command
 
@@ -173,21 +207,78 @@ They do not wander, retreat or stand idle in the open. This is what keeps a fron
 4. Armour
 5. Artillery
 
-How these are weighed against each other, and who measures them (soldier, squad or commander), is an open question.
+How these are weighed against each other in detail is an open question.
+
+### How commanders read local strength
+
+**Default.** Field commanders, not soldiers, judge local strength:
+
+- Each commander keeps a coarse **strength map** of his sector, built only from reports reaching him: his own men,
+  heavy weapons, armour, supply and artillery against what he believes the enemy has, weighted in the order above.
+  Delayed or wrong reports give a wrong map, and he acts on it.
+- The front, as he sees it, is where that balance tips from his side to the enemy's.
+- He proposes attacks where his side is clearly stronger, and launches one only when his local advantage clears a
+  **threshold**.
+- **Failure makes him careful.** Each failed attack on the same ground raises his threshold there and makes him wait
+  before trying again. This gives stalemates and stops endless repeated assaults on a position that keeps winning.
+- Commanders differ by **personality** (cautious, aggressive, methodical), which only changes their thresholds and
+  weights, not how they think.
+- Squads with no task follow standing rules: contest from the best cover, return to post after a fight, help a
+  neighbouring squad that is under pressure.
 
 ## Scale: R.U.S.E.-sized maps
 
 **Agreed (15 Nov 2026).** Maps are much bigger than first planned, similar to R.U.S.E. maps, with a zoom from single
-soldiers out to a strategic view. That changes how this brain has to be built:
+soldiers out to a strategic view.
 
-- **Level of detail**: every soldier cannot run the full brain every frame on a huge map. Soldiers far from any fight
-  and off camera will need a cheaper mode. Fights must play out the same whether the player is watching or not, or
-  the war the player sees zoomed out would not match the one up close.
-- **Pathfinding**: routes are kilometres long. Long routes are likely planned at squad or commander level on a coarse
-  map, and each soldier only path-finds locally to his next piece of cover.
-- **Senses**: sight and hearing checks must only run between men close enough to matter.
+**Agreed.** Fights must play out the same whether the player is watching or not. The camera never changes what the
+simulation does.
 
-How the cheaper mode works is an open question, and is a technical choice for Claude more than a design choice.
+### Time and distance
+
+**Default.** Real scale: real distances, real marching speeds, real weapon ranges. The player controls game speed
+(including a fast-forward) to get through long marches and quiet hours. Distances and speeds are not compressed to
+make the map feel smaller.
+
+### Level of detail
+
+**Default.** Each squad runs at one of three levels, chosen from its tactical situation, never from the camera:
+
+| Level | When | What runs |
+| --- | --- | --- |
+| Contact | Enemy seen or heard within fighting range, under fire, or ordered to assault | The full soldier brain for every man |
+| Alert | Enemy known nearby but not engaged, or holding a front | Men think less often; senses only check men nearby |
+| Moving or reserve | Marching, in reserve, or far behind the front | The squad moves as one block along its route; men keep their formation places; no individual senses |
+
+- The level is decided from simulation state only, so battles stay deterministic and replays match.
+- A squad jumps to Contact the moment anything could matter (a shot within earshot, an enemy spotted nearby, a new
+  order) and drops back only after a quiet spell.
+- On waking, each man starts from his formation place and decides at once, so nothing visibly pops.
+
+### Route planning
+
+**Default.** Routes are planned at three levels:
+
+1. Commanders plan on a road and region graph (kilometres).
+2. Squad leaders plan on a coarse grid of large merged areas (hundreds of metres), with routes costing more through
+   ground the enemy is known to watch, so covered approaches come naturally.
+3. Soldiers path on the fine 1 m grid only in a small window around them, to their next piece of cover.
+
+Each map goes through a **bake step** when it is made, which builds the coarse graph, merged areas and cover points
+once and saves them with the map. Path searches share a fixed budget per tick, so many squads re-planning at once
+cannot stall the battle.
+
+### Senses at scale
+
+**Default.** Sight and hearing checks only run between men in nearby grid cells, and only for squads at Contact or
+Alert level.
+
+### Zoom ladder (presentation only)
+
+**Default.** The view has four rungs, each a band of camera height above the ground: individual soldiers, then squad
+markers, then company counters, then the war-room map table (which exists today). Markers grow with height so they
+stay readable, each swap is hidden in a short fade, haze or cloud, and the heights scale with the size of the map.
+This is drawing only; the simulation never knows where the camera is.
 
 ## Open questions for Jimmy
 
@@ -198,8 +289,8 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
    surrender. Should surrender exist at all for now?
 2. **Squad leader's plan.** What does the squad leader decide: route, formation, stopping point, who covers and who
    moves? Anything else, or less?
-3. **Holding fire.** When should a soldier hold fire? To stay hidden for an ambush, to save ammo, only on the
-   leader's word, or all of these?
+3. **Holding fire.** Beyond the ambush default (concealed squads with no attack order hold fire), should men also
+   hold fire to save ammo, or only on the leader's word?
 4. **How much soldiers differ.** How wide is the built-in variation in risk tolerance? Should a few men be clearly
    brave or clearly cowardly, or should everyone sit close to average?
 5. **Leaders and morale.** Does only the squad leader count as "a leader nearby", or also officers and veteran soldiers?
@@ -208,9 +299,12 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
    plan is impossible?
 7. **Digging in without orders.** With no new orders, soldiers contest from the best cover. Should they also start
    digging in on their own after a while, or only when the field commander orders it?
-8. **Weighing local strength.** Manpower, equipment, supply routes, armour, artillery: who judges this balance (each
-   soldier from what he sees, the squad leader, or the field commander), and how does it make a front move?
+8. **Weighing local strength.** The default has field commanders judge it from a strength map. How much should
+   each factor (manpower, equipment, supply routes, armour, artillery) count against the others?
 9. **Sounds.** How precise is hearing? A rough direction only, or a rough position too?
+10. **Time scale.** The default is real distances and speeds with a game-speed control. Is that right, or should
+    time and distance be compressed so maps feel smaller?
+11. **Zoom ladder.** Are soldiers, squad markers, company counters, then the map table the right four rungs?
 
 ## Gap list: prototype vs this spec
 
@@ -233,4 +327,8 @@ The prototype on main (after core AI rework step 3, PR #17) against this spec. G
 | Contest ground with no orders | Defend tactic only under a Hold order; men dig foxholes when quiet | No default "contest from best cover" for any squad without orders |
 | Field commander decides dig in | Hold orders come from scenario or company commander | No explicit hold and dig in decision tied to contested ground |
 | Front moves on local strength | Not modelled | No notion of a front or of local strength |
-| R.U.S.E.-sized maps | Maps 3 to 5 km; every soldier runs the full brain; one battlefield grid for paths | No level of detail and no long-range route planning |
+| Surprise, concealment, recovery | Morale hits from fire and losses; flanked squads lose cohesion | Unknown shooters don't count extra; concealment doesn't lower fear |
+| Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
+| Memory by kind of thing | All sightings kept 30 s | Fixed positions aren't remembered longer |
+| Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |
+| R.U.S.E.-sized maps | Maps 3 to 5 km; every soldier runs the full brain; one battlefield grid for paths; one map-table zoom switch | No level of detail, no layered route planning or map bake, no path budget, one zoom rung instead of four |
