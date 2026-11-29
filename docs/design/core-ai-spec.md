@@ -370,6 +370,15 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
 13. **Rules of engagement.** Should the player be able to set hold fire, return fire only or fire at will on an
     order, or only the AI commanders?
 
+**Working answers in the prototype** (simplest reasonable choice, written down and easy to change until Jimmy
+decides):
+
+- **Q1, reactions:** go to ground in good cover, crawl to cover within 8 m, fall back to cover behind him, or
+  freeze. Running to the rear only when his nerve breaks. No surrender.
+- **Q4, how much men differ:** built-in bravery on a bell curve, most men close to average; about one in twenty
+  clearly brave and one in twenty clearly shaky.
+- **Q5, leaders:** his own squad sergeant or his company officer counts as a leader nearby. No veterans yet.
+
 ## Gap list: prototype vs this spec
 
 The prototype on main against this spec, updated as each piece is built (last: risk tolerance, November 2026).
