@@ -8,6 +8,7 @@ public sealed partial class Battle
     private void Move(Soldier s)
     {
         if (s.Path == null || s.MoveMode == MoveMode.None) return;
+        if (Time < s.FlatUntil) { s.Stance = Stance.Prone; return; } // heard a shell coming: down and stay down
         var sr = Rules.Soldier;
         float speed = s.MoveMode switch
         {

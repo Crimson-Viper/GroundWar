@@ -480,6 +480,21 @@ public sealed class CompanyRules
 /// <summary>Battalion support (milestone 7): mortars, smoke and fire requests. See docs/systems/support-fire.md.</summary>
 public sealed class SupportRules
 {
+    /// <summary>Incoming! (spec, Agreed 29 Nov 2026). Seconds before a shell lands that men near the spot hear it coming.
+    /// A heavy shell whistles in from further off than a mortar bomb, which comes down almost silently.</summary>
+    public float ShellWarning { get; set; } = 2.5f;
+    public float MortarWarning { get; set; } = 1.2f;
+    /// <summary>Men within this share of a round's fear radius hear it coming.</summary>
+    public float WarningRadiusFactor { get; set; } = 1f;
+    /// <summary>Chance a man reacts in time once shells have already landed close by in this fire mission,
+    /// and for the very first rounds, which catch men by surprise.</summary>
+    public float WarningHeedChance { get; set; } = 0.85f;
+    public float FirstRoundHeedChance { get; set; } = 0.35f;
+    /// <summary>Seconds he stays flat after the round lands before getting up or moving on.</summary>
+    public float FlatAfterLanding { get; set; } = 2f;
+    /// <summary>Fear (suppression) from the sound alone, before the round lands.</summary>
+    public float WarningFear { get; set; } = 8f;
+
     /// <summary>Seconds for a mortar section to lay its tubes on a new target before the first round.</summary>
     public float SetUpTime { get; set; } = 12f;
     /// <summary>Seconds between rounds from one tube.</summary>
