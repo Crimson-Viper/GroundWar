@@ -15,6 +15,10 @@
 > "firing at me" in target choice, rules of engagement on orders, a softer leash, shared company orders, enemy groups
 > in the commander's picture, a retreat check on attacks, squads in contact always thinking on time, and a separate
 > random stream for cosmetic effects).
+>
+> Updated again 29 November 2026: Jimmy agreed four rules after the Gates of Hell, Foxhole and Hearts of Iron IV
+> studies: firing gives a man's position away, each weapon has its own fear weight (artillery both kills and
+> terrifies), cover protects less the closer the enemy is, and fortifications decay if they are not supplied.
 
 ## Purpose and status
 
@@ -81,6 +85,11 @@ few minutes. Ground he has just looked at stays "recently seen" for a short whil
 time. Spotting one man of a dug-in position reveals its outline (where its trenches or foxholes are, not who is in
 them), which rewards scouting.
 
+**Agreed (29 Nov 2026).** Firing gives a man's position away. After he fires, the enemy can mark where he is for a
+short while. Heavier weapons are seen and heard from further off and stay marked longer: a machine gun more than a
+rifle, a mortar or gun more than a machine gun. Silenced weapons give away little. Running, aiming and throwing a
+grenade also expose a hidden man briefly. This is the price of opening fire, and the reason a hidden squad holds it.
+
 ### Risk tolerance
 
 **Agreed.** Each soldier has a risk tolerance: how much danger he will accept before self-preservation takes over.
@@ -102,6 +111,10 @@ close the enemy is and how alone he is.
   is to hit. A man who believes he cannot be seen holds on longer.
 - **Recovery.** Fear drains only after a quiet spell with no fire near him. It does not recover while rounds are
   still landing close.
+
+**Agreed (29 Nov 2026).** Each weapon has its own fear weight, separate from how deadly it is. Artillery does both:
+it kills, and it frightens men far beyond what it kills, pinning and breaking whole squads. Rifles frighten little,
+machine guns more, mortars and guns most. Men who hear shells coming drop flat, which cuts the harm from blast.
 
 ### When danger exceeds tolerance
 
@@ -145,6 +158,13 @@ That follows from self-preservation: the man trying to kill you is the one you d
 **Default.** A field commander can attach **rules of engagement** to an order: **hold fire**, **return fire only**,
 or **fire at will** (the normal case). The squad follows them without needing a new order. Rules of engagement
 settle part of open question 3; whether the player can set them too is open question 13.
+
+### Cover up close
+
+**Agreed (29 Nov 2026).** Cover protects less the closer the enemy is. Against a distant shooter it gives its full
+worth; within a few metres it is worth little, because he can fire over, around or into it. This holds in most
+cases; exceptions such as a bunker's firing slit are left to tuning. Close assaults therefore clear positions instead
+of stalling into point-blank firefights.
 
 ### Fire and movement
 
@@ -236,6 +256,13 @@ line where two sets of soldiers, each seeking the best cover they can hold, meet
 ### Who decides to dig in
 
 **Agreed.** The field commander decides when to hold and dig in. Soldiers do not decide that on their own.
+
+### Fortifications need supply
+
+**Agreed (29 Nov 2026).** Fortifications decay if they are not supplied. Every dug position, wire belt and bunker
+needs upkeep from the supply chain (building supplies). Cut off or neglected, it starts to fall apart after a while
+and is eventually lost. A front held far from its supply wears down, so cutting the enemy's supply weakens his line
+before any attack. The supply side is in the Logistics and Fortification design doc.
 
 ### With no new orders
 
@@ -414,3 +441,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Enemy groups, retreat check, "go and look" | The battalion commander clusters sightings into enemy groups and calls off an attack whose odds fall below 0.8 to 1 ([Strength map](../systems/strength-map.md)) | No patrol task to go and look at an unknown place |
 | Contact always on time, cosmetic stream | Squads in Contact always think on time; men in Alert and Quiet squads share a per-tick budget and take turns ([Activity LOD](../systems/activity-lod.md)). Sounds and effects in Godot use Godot's own random numbers, never the battle's | None |
 | R.U.S.E.-sized maps | Maps 3 to 5 km; each squad is at Contact, Alert or Quiet, chosen from the battle, and men in quiet squads look and think less often ([Activity LOD](../systems/activity-lod.md)); one battlefield grid for paths; one map-table zoom switch | Quiet squads don't yet move as one block without senses for each man; one zoom rung instead of four. The map bake, commander routes on areas and roads, squad routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)). Squad leaders plan their moves on it ([Squad routes](../systems/squad-routes.md)); company commanders give march routes on the commander level and men march faster on roads ([Commander routes](../systems/commander-routes.md)) |
+| Fear weight per weapon, artillery | Each weapon sets its own fear for near misses (`data/weapons.json`); shell and mortar bursts frighten men out to 12 to 14 m | Incoming shells aren't heard, so men don't drop before they land; artillery's fear against its kill rate not yet checked |
+| Firing gives position away | A muzzle flash has a 35% chance to give the shooter's rough position to the men he shoots at; a man who fired in the last 3 s can't stay hidden ([Spotting and shooting](../systems/spotting-and-shooting.md)) | No marked spell after firing scaled by weapon; heavy weapons aren't marked longer; running, aiming and throwing don't expose |
+| Cover up close | Cover protects the same at any range ([Map and cover](../systems/map-and-cover.md)) | Cover doesn't lose worth as the shooter gets close |
+| Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
