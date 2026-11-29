@@ -33,6 +33,29 @@
     "threat": 2.5,
     "isMachineGun": true
   },
+  "smg": {
+    "name": "Submachine gun",       // the squad leader's (squad drill: close assault)
+    "range": 150,
+    "accuracy": [[0, 0.40], [25, 0.18], [50, 0.06], [100, 0.012], [150, 0.003]],
+    "burstSize": 5,
+    "burstInterval": 0.09,
+    "spread": 2.0,
+    "fireInterval": 2.5,
+    "fireIntervalJitter": 1.0,
+    "magazineSize": 30,
+    "magazines": 6,
+    "reloadTime": 4.0,
+    "suppression": 8,
+    "suppressionRadius": 3,
+    "threat": 1.3
+  },
+  "grenade": {
+    "name": "Hand grenade",         // thrown, not fired (Battle.Grenades.cs); rules.json "closeCombat" says when
+    "blastRadius": 5,               // fragments can hit a man this close to the burst
+    "suppression": 45,
+    "suppressionRadius": 12,
+    "isGrenade": true
+  },
   "atr": {
     "name": "Anti-tank rifle",
     "range": 400,

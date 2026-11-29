@@ -15,6 +15,7 @@ public sealed class Rules
     public StandingRules Standing { get; set; } = new();
     public RouteRules Routes { get; set; } = new();
     public DrillRules Drill { get; set; } = new();
+    public CloseCombatRules CloseCombat { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -566,4 +567,30 @@ public sealed class DrillRules
     public float BreakContactTime { get; set; } = 90f;
     /// <summary>After reacting to an ambush it won't react to another for this long (seconds).</summary>
     public float AmbushCooldown { get; set; } = 90f;
+}
+
+/// <summary>Close combat: hand grenades and the squad leader's submachine gun (docs/systems/squad-drill.md).</summary>
+public sealed class CloseCombatRules
+{
+    /// <summary>Hand grenades each rifleman and squad leader carries (machine gunners carry none).</summary>
+    public int GrenadesPerMan { get; set; } = 2;
+    /// <summary>The furthest a man throws one, and the nearest he throws at (closer, he'd catch it himself).</summary>
+    public float ThrowRange { get; set; } = 30f;
+    public float MinThrowRange { get; set; } = 8f;
+    /// <summary>He only throws at an enemy behind cover (this much protection from him), unless he is assaulting or
+    /// the enemy is within <see cref="AlwaysThrowRange"/>.</summary>
+    public float ThrowAtCover { get; set; } = 0.3f;
+    public float AlwaysThrowRange { get; set; } = 20f;
+    /// <summary>No throw if a squad mate is this close to where it would land.</summary>
+    public float FriendClear { get; set; } = 8f;
+    /// <summary>Seconds from the throw to the bang (flight and fuse).</summary>
+    public float Fuse { get; set; } = 2.5f;
+    /// <summary>How far from the aim it lands: this many metres plus a share of the distance.</summary>
+    public float ScatterBase { get; set; } = 1.5f;
+    public float ScatterPerMetre { get; set; } = 0.1f;
+    /// <summary>Seconds between one man's throws, and between looks for a chance to throw.</summary>
+    public float ThrowCooldown { get; set; } = 8f;
+    public float CheckInterval { get; set; } = 1f;
+    /// <summary>The squad leader of a rifle squad carries a submachine gun ("smg" in weapons.json), not a rifle.</summary>
+    public bool LeaderSmg { get; set; } = true;
 }

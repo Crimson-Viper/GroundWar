@@ -43,7 +43,7 @@ The first ten have targets. The rest are for information.
 | Men hit who are killed outright | Killed, out of killed plus wounded | 20–35% | In WW2 roughly one man hit in four was killed. The rest were wounded |
 | Typical range at which men are hit | Median range of the shots that hit | none | Shows whether the killing is done close in or far out |
 | Broken men who rally | Of the men who broke at some point, the share who came back to the fight | none | Should rise once squads can rally (step 3) |
-| Hit by rifles / machine guns / mortars and artillery / tanks | Who did the damage | none | In real battles machine guns and shells did most of it, riflemen very little |
+| Hit by rifles and SMGs / machine guns / grenades / mortars and artillery / tanks | Who did the damage (grenades are left out of rounds per man hit) | none | In real battles machine guns and shells did most of it, riflemen very little |
 | Length of the fight | First shot to the end, in minutes | none | |
 
 Tanks and tank crews are left out of all of these. They are infantry measures.

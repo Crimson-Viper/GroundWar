@@ -60,7 +60,7 @@ public sealed class RealismTotals
 
     // Shooting
     public int SmallArmsShots, SmallArmsCasualties;
-    public int ByRifle, ByMachineGun, ByShell, ByTank;
+    public int ByRifle, ByMachineGun, ByGrenade, ByShell, ByTank;
     public readonly int[] ShotRanges = new int[RangeBins];
     public readonly int[] HitRanges = new int[RangeBins];
 
@@ -79,7 +79,7 @@ public sealed class RealismTotals
         UnderFireSeconds += o.UnderFireSeconds; PinnedSeconds += o.PinnedSeconds;
         MovingSamples += o.MovingSamples; BunchedSamples += o.BunchedSamples;
         SmallArmsShots += o.SmallArmsShots; SmallArmsCasualties += o.SmallArmsCasualties;
-        ByRifle += o.ByRifle; ByMachineGun += o.ByMachineGun; ByShell += o.ByShell; ByTank += o.ByTank;
+        ByRifle += o.ByRifle; ByMachineGun += o.ByMachineGun; ByGrenade += o.ByGrenade; ByShell += o.ByShell; ByTank += o.ByTank;
         for (int i = 0; i < RangeBins; i++) { ShotRanges[i] += o.ShotRanges[i]; HitRanges[i] += o.HitRanges[i]; }
     }
 
@@ -127,9 +127,10 @@ public sealed class RealismTotals
         // For information: no target.
         Line("hitRange", "Typical range at which men are hit", Median(HitRanges), "m");
         Line("rallied", "Broken men who rally", Pct(MenWhoRallied, MenWhoBroke));
-        int by = ByRifle + ByMachineGun + ByShell + ByTank;
-        Line("byRifle", "Hit by rifles", Pct(ByRifle, by));
+        int by = ByRifle + ByMachineGun + ByGrenade + ByShell + ByTank;
+        Line("byRifle", "Hit by rifles and SMGs", Pct(ByRifle, by));
         Line("byMachineGun", "Hit by machine guns", Pct(ByMachineGun, by));
+        Line("byGrenade", "Hit by grenades", Pct(ByGrenade, by));
         Line("byShell", "Hit by mortars and artillery", Pct(ByShell, by));
         Line("byTank", "Hit by tanks", Pct(ByTank, by));
         Line("fightMinutes", "Length of the fight, first shot to the end", Battles == 0 ? float.NaN : FightSeconds / Battles / 60f, "min");
@@ -236,6 +237,7 @@ public sealed class RealismProbe
             var shooter = _b.GetSoldier(c.ShooterId);
             if (victim == null || shooter == null || !IsInfantry(victim)) continue;
             if (shooter.IsTank || shooter.CrewOf != null) t.ByTank++;
+            else if (c.Grenade && shooter.Side != victim.Side) t.ByGrenade++;
             else if (shooter.Group.Mortars != null || shooter.Side == victim.Side) t.ByShell++;
             else
             {
