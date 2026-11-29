@@ -19,7 +19,8 @@ Each time:
    depending on where he is. See [Risk tolerance](risk-tolerance.md). (A man in an assault keeps going a little longer.)
 2. **Pick a target** (`PickTarget`): among enemies he can see and reach, score = how dangerous the enemy is (his weapon's
    `threat`, ×1.5 for a sergeant, ×1.3 if he's firing right now, halved if he's running away) × chance to hit him ×
-   a bonus for being close. He sticks with his current target (×1.3), and never fires where a friend is within 4 m of the enemy.
+   a bonus for being close. He sticks with his current target (×1.3), and never fires where a friend is within 4 m of the enemy. An enemy
+   within 8 m comes first, whatever the others score ([Close quarters](close-quarters.md)).
 3. **Score the options** (the man's current action gets +10, `ai.stickinessBonus`, so he doesn't flicker between choices):
 
 | Option | Score | When |

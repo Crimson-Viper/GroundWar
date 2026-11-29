@@ -445,7 +445,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: squad drill, close assault, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: close quarters, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -479,9 +479,9 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | R.U.S.E.-sized maps | Maps 3 to 5 km; each squad is at Contact, Alert or Quiet, chosen from the battle, and men in quiet squads look and think less often ([Activity LOD](../systems/activity-lod.md)); one battlefield grid for paths; one map-table zoom switch | Quiet squads don't yet move as one block without senses for each man; one zoom rung instead of four. The map bake, commander routes on areas and roads, squad routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)). Squad leaders plan their moves on it ([Squad routes](../systems/squad-routes.md)); company commanders give march routes on the commander level and men march faster on roads ([Commander routes](../systems/commander-routes.md)) |
 | Fear weight per weapon, artillery | Each weapon sets its own fear for near misses (`data/weapons.json`); shell and mortar bursts frighten men out to 12 to 14 m | Incoming shells aren't heard, so men don't drop before they land; artillery's fear against its kill rate not yet checked |
 | Firing gives position away | A muzzle flash has a 35% chance to give the shooter's rough position to the men he shoots at; a man who fired in the last 3 s can't stay hidden ([Spotting and shooting](../systems/spotting-and-shooting.md)) | No marked spell after firing scaled by weapon; heavy weapons aren't marked longer; running, aiming and throwing don't expose |
-| Cover up close | Cover protects the same at any range ([Map and cover](../systems/map-and-cover.md)) | Cover doesn't lose worth as the shooter gets close |
+| Cover up close | Against bullets, cover keeps its full worth from 20 m out and 30% of it at 3 m or less (foxholes a bit more); blasts don't fade ([Close quarters](../systems/close-quarters.md)) | Built (no bunker slits yet to make exceptions for) |
 | Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
 | Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | The commanders' maps don't keep heard contacts apart from seen ones |
-| Point-blank threat first | Target score favours men firing right now | No point-blank tier above "firing at me" |
+| Point-blank threat first | An enemy within 8 m is a tier of his own, ahead of men firing right now ([Close quarters](../systems/close-quarters.md)) | Built |
 | Attacks run out of steam, supply caps readiness | Companies count fit men; no tiredness | No tiredness from marching or taking ground; no supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
 | Positions deepen while held | Foxholes are dug during the battle ([Map and cover](../systems/map-and-cover.md)) | Positions don't deepen over time |

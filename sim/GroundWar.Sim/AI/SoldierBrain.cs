@@ -456,17 +456,19 @@ public sealed class SoldierBrain
     {
         if (_threats.Count == 0) return 0f;
         float sum = 0f;
-        foreach (var t in _threats) sum += _b.Map.ProtectionAt(pos, t);
+        foreach (var t in _threats) sum += _b.Map.FireProtectionAt(pos, t);
         return sum / _threats.Count;
     }
 
     private static bool IsHolding(Soldier s) =>
         s.Task == TaskMode.Hold || Vector2.DistanceSquared(s.Position, s.TaskPosition) <= (s.TaskRadius + 1.5f) * (s.TaskRadius + 1.5f);
 
-    private Soldier? PickTarget(Soldier s)
+    internal Soldier? PickTarget(Soldier s)
     {
         Soldier? best = null;
         float bestScore = 0f;
+        bool bestPointBlank = false;
+        float pointBlank = _b.Rules.Ai.PointBlankRange;
         bool lowAmmo = _b.LowOnAmmo(s);
         foreach (var e in s.VisibleEnemies)
         {
@@ -484,6 +486,9 @@ public sealed class SoldierBrain
                 threat *= e.IsTank ? (s.Weapon.PenetrationAt(d) > Battle.ArmourFacing(e, s.Position) ? 20f : 4f) : 0.3f;
             float score = threat * (0.02f + _b.HitChance(s, e)) * (1f + 30f / MathF.Max(d, 10f));
             if (e == s.Target) score *= 1.3f; // keep shooting at the same man
+            // A man a few metres away is the most immediate threat, whoever else is shooting: he is a tier of his own.
+            bool close = d <= pointBlank && !e.IsTank && e.MoraleState != MoraleState.Broken;
+            if (close != bestPointBlank) { if (!close) continue; bestScore = 0f; bestPointBlank = true; }
             if (score > bestScore) { bestScore = score; best = e; }
         }
         return best;

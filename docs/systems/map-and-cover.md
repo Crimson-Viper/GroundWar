@@ -78,6 +78,9 @@ from 0 (open) to 1 (completely hidden):
 | Inside a crater, shooter outside it | 0.6 | `craterProtection` |
 | Inside a foxhole, shooter outside it | 0.75 | `foxholeProtection` |
 
+Against bullets, cover is worth less when the shooter is close: full worth from 20 m out, only 30% of it at 3 m or
+less (foxholes a bit more). Blasts and grenades don't fade. See [Close quarters](close-quarters.md).
+
 Protection cuts the chance to be hit and part of the fear from near misses (see
 [Spotting and shooting](spotting-and-shooting.md)). A wall only protects if the shot actually crosses it, so a man
 behind a wall can still be shot from the side: that's why flanking works.
