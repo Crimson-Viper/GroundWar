@@ -58,12 +58,16 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
 
 **An attacker** (posture `Attack`):
 - takes the key points one at a time, **nearest his own HQ first**, then goes for the enemy HQ;
-- runs two attacks at once (one if he is a cautious man, aggression below 3), each with a different company;
-- picks the fittest company that's free (not attacking, not holding a key point the enemy is near), nearest the
-  target. It must have 55% of its men (`battalion.freshStrength`);
+- **concentrates**: he sends two companies at one key point together (`battalion.companiesPerAttack`), and attacks one
+  key point at a time. Only a bold man (aggression 4 or more) opens a second attack elsewhere, with whatever is left.
+  Each company's order says how many others go in with it (`Order.Alongside`), and its commander counts on the
+  defenders' fire being split between them when he weighs up his plan (see [Company commander](company-commander.md));
+- picks the fittest companies that are free (not attacking, not holding a key point the enemy is near), nearest the
+  target. Each must have 55% of its men (`battalion.freshStrength`);
 - keeps his **reserve** back until an attack on a place has failed, or nobody else is fit to attack;
 - calls the artillery on the target as the attack starts, if the enemy are known to be there;
-- when a company reports the place **taken**, it holds there, and the next place is attacked;
+- when a company reports the place **taken**, it holds there, the company that went in with it is free for the next
+  job, and the next place is attacked;
 - when an attack **fails** (the company reports it, or 15 minutes pass, `battalion.attackTimeLimit`), the company
   holds where it is and he waits 3 minutes (`battalion.retryDelay`) before trying that place again;
 - when a company **refuses** ("a death trap"), he calls the artillery on the place at once. After 2 minutes
@@ -110,16 +114,26 @@ on it and how many enemy are known there, and your artillery. With fog off (V) i
 battalion commander is doing.
 
 ## Tuning
-`data/rules.json` → `battalion` (the commander and the HQ) and `support` (`artillery…`). `data/weapons.json` →
+`data/rules.json` → `battalion` (the commander and the HQ; `companiesPerAttack` is how many companies go in together) and `support` (`artillery…`). `data/weapons.json` →
 `shell_105`. The scenario sets each commander's personality (`battalions` → `traits`), posture and reserve.
 
 ## Tests
-`BattalionTests.cs`: the player's battalion waits for him until he hands it over; an attacker sends two companies at
-the two nearest key points and keeps his reserve; a defender holds his key points; when a key point falls, the reserve
+`BattalionTests.cs`: the player's battalion waits for him until he hands it over; an attacker sends two companies
+together at the nearest key point, tells each that the other goes in with it, and keeps his reserve; a defender holds his key points; when a key point falls, the reserve
 counterattacks it; artillery takes time to arrive and lands around the target; enemy at an undefended HQ overrun it
 and win the battle; an HQ still defended is not overrun; older scenarios aren't won that way.
 
 ## Results
+**Today the attacker loses.** After the squad drill work (November 2026: spacing, ambushes, machine-gun weight,
+grenades) fights are less deadly and slower, and Blue no longer gets through the defence within the hour. On main
+before the concentration change, 6 battles (seeds 1 to 6): Red 6, Blue 0, all but one to the time limit; Blue held
+3 key points at the end across the six. With concentration (two companies per key point) and the stalled-plan fix
+in [Company commander](company-commander.md): still Red 6, Blue 0, but Blue held 7 key points at the end and took
+more of Red's men out (30 a battle on average, was 23). In one battle Blue took the village and the farm and was
+going in on the churchyard when time ran out. Balancing this battle again (time limit, the companies' loss
+estimates, the defender's strength) is the next step.
+
+The figures from when this page was first written, before the squad drill work:
 Runner, 100 battles (seeds 1 to 100), both battalions run by the computer: **Blue 51, Red 49, no draws**. Battles
 last 47 minutes on average. Blue wins by overrunning Red's HQ; Red wins when Blue's attack runs out of companies fit
 to attack, or time runs out.
@@ -134,5 +148,6 @@ insists. Red's reserve counterattacks a fallen village or farm in most battles. 
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
   soldiers, so they need a way to bring men on during the battle.
 - The battalion commander doesn't move his HQ, use his mortars himself, or attach the MG section (the scenario does).
-- He doesn't plan a whole battle (a main effort, a feint, timings); he takes one place at a time.
+- He doesn't plan a whole battle (a main effort, a feint, timings); he takes one place at a time with two companies.
+  The two companies make their own plans and don't co-ordinate them (one may be moving up while the other assaults).
 - Your battalion panel counts your men on each key point; it doesn't yet let you order companies from it.

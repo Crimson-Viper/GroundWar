@@ -99,14 +99,21 @@ position is a **waypoint** order: getting there isn't "taking" anything. He move
 
 | Phase | Done when |
 |---|---|
-| Move up | Every squad has its order and has got there. After its time limit (5–6 min), if at least half are there he goes on anyway |
+| Move up | Every squad has its order and has got there. After its time limit (5–6 min), if at least half are there he goes on anyway; once he has had to think again about the plan, he goes on with anyone who has got there |
 | Covering fire | 20 s have passed and the support squad is firing |
 | Assault | A squad reports the objective taken (then everyone consolidates). If every assaulting squad reports failure or breaks, the assault has failed |
 | Consolidate / Hold | Straight away: he reports "objective taken" to battalion |
 
 **Changing his mind.** He thinks again when: he has lost 35% of the men he had when he made the plan; a machine gun
 he didn't plan for turns up before the assault; a phase runs past its time limit; or the assault fails. If the plan
-he's running is still the best, he carries on with it. Otherwise he makes a new one and goes straight into it (telling
+he's running is still the best, he carries on with it. A phase that has stalled gets a fresh time limit, and the stall
+still counts as one of his new plans, so a plan that keeps stalling is called off in the end. (Before, a stalled phase
+was found stalled again at every look, and the plan never moved on: one battalion battle logged over 300 "has stalled,
+but the plan still holds".)
+
+**Going in with another company.** When battalion sends two companies at the same place (`Order.Alongside`), each
+commander counts on the defenders splitting their fire: the fire he expects from near the objective is divided by the
+number of companies going in. Otherwise he makes a new one and goes straight into it (telling
 battalion, no brief-back). After two new plans for one order, or if his initiative is low, he halts and asks for
 orders. If the new best plan is a death trap he refuses mid-attack: halts, or with poor composure pulls back.
 

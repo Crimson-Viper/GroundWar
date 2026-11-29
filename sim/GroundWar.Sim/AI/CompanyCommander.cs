@@ -361,7 +361,10 @@ public sealed class CompanyCommander
         if (done) { c.PhaseIndex++; StartPhase(c); return; }
         if (elapsed > ph.TimeLimit)
         {
-            if (ph.Kind == PhaseKind.MoveUp && live.Count(Arrived) * 2 >= live.Count) { c.PhaseIndex++; StartPhase(c); }
+            // Moving up too slowly: go on with whoever has got there (half the squads at least, or anyone at all once
+            // the plan has already been weighed up again once).
+            int arrived = live.Count(Arrived);
+            if (ph.Kind == PhaseKind.MoveUp && arrived > 0 && (arrived * 2 >= live.Count || c.Replans > 0)) { c.PhaseIndex++; StartPhase(c); }
             else Rethink(c, $"{ph.Name.ToLowerInvariant()} has stalled");
         }
     }
@@ -524,7 +527,10 @@ public sealed class CompanyCommander
         options.Sort((a, b) => b.Score.CompareTo(a.Score));
         if (options.Count > 0 && c.Plan != null && options[0].Kind == c.Plan.Kind && !IsDeathTrap(c, options[0]) && why != "the assault failed")
         {
-            c.Replans--;
+            // A stalled phase still counts against him (so a plan that keeps stalling is called off in the end),
+            // and the phase gets a fresh time limit rather than being judged stalled again on his next look.
+            if (why.EndsWith("has stalled")) c.PhaseStarted = Time;
+            else c.Replans--;
             c.Plan.ExpectedLoss = options[0].ExpectedLoss;
             c.Plan.Success = options[0].Success;
             c.StrengthAtPlan = c.Effective;
@@ -663,6 +669,15 @@ public sealed class CompanyCommander
         var tanks = c.Squads.Where(g => g.IsVehicles && g.Members.Any(m => m.IsActive)).ToList();
         if (tanks.Count > 0) foreach (var p in plans) AddTanks(c, p, tanks, o, dir);
         var threats = Threats(c, o, out float enemyFire);
+        if (o.Alongside > 0)
+        {
+            // Another company goes in at the same time: the defenders can't put all their fire on us.
+            float share = 1f / (1 + o.Alongside);
+            enemyFire *= share;
+            for (int i = 0; i < threats.Count; i++)
+                if (Vector2.Distance(threats[i].Position, o.Objective) <= o.Radius + 150f)
+                    threats[i] = new Threat { Position = threats[i].Position, Fire = threats[i].Fire * share, Assumed = threats[i].Assumed, Radius = threats[i].Radius };
+        }
         foreach (var p in plans) Evaluate(c, p, threats, enemyFire, squads);
         return plans;
     }

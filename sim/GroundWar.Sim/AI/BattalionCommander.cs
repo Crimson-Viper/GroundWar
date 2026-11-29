@@ -87,6 +87,10 @@ public sealed class BattalionCommander
                 bn.Held[p] = bn.Side;
                 bn.FailedAt.Remove(p);
                 Say(bn, p.IsHq ? $"{c.Name} has reached the enemy HQ." : $"{c.Name} has taken {p.Name}. It holds there.");
+                // Whoever went in with it is free for the next job (its last order stands until it gets a new one).
+                foreach (var other in bn.Companies)
+                    if (other != c && bn.Tasks.TryGetValue(other, out var ot) && ot.Kind == BattalionTaskKind.Attack && ot.Point == p)
+                        bn.Tasks[other] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
             }
             else if (news.FailedAt >= t.Issued || Time - t.Issued > R.AttackTimeLimit)
             {
@@ -151,28 +155,47 @@ public sealed class BattalionCommander
     private IEnumerable<KeyPoint> AttackOrder(Battalion bn) =>
         bn.Points.Where(p => !p.IsHq).OrderBy(p => Vector2.Distance(p.Position, bn.OwnHq.Position));
 
+    /// <summary>Concentrate: one key point at a time (all three at the final assault on the HQ), with two companies
+    /// going in together where he has them, so the defenders' fire is split. A bold man will run a second attack
+    /// elsewhere only when he has a company left over.</summary>
     private void Attack(Battalion bn)
     {
         var targets = AttackOrder(bn).Where(p => bn.Held[p] != bn.Side).ToList();
         bool finalAssault = targets.Count == 0;
         if (finalAssault) targets.Add(bn.EnemyHq);
-        int maxAttacks = finalAssault ? 3 : bn.Traits.Aggression >= 3 ? 2 : 1;
-        int attacking = bn.Tasks.Values.Count(t => t.Kind == BattalionTaskKind.Attack);
+        int maxPoints = finalAssault ? 1 : bn.Traits.Aggression >= 4 ? 2 : 1;
+        int perPoint = finalAssault ? 3 : R.CompaniesPerAttack;
+        var attackedPoints = bn.Tasks.Values.Where(t => t.Kind == BattalionTaskKind.Attack && t.Point != null).Select(t => t.Point!).Distinct().ToList();
         foreach (var p in targets)
         {
-            if (attacking >= maxAttacks) break;
-            bool underAttack = bn.Tasks.Values.Any(t => t.Kind == BattalionTaskKind.Attack && t.Point == p);
+            bool underAttack = attackedPoints.Contains(p);
+            if (!underAttack && attackedPoints.Count >= maxPoints) break;
             if (underAttack && !finalAssault) continue;
             if (bn.FailedAt.TryGetValue(p, out float failed) && Time - failed < R.RetryDelay) continue;
-            // The reserve goes in where an attack has already failed, or when nobody else is fit to.
-            var c = Pick(bn, p, reserve: false) ?? (bn.FailedAt.ContainsKey(p) || finalAssault || !AnyFresh(bn, reserve: false) ? Pick(bn, p, reserve: true) : null);
-            if (c == null) continue;
-            bool wasReserve = bn.Tasks.TryGetValue(c, out var old) && old.Kind == BattalionTaskKind.Reserve;
-            _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) });
-            bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Issued = Time };
-            attacking++;
-            bool fired = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange) > 0 && FireOn(bn, p.Position, $"{p.Name}, ahead of {c.Name}'s attack");
-            Say(bn, $"Orders {c.Name}{(wasReserve ? ", his reserve," : "")} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}.{(fired ? " Artillery on it first." : "")}");
+            // Who goes: the fittest free companies; the reserve where an attack has already failed, or when nobody
+            // else is fit to.
+            var chosen = new List<(Company C, bool Reserve)>();
+            int already = bn.Tasks.Values.Count(t => t.Kind == BattalionTaskKind.Attack && t.Point == p);
+            while (chosen.Count + already < perPoint)
+            {
+                var c = Pick(bn, p, reserve: false, chosen.Select(x => x.C));
+                bool reserve = false;
+                if (c == null && (bn.FailedAt.ContainsKey(p) || finalAssault || !AnyFresh(bn, reserve: false) || chosen.Count > 0))
+                { c = Pick(bn, p, reserve: true, chosen.Select(x => x.C)); reserve = c != null; }
+                if (c == null) break;
+                chosen.Add((c, reserve));
+            }
+            if (chosen.Count == 0) continue;
+            int alongside = chosen.Count + already - 1;
+            foreach (var (c, _) in chosen)
+            {
+                _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside });
+                bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Issued = Time };
+            }
+            attackedPoints.Add(p);
+            bool fired = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange) > 0 && FireOn(bn, p.Position, $"{p.Name}, ahead of the attack");
+            string who = string.Join(" and ", chosen.Select(x => x.C.Name + (x.Reserve ? " (his reserve)" : "")));
+            Say(bn, $"Orders {who} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}{(chosen.Count + already > 1 ? " together" : "")}.{(fired ? " Artillery on it first." : "")}");
         }
     }
 
@@ -180,13 +203,13 @@ public sealed class BattalionCommander
 
     /// <summary>The fittest company free for a new job (not already attacking, not holding a key point the enemy
     /// is near), nearest the target.</summary>
-    private Company? Pick(Battalion bn, KeyPoint target, bool reserve)
+    private Company? Pick(Battalion bn, KeyPoint target, bool reserve, IEnumerable<Company>? besides = null)
     {
         Company? best = null;
         float bestScore = float.MaxValue;
         foreach (var c in bn.Companies)
         {
-            if (!Free(bn, c, reserve)) continue;
+            if (!Free(bn, c, reserve) || besides != null && besides.Contains(c)) continue;
             float score = Vector2.Distance(c.Centroid, target.Position) - 300f * bn.StrengthOf(c);
             if (score < bestScore) { bestScore = score; best = c; }
         }
