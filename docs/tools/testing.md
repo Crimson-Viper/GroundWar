@@ -18,7 +18,7 @@ dotnet test sim/GroundWar.Sim.Tests
 | `FairnessTests.cs` | Every meeting map is the same from both ends |
 | `TankTests.cs` | Armour, anti-tank weapons, the tank driving and fighting |
 | `CommsTests.cs` | Order delay by phone and runner, cut lines, flares, reports reaching HQ |
-| `BattalionTests.cs` | Your second in command waits until you hand over; an attacking battalion sends two companies and keeps its reserve; a defender holds its key points and counterattacks one that falls; artillery timing and spread; overrunning an HQ wins |
+| `BattalionTests.cs` | Your second in command waits until you hand over; an attacking battalion sends two companies together at one key point and keeps its reserve; a defender holds its key points and counterattacks one that falls; artillery timing and spread; overrunning an HQ wins |
 | `SupportTests.cs` | Smoke blocks sight but not bullets and drifts; fire missions take time and land round the target; commanders plan and ask for mortar fire; attaching an MG section; defensive fire; ammunition running out |
 | `ReplayTests.cs` | Same seed and same player commands give the same battle; the after-action report adds up |
 | `CompanyTests.cs` | The company commander: brief-back, choosing the covered flank, approve and reject, refusing and being overruled, traits, company messages |
@@ -75,7 +75,7 @@ minute of computer time each (an hour of battle with some 250 men); run several 
 | Tank support | 168 | 32 | 0 |
 | Orders under fire | 117 | 83 | 0 |
 | Farmhouse with support (mortars, smoke, MG section) | 99 | 77 | 24 |
-| Battalion battle (100 battles, both battalions run by the computer) | 51 | 49 | 0 |
+| Battalion battle (12 battles, seeds 1–12, both battalions run by the computer; November 2026, after Red went back to three squads a company) | 6 | 6 | 0 |
 | Farmhouse (company attack) | 94 | 99 | 7 |
 
 **After the ground was added** (100 battles each, 12 Nov 2026; only scenarios on the farmhouse and valley maps

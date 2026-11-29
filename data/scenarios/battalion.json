@@ -635,31 +635,6 @@
      }
     },
     {
-     "name": "Village East",
-     "order": "Hold",
-     "objective": [
-      505,
-      160
-     ],
-     "objectiveRadius": 12,
-     "facing": [
-      -1,
-      0
-     ],
-     "spawnCenter": [
-      505,
-      160
-     ],
-     "spawnSize": [
-      12,
-      16
-     ],
-     "weapons": {
-      "rifle": 7,
-      "lmg": 1
-     }
-    },
-    {
      "name": "2nd Coy HQ",
      "order": "Hold",
      "objective": [
@@ -761,31 +736,6 @@
      }
     },
     {
-     "name": "Orchard Squad",
-     "order": "Hold",
-     "objective": [
-      462,
-      430
-     ],
-     "objectiveRadius": 12,
-     "facing": [
-      -1,
-      0
-     ],
-     "spawnCenter": [
-      462,
-      430
-     ],
-     "spawnSize": [
-      12,
-      16
-     ],
-     "weapons": {
-      "rifle": 7,
-      "lmg": 1
-     }
-    },
-    {
      "name": "3rd Coy HQ",
      "order": "Hold",
      "objective": [
@@ -876,31 +826,6 @@
      "spawnCenter": [
       740,
       290
-     ],
-     "spawnSize": [
-      12,
-      16
-     ],
-     "weapons": {
-      "rifle": 7,
-      "lmg": 1
-     }
-    },
-    {
-     "name": "Wood Squad",
-     "order": "Hold",
-     "objective": [
-      700,
-      330
-     ],
-     "objectiveRadius": 12,
-     "facing": [
-      -1,
-      0
-     ],
-     "spawnCenter": [
-      700,
-      330
      ],
      "spawnSize": [
       12,
@@ -1017,8 +942,7 @@
    "squads": [
     "Village West",
     "Village North",
-    "Village South",
-    "Village East"
+    "Village South"
    ],
    "traits": {
     "aggression": 2,
@@ -1035,8 +959,7 @@
    "squads": [
     "Farmhouse Squad",
     "Yard Squad",
-    "Barn MG",
-    "Orchard Squad"
+    "Barn MG"
    ],
    "traits": {
     "aggression": 3,
@@ -1053,8 +976,7 @@
    "squads": [
     "Church Squad",
     "Lane Squad",
-    "Yew Squad",
-    "Wood Squad"
+    "Yew Squad"
    ],
    "traits": {
     "aggression": 4,
