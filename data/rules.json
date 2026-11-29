@@ -77,6 +77,18 @@
     "returnFireWindow": 10,      // "return fire" shoots for 10 s after being shot at
     "lowAmmoShare": 0.3, "lowAmmoMinHitChance": 0.06, "lowAmmoSlowdown": 1.5 // under 30% ammo: good shots only, slower
   },
+  // Standing habits with no new orders (docs/systems/standing-orders.md).
+  "standing": {
+    "contestLeash": 60,          // a holding squad looks for better cover up to 60 m from its post
+    "resiteInterval": 30,        // ...every 30 s
+    "resiteGain": 0.3,           // ...and moves only if the new spot is clearly better
+    "goodCover": 0.3,            // a cover spot counts if it protects this well from the front
+    "resiteQuietTime": 15,       // ...and only when nobody has shot at it for 15 s
+    "returnQuietTime": 60,       // after falling back: a quiet minute, then back to its post
+    "postClearRange": 80,        // ...if no enemy has been seen within 80 m of the post in that minute
+    "travelBeyond": 30,          // a holding squad far from its area, enemy not about, moves there together
+    "woundedCrawlRadius": 6, "woundedCrawlSpeed": 0.5 // a wounded man crawls to cover within 6 m, at half speed
+  },
   // Squad cohesion: the squad's nerve as a unit, 0 to 100 (docs/systems/morale-and-suppression.md).
   "cohesion": {
     "shakenBelow": 60,           // shaken: an attacking squad goes to ground and shoots back

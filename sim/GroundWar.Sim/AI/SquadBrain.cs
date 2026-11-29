@@ -9,7 +9,7 @@ namespace GroundWar.Sim.AI;
 /// (travel, bounding overwatch, fire and movement, flank, assault, suppress, defend, fall back), and gives each
 /// team a place to be and somewhere to shoot. The soldiers then carry that out while trying to stay alive.
 /// </summary>
-public sealed class SquadBrain
+public sealed partial class SquadBrain
 {
     private readonly Battle _b;
     private readonly List<Contact> _contacts = new();
@@ -38,7 +38,7 @@ public sealed class SquadBrain
 
         switch (g.Order)
         {
-            case GroupOrder.Hold: Defend(g, g.HoldPosition, g.ObjectiveRadius); break;
+            case GroupOrder.Hold: Hold(g); break;
             case GroupOrder.Advance:
                 if (Vector2.Distance(g.Centroid, g.Objective) <= g.ObjectiveRadius + 5f)
                 {
@@ -50,6 +50,8 @@ public sealed class SquadBrain
                         g.TookObjective = true;
                     }
                     g.HoldPosition = g.Objective;
+                    g.Post = g.Objective;
+                    g.PostOrdered = g.MoveOnly; // sent to wait at a spot: that is where he was told to be
                     g.Order = GroupOrder.Hold;
                     Defend(g, g.Objective, g.ObjectiveRadius);
                 }

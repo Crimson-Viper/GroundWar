@@ -150,6 +150,8 @@ public sealed partial class Battle
                 SplitIntoTeams(group);
                 group.StartStrength = group.Members.Count;
                 group.HoldPosition = group.Objective;
+                if (group.Order == GroupOrder.Hold) { group.Post = group.Objective; group.PostOrdered = true; }
+                group.NextResite = Rules.Standing.ResiteInterval;
                 group.NextThink = Rng.Range(0f, Rules.Squad.ThinkInterval);
                 foreach (var m in group.Members)
                 {
@@ -277,7 +279,11 @@ public sealed partial class Battle
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)
         {
-            if (!s.IsActive) continue;
+            if (!s.IsActive)
+            {
+                if (s.Status == SoldierStatus.Wounded && s.Path != null && !s.IsTank) Move(s); // crawling into cover
+                continue;
+            }
             if (s.IsTank) MoveTank(s);
             else Move(s);
         }

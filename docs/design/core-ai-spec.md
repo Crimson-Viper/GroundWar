@@ -395,18 +395,18 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Memory of last-seen enemy | Sightings kept 30 s, squads within 80 m share | Matches the spec; memory length is short for a front that holds for hours |
 | Holding fire | A hidden squad holding ground lies in wait and opens up together when the enemy is within 100 m, it is spotted, fired on or loses a man | An ambush is sprung by range, not by the enemy entering a chosen killing ground |
 | Ammunition | Under 30% left: no covering fire, only good shots, slower fire; out of ammo lowers tolerance | Built |
-| Wounds | A wounded man is out of the fight and drops where he is | Doesn't seek cover |
+| Wounds | A wounded man is out of the fight and crawls to cover within 6 m if there is some ([Standing orders](../systems/standing-orders.md)) | No medics, carrying or treatment |
 | Orders as objectives | Squad orders Hold, Advance, Attack, Suppress; tactics picked by if-chains ([Squad AI](../systems/squad-ai.md)) | Squad leader runs fixed tactics; soldiers choose cover and targets but not their own route |
 | Squad leader succession | Next man takes over at once, squad loses morale | No delay without a plan |
 | Impossible plan | Squad gives up an attack (wavering) and holds; company re-plans twice | Squad doesn't radio up a fallback itself |
-| Contest ground with no orders | Defend tactic only under a Hold order; men dig foxholes when quiet | No default "contest from best cover" for any squad without orders |
+| Contest ground with no orders | A squad holding a spot it chose moves to better cover within 60 m (never forward); after a fall-back it goes back to its post when quiet; out of position it moves there as a squad ([Standing orders](../systems/standing-orders.md)) | Doesn't help a neighbouring squad under pressure; doesn't pick ground for its field of fire |
 | Field commander decides dig in | Hold orders come from scenario or company commander | No explicit hold and dig in decision tied to contested ground |
 | Front moves on local strength | Not modelled | No notion of a front or of local strength |
 | Surprise, concealment, recovery | Fire from an unknown shooter counts double for 4 s; woods and crops ease fear; nerve recovers only when quiet | Smoke doesn't count as concealment |
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | All sightings kept 30 s | Fixed positions aren't remembered longer |
 | Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |
-| Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits aren't a tier; company and squad orders aren't kept and resumed after an interruption |
+| Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits ([Standing orders](../systems/standing-orders.md)) only run under a Hold, not as their own tier; company and squad orders aren't kept and resumed after an interruption |
 | Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
 | "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3). Rules of engagement (fire at will, return fire, hold fire) on a squad, set in the scenario | Not "firing at me" specifically; no AI commander sets rules of engagement yet |
 | Leash parts, shared company order | Squads move to and hold positions; company tracks phases | No notice distance, dead zone or recall delay; no shared order |

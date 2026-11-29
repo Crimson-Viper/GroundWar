@@ -15,10 +15,11 @@ public sealed partial class Battle
             MoveMode.Crawl => sr.CrawlSpeed,
             _ => sr.WalkSpeed,
         };
+        if (s.Status == SoldierStatus.Wounded) speed *= Rules.Standing.WoundedCrawlSpeed;
         if (Map.InCrater(s.Position)) speed *= sr.CraterSpeedFactor;
         if (s.MoraleState == MoraleState.Shaken && s.Action != SoldierAction.Flee) speed *= 0.9f;
         speed *= Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(s.Path[s.PathIndex] - s.Position, s.Facing));
-        s.Stance = s.MoveMode == MoveMode.Crawl ? Stance.Prone : Stance.Standing;
+        s.Stance = s.MoveMode == MoveMode.Crawl || !s.IsActive ? Stance.Prone : Stance.Standing;
 
         float remaining = speed * Dt;
         while (remaining > 0f && s.Path != null)
@@ -36,7 +37,7 @@ public sealed partial class Battle
                     s.Path = null;
                     s.MoveMode = MoveMode.None;
                     s.Destination = null;
-                    _brain.OnArrived(s);
+                    if (s.IsActive) _brain.OnArrived(s);
                 }
             }
             else

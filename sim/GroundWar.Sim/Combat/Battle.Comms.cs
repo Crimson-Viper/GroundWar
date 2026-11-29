@@ -365,6 +365,10 @@ public sealed partial class Battle
                 g.HoldPosition = g.SupportPosition.Value;
                 break;
         }
+        // A hold of any kind makes this its post; an advance or attack has none until it takes the ground.
+        g.Post = g.Order == GroupOrder.Hold ? g.HoldPosition : null;
+        g.PostOrdered = o.Kind == OrderKind.Hold;
+        g.NextResite = Time + Rules.Standing.ResiteInterval;
         g.OriginalOrder = g.Order;
         g.LastOrderReceived = o;
         g.MoveOnly = o.IsWaypoint;
