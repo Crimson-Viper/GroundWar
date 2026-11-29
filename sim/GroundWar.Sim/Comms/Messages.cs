@@ -28,6 +28,10 @@ public sealed class Order
     /// <summary>For Suppress: where to fire from. Defaults to where the squad is when the order arrives.</summary>
     public Vector2? SupportPosition { get; init; }
 
+    /// <summary>For Attack: how many other companies of the battalion attack the same objective at the same time.
+    /// The defenders' fire is split between them, which the company commander counts on when he plans.</summary>
+    public int Alongside { get; init; }
+
     /// <summary>For Advance: just a place to get to (a start line, a support position), not an objective to take.</summary>
     public bool IsWaypoint { get; init; }
 

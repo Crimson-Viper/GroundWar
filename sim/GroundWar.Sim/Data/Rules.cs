@@ -515,6 +515,8 @@ public sealed class BattalionRules
     /// <summary>Seconds he waits on a company that refused before insisting or giving up on that place.</summary>
     public float RefusalWait { get; set; } = 120f;
     /// <summary>An attack that hasn't taken its key point after this long is treated as having failed.</summary>
+    /// <summary>Companies he sends against one key point together (concentration of force).</summary>
+    public int CompaniesPerAttack { get; set; } = 2;
     public float AttackTimeLimit { get; set; } = 900f;
     /// <summary>Enemy known this close to a key point count as being at it (on top of its radius).</summary>
     public float KeyPointRange { get; set; } = 40f;

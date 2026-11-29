@@ -35,7 +35,7 @@ public class BattalionTests
     }
 
     [Fact]
-    public void AnAttackingBattalionSendsTwoCompaniesAtTheNearestKeyPointsAndKeepsItsReserve()
+    public void AnAttackingBattalionConcentratesTwoCompaniesOnTheNearestKeyPointAndKeepsItsReserve()
     {
         var b = Valley();
         b.PlayerHandOver(true);
@@ -43,11 +43,13 @@ public class BattalionTests
         var bn = b.BattalionOf(Side.Blue)!;
         var attacks = bn.Tasks.Where(kv => kv.Value.Kind == BattalionTaskKind.Attack).ToList();
         Assert.Equal(2, attacks.Count);
-        Assert.Equal(new[] { "the farm", "the village" }, attacks.Select(kv => kv.Value.Point!.Name).OrderBy(n => n));
+        // Both at the same place, the nearest key point, not one company at each.
+        Assert.All(attacks, kv => Assert.Equal("the village", kv.Value.Point!.Name));
         Assert.Equal(BattalionTaskKind.Reserve, bn.Tasks[Co(b, "C Company")].Kind);
-        // The orders go to the company commanders like any order, and take time to get there.
+        // The orders go to the company commanders like any order, take time to get there, and tell each company
+        // that another goes in with it.
         foreach (var (c, _) in attacks)
-            Assert.Contains(b.Messages, m => m.Down && m.Group == c.HqGroup && m.Order?.Kind == OrderKind.Attack);
+            Assert.Contains(b.Messages, m => m.Down && m.Group == c.HqGroup && m.Order?.Kind == OrderKind.Attack && m.Order.Alongside == 1);
     }
 
     [Fact]
