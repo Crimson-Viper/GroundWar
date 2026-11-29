@@ -104,3 +104,66 @@ public class HugeMapTests
             Assert.True(nav.StraightLineClear(pts[i - 1], pts[i]), $"leg {i} cuts through a wall");
     }
 }
+
+public class HugeMapCoverTests
+{
+    private readonly ITestOutputHelper _out;
+    public HugeMapCoverTests(ITestOutputHelper output) => _out = output;
+
+    [Fact]
+    public void A20KmBattleMapBuildsWithoutMakingTreesOrCoverUpFront()
+    {
+        var def = GroundWar.Sim.Map.Bake.TestMapGenerator.Generate(20000f, 7);
+        GC.Collect();
+        long before = GC.GetTotalMemory(true);
+        var sw = Stopwatch.StartNew();
+        var map = new BattleMap(def, TestData.Data.Rules.Combat, TestData.Data.Rules.Terrain);
+        long buildMs = sw.ElapsedMilliseconds;
+        long held = GC.GetTotalMemory(true) - before;
+        _out.WriteLine($"20 km battle map ({def.Walls.Count} walls, {def.Areas.Count} areas): built in {buildMs} ms, holds {held / (1024 * 1024)} MB; " +
+                       $"{map.Terrain.TreeChunksBuilt} tree chunks, {map.CoverChunksBuilt} cover chunks made");
+        Assert.Equal(0, map.Terrain.TreeChunksBuilt);
+        Assert.Equal(0, map.CoverChunksBuilt);
+        Assert.True(held < 400L * 1024 * 1024, $"holds {held / (1024 * 1024)} MB");
+
+        // A battle in one corner only makes the cover and trees there.
+        sw.Restart();
+        int points = 0, behind = 0;
+        for (float x = 2000; x < 3000; x += 25)
+        for (float y = 2000; y < 3000; y += 25)
+        {
+            points += map.CoverNear(new Vector2(x, y), 20f).Count();
+            if (map.ProtectionAt(new Vector2(x, y), new Vector2(x + 100, y)) > 0) behind++;
+        }
+        _out.WriteLine($"1 km square of queries: {points} cover hits, {behind} protected spots, {map.CoverChunksBuilt} cover chunks and " +
+                       $"{map.Terrain.TreeChunksBuilt} tree chunks made, {sw.ElapsedMilliseconds} ms");
+        Assert.True(points > 0);
+        Assert.True(map.CoverChunksBuilt <= 15 * 15, $"{map.CoverChunksBuilt} cover chunks");
+        Assert.True(map.Terrain.TreeChunksBuilt <= 17 * 17, $"{map.Terrain.TreeChunksBuilt} tree chunks");
+    }
+
+    [Fact]
+    public void CoverIsTheSameWhicheverChunkIsMadeFirst()
+    {
+        var def = GroundWar.Sim.Map.Bake.TestMapGenerator.Generate(2000f, 3);
+        var a = new BattleMap(def, TestData.Data.Rules.Combat, TestData.Data.Rules.Terrain);
+        var b = new BattleMap(def, TestData.Data.Rules.Combat, TestData.Data.Rules.Terrain);
+        // a: north-west to south-east, b: the other way round, with a foxhole dug before its chunk was made.
+        var spots = new List<Vector2>();
+        for (float y = 20; y < 2000; y += 40) for (float x = 20; x < 2000; x += 40) spots.Add(new Vector2(x, y));
+        var hole = b.Nav.NearestWalkable(new Vector2(1001, 1001));
+        b.AddFoxhole(hole);
+        foreach (var p in spots) a.CoverNear(p, 30f).Count();
+        a.AddFoxhole(hole);
+        for (int i = spots.Count - 1; i >= 0; i--) b.CoverNear(spots[i], 30f).Count();
+        string Key(CoverPoint c) => $"{c.Position.X:R},{c.Position.Y:R},{c.Kind},{c.Strength},{c.CanFire}";
+        var sa = a.CoverPoints.Select(Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        var sb = b.CoverPoints.Select(Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        _out.WriteLine($"2 km generated map: {sa.Count} cover points");
+        Assert.True(sa.Count > 1000);
+        Assert.Equal(sa, sb);
+        // And CoverNear lists them in the same order (soldiers pick the first of equally good spots).
+        foreach (var p in spots.Take(200))
+            Assert.Equal(a.CoverNear(p, 30f).Select(Key), b.CoverNear(p, 30f).Select(Key));
+    }
+}

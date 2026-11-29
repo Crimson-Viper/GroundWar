@@ -63,7 +63,7 @@ public partial class MapView : Node3D
     {
         var map = _battle.Map;
         var t = map.Terrain;
-        if (t.Flat && !t.HasWoods && !t.HasCrops && t.Trees.Count == 0)
+        if (t.Flat && !t.HasWoods && !t.HasCrops && !t.HasTrees)
         {
             // The plain grey test range, as before.
             var ground = new MeshInstance3D

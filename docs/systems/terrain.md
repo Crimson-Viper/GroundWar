@@ -145,9 +145,22 @@ then, expect attacks on these maps to succeed more than they should.
 
 ## Building it on big maps
 Each hill and ridge only adds height to the corners within its reach, so building the ground costs about the total
-area of the hills, not (map size x number of hills): a 20 km map with 600 hills builds in seconds. `new Terrain(def,
-rules, spawnTrees: false)` skips placing woodland trees, for the [map bake](map-bake.md), which only needs heights
-and ground kinds.
+area of the hills, not (map size x number of hills): a 20 km map with 600 hills builds in seconds.
+
+**Trees are made per 80 m chunk, only when something looks there.** A 20 km map of mixed country has millions of
+woodland trees. Each tree's place comes from a hash of the 4 m square it stands in (no dice), so the trees of any
+chunk (20 x 20 squares) can be worked out on their own, at any time, and always come out the same. The first time
+anything asks about trees in a chunk (`BehindTree`, `TreesIn`, `TreesInRect`, or cover points being made there),
+the chunk's trees are made and kept. Single trees from the map file are few and are filed by square when the map
+loads. `Terrain.Trees` (every tree, in the same fixed order as before: woods row by row, then single trees) still
+exists for drawing and tests on battle-sized maps, but builds the whole list, so the sim never uses it; use
+`HasTrees` to ask "are there any trees?". `TreeChunksBuilt` counts chunks made, for the memory tests.
+
+`new Terrain(def, rules, spawnTrees: false)` turns trees off altogether, for the [map bake](map-bake.md), which
+only needs heights and ground kinds.
+
+What a 20 km terrain still holds whole: corner heights (5,001 x 5,001 floats, about 100 MB) and ground kinds
+(25 MB). Those are what the bake reads; tiling them is possible later if memory gets tight.
 
 ## Tuning
 `data/rules.json` → `terrain` (every number above) and `squad.deadGroundBonus`. Change a number, save, press R.
