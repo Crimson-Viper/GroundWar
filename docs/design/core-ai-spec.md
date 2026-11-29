@@ -308,14 +308,15 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
 
 ## Gap list: prototype vs this spec
 
-The prototype on main (after core AI rework step 3, PR #17) against this spec. Gaps only; this is not a plan.
+The prototype on main against this spec, updated as each piece is built (last: risk tolerance, November 2026).
+Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
 | --- | --- | --- |
-| Self-preservation as baseline | Utility scores per option ([Soldier AI](../systems/soldier-ai.md)); run for cover scores 60 to 115 against follow orders 66 to 72 | No explicit danger vs tolerance check; survival only wins by score tuning |
-| Risk tolerance per soldier | Morale starts 60 to 85 (sergeants +10), drops with losses, rises near the sergeant ([Morale](../systems/morale-and-suppression.md)) | No separate tolerance value; wounds to himself and changes in the battle don't shift it |
-| Reaction depends on situation | Fixed states: shaken, pinned, broken (runs to rally point) | Reaction isn't chosen from the situation; no deliberate "fall back to the cover behind me" while ordered forward |
-| Cover rated against direction of fire | Cover scored against known threats; won't run towards the enemy to hide | Close to spec; flanking fire is tracked per squad, not per man |
+| Self-preservation as baseline | Danger against tolerance every tick; past it the man drops his orders ([Risk tolerance](../systems/risk-tolerance.md)) | Built |
+| Risk tolerance per soldier | Built-in bravery on a bell curve; tolerance = nerve + leader nearby − squad losses − no ammo ([Risk tolerance](../systems/risk-tolerance.md)) | His own wounds don't count (wounded men are out of the fight); the wider battle only reaches him through nerve |
+| Reaction depends on situation | Past tolerance he goes to ground in good cover, crawls to cover within 8 m, falls back to cover behind him, or freezes | No surrender and no run to the rear short of breaking (open question 1) |
+| Cover rated against direction of fire | Cover scored against known threats; danger rated against his own cover and the direction each man is shot from | Built |
 | Hearing | Muzzle flashes give a 50% sure guess of position ([Fog of war](../systems/fog-of-war.md)) | No general hearing of gunfire or movement |
 | Memory of last-seen enemy | Sightings kept 30 s, squads within 80 m share | Matches the spec; memory length is short for a front that holds for hours |
 | Holding fire | Never fires near a friend; otherwise fires whenever he can | No holding fire to stay hidden or for an ambush |
@@ -327,7 +328,7 @@ The prototype on main (after core AI rework step 3, PR #17) against this spec. G
 | Contest ground with no orders | Defend tactic only under a Hold order; men dig foxholes when quiet | No default "contest from best cover" for any squad without orders |
 | Field commander decides dig in | Hold orders come from scenario or company commander | No explicit hold and dig in decision tied to contested ground |
 | Front moves on local strength | Not modelled | No notion of a front or of local strength |
-| Surprise, concealment, recovery | Morale hits from fire and losses; flanked squads lose cohesion | Unknown shooters don't count extra; concealment doesn't lower fear |
+| Surprise, concealment, recovery | Fire from an unknown shooter counts double for 4 s; woods and crops ease fear; nerve recovers only when quiet | Smoke doesn't count as concealment |
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | All sightings kept 30 s | Fixed positions aren't remembered longer |
 | Commander strength map | Company commander picks from attack templates with a loss estimate | No strength map, threshold, or caution after failed attacks |

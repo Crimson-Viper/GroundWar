@@ -5,8 +5,9 @@ namespace GroundWar.Sim;
 
 public sealed partial class Battle
 {
-    /// <summary>Suppression fades once the shooting stops. Morale slowly recovers in safety,
-    /// faster in cover and near a calm sergeant, and drains when a man is alone.</summary>
+    /// <summary>Suppression fades once the shooting stops. Nerve slowly recovers in safety, faster in cover and
+    /// near a calm sergeant, and drains when a man is alone. Then his tolerance and the danger he is in are worked
+    /// out, and compared (docs/systems/risk-tolerance.md).</summary>
     private void UpdateMorale(Soldier s)
     {
         var mr = Rules.Morale;
@@ -16,29 +17,72 @@ public sealed partial class Battle
         if (s.UnderFire(Time, Rules.Ai.UnderFireWindow)) s.TimeUnderFire += Dt;
         if (s.InCover) s.TimeInCover += Dt;
 
+        bool alone = !HasFriendNear(s, mr.AloneRadius);
         if (s.Suppression < mr.QuietSuppression)
         {
             float rate = mr.RecoverPerSecond;
             if (s.LastProtection >= 0.5f) rate += mr.RecoverInCoverPerSecond;
-            var leader = s.Group.Leader;
-            if (leader != null && leader != s && leader.IsEffective &&
-                Vector2.DistanceSquared(leader.Position, s.Position) < mr.LeaderRadius * mr.LeaderRadius)
-                rate += mr.RecoverLeaderNearbyPerSecond;
-            s.Morale += rate * Dt;
+            if (s.LeaderNear) rate += mr.RecoverLeaderNearbyPerSecond;
+            s.Nerve += rate * Dt;
         }
 
-        if (!HasFriendNear(s, mr.AloneRadius)) s.Morale -= mr.AloneDrainPerSecond * Dt;
+        if (alone) s.Nerve -= mr.AloneDrainPerSecond * Dt;
         // An enemy tank close by, and nothing in your hands that can stop it.
+        bool tankFear = false;
         if (!s.Weapon.CanHurtArmour)
             foreach (var e in s.VisibleEnemies)
                 if (e.IsTank && e.IsActive && Vector2.DistanceSquared(e.Position, s.Position) < mr.TankFearRange * mr.TankFearRange)
                 {
-                    s.Morale -= mr.TankFearPerSecond * Dt * (s.LastProtection >= 0.5f ? 0.5f : 1f); // less so in good cover
+                    s.Nerve -= mr.TankFearPerSecond * Dt * (s.LastProtection >= 0.5f ? 0.5f : 1f); // less so in good cover
+                    tankFear = true;
                     break;
                 }
-        if (s.Magazine == 0 && s.SpareMagazines == 0 && s.ReloadTimer <= 0f) s.Morale -= mr.NoAmmoDrainPerSecond * Dt;
-        s.Morale = Math.Clamp(s.Morale, 0f, s.StartMorale);
+        bool noAmmo = s.Magazine == 0 && s.SpareMagazines == 0 && s.ReloadTimer <= 0f;
+        if (noAmmo) s.Nerve -= mr.NoAmmoDrainPerSecond * Dt;
+        s.Nerve = Math.Clamp(s.Nerve, 0f, s.Bravery);
+
+        s.Tolerance = ToleranceOf(s, noAmmo);
+        s.Danger = DangerOf(s, alone, tankFear);
         UpdateMoraleState(s);
+    }
+
+    /// <summary>How much danger he will take: his nerve, plus a leader nearby, less his squad's losses and
+    /// running out of ammunition.</summary>
+    internal float ToleranceOf(Soldier s, bool noAmmo)
+    {
+        var rr = Rules.Risk;
+        float t = s.Nerve;
+        if (s.LeaderNear) t += rr.LeaderNearby;
+        t -= rr.SquadLosses * s.Group.LossShare;
+        if (noAmmo) t -= rr.NoAmmo;
+        return MathF.Max(1f, t);
+    }
+
+    /// <summary>How much danger he is in: the fire on him (less what his cover facing it stops, more if it comes
+    /// from the flank or behind or from a shooter nobody knew about, less if he is hidden in woods or crops), plus a known enemy close by, being alone, and an enemy tank he can't fight.</summary>
+    internal float DangerOf(Soldier s, bool alone, bool tankFear)
+    {
+        var rr = Rules.Risk;
+        float cover = Math.Clamp(s.LastProtection, 0f, 1f);
+        float fire = s.Suppression * rr.FireWeight * (1f - rr.CoverEase * cover);
+        if (fire > 0f && s.UnderFire(Time, Rules.Ai.UnderFireWindow))
+        {
+            var front = s.Group.Front ?? s.Group.Facing;
+            var from = s.LastShotFrom - s.Position;
+            if (from.LengthSquared() > 1f && front.LengthSquared() > 0.01f)
+            {
+                float cos = Vector2.Dot(Vector2.Normalize(from), Vector2.Normalize(front));
+                if (cos < MathF.Cos(rr.FlankAngle * MathF.PI / 180f)) fire *= rr.FlankFactor;
+            }
+            if (Time < s.SurprisedUntil) fire *= rr.SurpriseFactor;
+        }
+        if (s.Concealed) fire *= rr.ConcealedFactor;
+        float d = fire;
+        if (s.ThreatDistance < rr.CloseRange)
+            d += rr.CloseDanger * (1f - s.ThreatDistance / rr.CloseRange) * (1f - 0.5f * cover);
+        if (alone) d += rr.AloneDanger;
+        if (tankFear) d += rr.TankDanger * (cover >= 0.5f ? 0.5f : 1f);
+        return d;
     }
 
     private bool HasFriendNear(Soldier s, float radius) => Hash.AnyNear(s.Side, s.Position, radius, s);
@@ -52,14 +96,14 @@ public sealed partial class Battle
         {
             // A man whose whole squad has broken rallies with it (see Battle.Cohesion.cs), not on his own.
             if (s.Group.HasBroken && s.Group.HasCohesion) return;
-            if (s.Morale <= mr.RallyAbove || NearestKnownEnemy(s) < mr.RallySafeDistance) return;
+            if (s.Nerve <= mr.RallyAbove || NearestKnownEnemy(s) < mr.RallySafeDistance) return;
             next = Classify(s);
             Note(s, "rallies");
         }
-        else if (s.Morale < mr.BrokenBelow)
+        else if (s.Nerve < mr.BrokenBelow)
         {
             next = MoraleState.Broken;
-            Note(s, $"breaks and runs (morale {s.Morale:0})");
+            Note(s, $"breaks and runs (nerve {s.Nerve:0})");
         }
         else next = Classify(s);
 
@@ -68,11 +112,17 @@ public sealed partial class Battle
         if (next == MoraleState.Broken) s.NextThink = Time; // react now
     }
 
+    /// <summary>Danger against tolerance. Past his tolerance he is pinned (staying alive beats orders) and stays so
+    /// until danger drops under resumeRatio x tolerance, so he doesn't flick in and out of it. Fire heavy enough that
+    /// nobody can lift his head (morale.suppressionNoFire) pins any man.</summary>
     private MoraleState Classify(Soldier s)
     {
-        var mr = Rules.Morale;
-        if (s.Morale < mr.PinnedBelow || s.Suppression >= mr.SuppressionPinned) return MoraleState.Pinned;
-        if (s.Morale < mr.ShakenBelow || s.Suppression >= mr.SuppressionShaken) return MoraleState.Shaken;
+        var rr = Rules.Risk;
+        float ratio = s.Danger / MathF.Max(1f, s.Tolerance);
+        if (ratio > 1f || (s.MoraleState == MoraleState.Pinned && ratio > rr.ResumeRatio)) return MoraleState.Pinned;
+        // So much fire that nobody can lift his head, however brave: physically pinned.
+        if (s.Suppression >= Rules.Morale.SuppressionNoFire) return MoraleState.Pinned;
+        if (ratio > rr.ShakenRatio || s.Nerve < Rules.Morale.ShakenBelow) return MoraleState.Shaken;
         return MoraleState.Steady;
     }
 

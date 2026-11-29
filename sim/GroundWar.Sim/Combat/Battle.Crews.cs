@@ -39,11 +39,11 @@ public sealed partial class Battle
         for (int i = 0; i < Math.Min(v.Crew, CrewOrder.Length); i++)
         {
             var sr = Rules.Soldier;
-            float morale = Rng.Range(sr.MoraleMin, sr.MoraleMax);
+            float morale = Math.Clamp(sr.BraveryMean + sr.BraverySpread * Rng.Bell(), sr.BraveryMin, sr.BraveryMax);
             var m = new Soldier
             {
                 Id = _soldiers.Count, Side = tank.Side, Group = crews, Weapon = rifle, Skill = Rng.Range(sr.SkillMin, sr.SkillMax),
-                StartMorale = morale, Morale = morale, Position = tank.Position, Facing = tank.Facing, Status = SoldierStatus.Mounted,
+                Bravery = morale, Nerve = morale, Position = tank.Position, Facing = tank.Facing, Status = SoldierStatus.Mounted,
                 Magazine = rifle.MagazineSize, SpareMagazines = 1, CrewRole = CrewOrder[i], CrewOf = tank,
                 NextThink = float.MaxValue, NextPerceive = float.MaxValue,
             };
@@ -138,7 +138,7 @@ public sealed partial class Battle
             m.GotOut = true;
             m.Status = SoldierStatus.Active;
             m.Position = Map.Nav.NearestWalkable(Map.Clamp(tank.Position + new Vector2(Rng.Range(-3f, 3f), Rng.Range(-3f, 3f)), 2f));
-            m.Morale = MathF.Min(m.Morale, Rules.Morale.ShakenBelow);
+            m.Nerve = MathF.Min(m.Nerve, Rules.Morale.ShakenBelow);
             m.Suppression = MathF.Max(m.Suppression, Rules.Morale.SuppressionPinned);
             m.LastSuppressedTime = Time;
             m.Task = TaskMode.Hold;

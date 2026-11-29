@@ -181,7 +181,7 @@ public partial class SoldierCrowd : Node3D
                 Put(_barBuf, r, new Transform3D(Basis.Identity, pos + new Vector3(0, pose.BarHeight, 0)));
                 var mc = MoraleColor(s.MoraleState);
                 _barBuf[r + 12] = mc.R; _barBuf[r + 13] = mc.G; _barBuf[r + 14] = mc.B; _barBuf[r + 15] = 1f;
-                _barBuf[r + 16] = s.Morale / 100f;
+                _barBuf[r + 16] = s.Nerve / 100f;
                 _barBuf[r + 17] = s.Suppression / 100f;
                 _barBuf[r + 18] = 0f;
                 _barBuf[r + 19] = 0f;
@@ -244,7 +244,7 @@ public partial class SoldierCrowd : Node3D
                 Put(_barBuf, r, new Transform3D(Basis.Identity, pos + new Vector3(0, ModelBarHeight[pose], 0)));
                 var mc = MoraleColor(s.MoraleState);
                 _barBuf[r + 12] = mc.R; _barBuf[r + 13] = mc.G; _barBuf[r + 14] = mc.B; _barBuf[r + 15] = 1f;
-                _barBuf[r + 16] = s.Morale / 100f;
+                _barBuf[r + 16] = s.Nerve / 100f;
                 _barBuf[r + 17] = s.Suppression / 100f;
                 _barBuf[r + 18] = 0f;
                 _barBuf[r + 19] = 0f;

@@ -63,7 +63,7 @@ public class SquadTests
     public void AttackingSquadFlanksAndTwoSquadsCanTakeThePosition()
     {
         int blueWins = 0, flanks = 0, coveringFire = 0;
-        for (ulong seed = 1; seed <= 6; seed++)
+        for (ulong seed = 1; seed <= 20; seed++)
         {
             var battle = SquadAttack(seed);
             var result = battle.RunToEnd();
@@ -71,22 +71,31 @@ public class SquadTests
             if (battle.Log.Entries.Any(e => e.Text.Contains("rifle team flanks"))) flanks++;
             if (battle.Log.Entries.Any(e => e.Text.Contains("covering fire"))) coveringFire++;
         }
-        Assert.True(flanks >= 3, $"only {flanks}/6 battles had a flank");
-        Assert.True(coveringFire >= 3, $"only {coveringFire}/6 battles had area fire");
+        Assert.True(flanks >= 10, $"only {flanks}/20 battles had a flank");
+        Assert.True(coveringFire >= 10, $"only {coveringFire}/20 battles had area fire");
         // Since squads got a nerve of their own (step 3 of the core AI rework) an attack over open ground against
-        // a wall and a hidden machine gun stalls about as often as it gets in, which is as it should be.
-        Assert.True(blueWins >= 2, $"Blue took the position in only {blueWins}/6 battles");
+        // a wall and a hidden machine gun stalls about as often as it gets in, which is as it should be. With risk
+        // tolerance (men fall back to cover rather than walk into fire) it gets in about one time in three over a
+        // hundred battles (the realism suite); the first 20 seeds run a little below that, hence the low bar.
+        Assert.True(blueWins >= 4, $"Blue took the position in only {blueWins}/20 battles");
     }
 
     [Fact]
     public void SuppressingSquadGoesToItsSupportPosition()
     {
-        var battle = SquadAttack(4);
-        var support = battle.Groups.First(g => g.OriginalOrder == GroupOrder.Suppress);
-        float start = System.Numerics.Vector2.Distance(support.Centroid, support.SupportPosition!.Value);
-        for (int i = 0; i < 3000 && support.Tactic != Tactic.Suppress; i++) battle.Step();
-        float now = System.Numerics.Vector2.Distance(support.Centroid, support.SupportPosition!.Value);
-        Assert.True(now < start * 0.5f, $"support squad still {now:0} m from its position (started {start:0} m)");
+        // Under fire on the way, a squad may be pinned or broken before it gets there (since soldiers have a risk
+        // tolerance, docs/systems/risk-tolerance.md), so this looks across a dozen battles rather than one seed.
+        int arrived = 0;
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var battle = SquadAttack(seed);
+            var support = battle.Groups.First(g => g.OriginalOrder == GroupOrder.Suppress);
+            float start = System.Numerics.Vector2.Distance(support.Centroid, support.SupportPosition!.Value);
+            for (int i = 0; i < 3000 && support.Tactic != Tactic.Suppress; i++) battle.Step();
+            float now = System.Numerics.Vector2.Distance(support.Centroid, support.SupportPosition!.Value);
+            if (now < start * 0.5f) arrived++;
+        }
+        Assert.True(arrived >= 6, $"the support squad reached its position in only {arrived}/12 battles");
     }
 }
 

@@ -90,9 +90,19 @@ public class CohesionTests
     [Fact]
     public void AWaveringAttackerGivesUpAndGoesInAgainOnceSteady()
     {
-        var b = Load("drill_mg");
-        var g = Squad(b, Side.Blue);
-        Run(b, 60);
+        // Take the first battle where the squad has lost nobody by the minute mark: with men hit, the most
+        // cohesion it can get back is capped (CohesionCeiling) and it may never be steady again, which is right
+        // but not what this test is about.
+        Battle b = null!;
+        Group g = null!;
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            b = Load("drill_mg", seed);
+            g = Squad(b, Side.Blue);
+            Run(b, 60);
+            if (g.Members.All(m => m.IsActive)) break;
+        }
+        Assert.True(g.Members.All(m => m.IsActive), "no battle where the squad was unhurt after a minute");
         RemoveSide(b, Side.Red);
         g.Cohesion = 30f;
         Run(b, 3);

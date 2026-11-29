@@ -4,7 +4,7 @@ using GroundWar.Sim.Units;
 
 namespace GroundWar.Sim;
 
-/// <summary>Squad cohesion: the squad's nerve as a unit. Each man still has his own morale (Battle.Morale.cs);
+/// <summary>Squad cohesion: the squad's nerve as a unit. Each man still has his own morale (Battle.Nerve.cs);
 /// this is what makes a squad go to ground, give up an attack, fall back or break TOGETHER, and rally together
 /// afterwards. See docs/systems/morale-and-suppression.md.</summary>
 public sealed partial class Battle
@@ -173,7 +173,7 @@ public sealed partial class Battle
             if (Time - g.FlankedSince > 60f)
             {
                 g.Cohesion -= co.FlankedShock;
-                foreach (var m in g.Members) if (m.IsActive) m.Morale -= co.FlankedMoraleShock;
+                foreach (var m in g.Members) if (m.IsActive) m.Nerve -= co.FlankedMoraleShock;
                 Note(g, $"{g.Name}: fire from the flank!", LogKind.Key);
             }
             g.FlankedSince = Time;
@@ -232,7 +232,7 @@ public sealed partial class Battle
         foreach (var m in g.Members)
         {
             if (!m.IsActive) continue;
-            m.Morale = MathF.Min(m.Morale, Rules.Morale.BrokenBelow - 3f);
+            m.Nerve = MathF.Min(m.Nerve, Rules.Morale.BrokenBelow - 3f);
             if (m.MoraleState != MoraleState.Broken)
             {
                 m.MoraleState = MoraleState.Broken;
@@ -278,7 +278,7 @@ public sealed partial class Battle
         foreach (var m in g.Members)
         {
             if (!m.IsActive) continue;
-            m.Morale = MathF.Max(m.Morale, Rules.Morale.RallyAbove + 2f);
+            m.Nerve = MathF.Max(m.Nerve, Rules.Morale.RallyAbove + 2f);
             m.Suppression = 0f;
             m.MoraleState = MoraleState.Shaken;
             m.NextThink = Time;

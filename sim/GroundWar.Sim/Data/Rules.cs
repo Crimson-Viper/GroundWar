@@ -9,6 +9,7 @@ public sealed class Rules
     public PerceptionRules Perception { get; set; } = new();
     public CombatRules Combat { get; set; } = new();
     public MoraleRules Morale { get; set; } = new();
+    public RiskRules Risk { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -84,9 +85,13 @@ public sealed class SoldierRules
     public float CraterSpeedFactor { get; set; } = 0.7f;
     public float SkillMin { get; set; } = 0.8f;
     public float SkillMax { get; set; } = 1.2f;
-    public float MoraleMin { get; set; } = 60f;
-    public float MoraleMax { get; set; } = 85f;
-    public float LeaderMoraleBonus { get; set; } = 10f;
+    /// <summary>Built-in bravery: each man's is drawn around the mean with this spread (a rough bell curve),
+    /// then kept between the min and max. See docs/systems/risk-tolerance.md.</summary>
+    public float BraveryMean { get; set; } = 72f;
+    public float BraverySpread { get; set; } = 9f;
+    public float BraveryMin { get; set; } = 40f;
+    public float BraveryMax { get; set; } = 95f;
+    public float LeaderBraveryBonus { get; set; } = 10f;
     public float KillChanceOnHit { get; set; } = 0.45f;
 }
 
@@ -161,6 +166,55 @@ public sealed class MoraleRules
     public float AloneRadius { get; set; } = 15f;
     public float NoAmmoDrainPerSecond { get; set; } = 0.5f;
     public float QuietSuppression { get; set; } = 10f;
+}
+
+/// <summary>Risk tolerance and danger: when self-preservation takes over from orders.
+/// See docs/systems/risk-tolerance.md.</summary>
+public sealed class RiskRules
+{
+    // Tolerance = nerve + leader nearby - squad losses - out of ammunition.
+    /// <summary>Added while his own unhurt sergeant or his company's officer is within LeaderRadius.</summary>
+    public float LeaderNearby { get; set; } = 8f;
+    public float LeaderRadius { get; set; } = 30f;
+    /// <summary>Taken off for the whole squad gone (scaled by the share of the squad killed, wounded or run).</summary>
+    public float SquadLosses { get; set; } = 30f;
+    public float NoAmmo { get; set; } = 15f;
+
+    // Danger = fire (suppression, less what his cover stops, more from the flank) + enemy close + alone + tank.
+    /// <summary>Danger per point of suppression (the fire on him), before cover and direction.</summary>
+    public float FireWeight { get; set; } = 1.3f;
+    /// <summary>Share of the fire danger that good cover facing the fire takes away (at 100% protection).</summary>
+    public float CoverEase { get; set; } = 0.5f;
+    /// <summary>Fire from more than FlankAngle degrees off the squad's front counts this much more.</summary>
+    public float FlankFactor { get; set; } = 1.3f;
+    public float FlankAngle { get; set; } = 70f;
+    /// <summary>Fire from a shooter his squad didn't know about counts this much more, for SurpriseTime seconds.</summary>
+    public float SurpriseFactor { get; set; } = 2f;
+    public float SurpriseTime { get; set; } = 4f;
+    /// <summary>Hidden in woods or standing crops, fire frightens him this much (he believes he can't be seen).</summary>
+    public float ConcealedFactor { get; set; } = 0.75f;
+    /// <summary>A known enemy this close adds up to CloseDanger (scaled by how close, halved in good cover).</summary>
+    public float CloseRange { get; set; } = 60f;
+    public float CloseDanger { get; set; } = 25f;
+    public float AloneDanger { get; set; } = 8f;
+    /// <summary>An enemy tank he can see inside morale.tankFearRange and has nothing to hurt it with.</summary>
+    public float TankDanger { get; set; } = 25f;
+
+    // When danger passes tolerance he is "pinned" (survival mode). He goes back to his orders once danger falls
+    // below ResumeRatio x tolerance. Over ShakenRatio he is shaken; over HeadsDownRatio he won't even shoot back.
+    public float ShakenRatio { get; set; } = 0.6f;
+    public float ResumeRatio { get; set; } = 0.8f;
+    public float HeadsDownRatio { get; set; } = 1.4f;
+    /// <summary>An assaulting man keeps going until danger is this many times his tolerance.</summary>
+    public float AssaultRatio { get; set; } = 1.4f;
+
+    // The survival reaction, chosen from where he is.
+    /// <summary>Cover here at least this good against the fire: go to ground where he is.</summary>
+    public float GoodCover { get; set; } = 0.5f;
+    /// <summary>Better cover within this many metres: crawl to it.</summary>
+    public float CrawlRadius { get; set; } = 8f;
+    /// <summary>Otherwise cover up to this far away that isn't closer to the enemy: run back to it.</summary>
+    public float FallBackRadius { get; set; } = 40f;
 }
 
 /// <summary>The squad's nerve as a unit. See docs/systems/morale-and-suppression.md ("Squad cohesion").</summary>

@@ -21,6 +21,7 @@ public sealed class SoldierBrain
 
     private Data.AiRules Ai => _b.Rules.Ai;
     private Data.MoraleRules Mr => _b.Rules.Morale;
+    private Data.RiskRules Rr => _b.Rules.Risk;
 
     private enum Option { Idle, TakeCover, CrawlToCover, Engage, AreaFire, FollowOrders, HugCover, Dig }
 
@@ -29,6 +30,12 @@ public sealed class SoldierBrain
         bool realThreats = GatherThreats(s);
         float curProt = Protection(s.Position);
         s.LastProtection = realThreats ? curProt : 0f;
+        s.ThreatDistance = float.MaxValue;
+        if (realThreats)
+            foreach (var t in _threats) s.ThreatDistance = MathF.Min(s.ThreatDistance, Vector2.Distance(t, s.Position));
+        s.LeaderNear = LeaderNearby(s);
+        var ground = _b.Map.Terrain.KindAt(s.Position);
+        s.Concealed = ground == GroundKind.Woods || ground == GroundKind.Crops;
 
         if (s.MoraleState == MoraleState.Broken) { Flee(s); return; }
 
@@ -46,6 +53,9 @@ public sealed class SoldierBrain
                 return;
             if (s.Action == SoldierAction.Flee) { _b.StopMoving(s); }
         }
+
+        // Danger past his tolerance: staying alive beats his orders (docs/systems/risk-tolerance.md).
+        if (InSurvivalMode(s)) { Survive(s, curProt, realThreats); return; }
 
         bool holding = IsHolding(s);
         bool farFromTask = Vector2.Distance(s.Position, s.TaskPosition) > s.TaskRadius + 1.5f;
@@ -133,8 +143,84 @@ public sealed class SoldierBrain
     private bool CanFollowMove(Soldier s)
     {
         if (s.TaskAssault)
-            return s.MoraleState != MoraleState.Broken && s.Suppression < Mr.SuppressionNoFire;
-        return (s.MoraleState == MoraleState.Steady || s.MoraleState == MoraleState.Shaken) && s.Suppression < Mr.SuppressionPinned;
+            return s.MoraleState != MoraleState.Broken && s.Suppression < Mr.SuppressionNoFire && !InSurvivalMode(s);
+        return s.MoraleState == MoraleState.Steady || s.MoraleState == MoraleState.Shaken;
+    }
+
+    /// <summary>Pinned (danger past tolerance), unless he is in an assault and not yet far past it: a man rushing
+    /// the enemy position is committed and keeps going a little longer.</summary>
+    private bool InSurvivalMode(Soldier s) =>
+        s.MoraleState == MoraleState.Pinned && !(s.TaskAssault && s.Danger < s.Tolerance * Rr.AssaultRatio);
+
+    /// <summary>His own sergeant, or his company's officer (the company HQ's leader), within risk.leaderRadius.</summary>
+    private bool LeaderNearby(Soldier s)
+    {
+        float r2 = Rr.LeaderRadius * Rr.LeaderRadius;
+        var l = s.Group.Leader;
+        if (l != null && l != s && l.IsEffective && Vector2.DistanceSquared(l.Position, s.Position) < r2) return true;
+        var officer = s.Group.Company?.HqGroup.Leader;
+        return officer != null && officer != s && officer.IsEffective && Vector2.DistanceSquared(officer.Position, s.Position) < r2;
+    }
+
+    /// <summary>Self-preservation has taken over. What he does depends on where he is: in good cover facing the
+    /// fire he goes to ground there (and shoots back if it isn't too hot); better cover a few metres off, he crawls
+    /// to it; otherwise he runs back to cover behind him, giving up ground; with nowhere to go he freezes flat.</summary>
+    private void Survive(Soldier s, float curProt, bool realThreats)
+    {
+        if (s.IsMoving && s.Action == SoldierAction.TakeCover) return;
+        bool headsDown = s.Danger > s.Tolerance * Rr.HeadsDownRatio || s.Suppression >= Mr.SuppressionNoFire;
+        bool canShoot = !headsDown && s.Target != null && (s.Magazine > 0 || s.SpareMagazines > 0);
+
+        if (curProt >= Rr.GoodCover)
+        {
+            if (canShoot) { Execute(s, Option.Engage, null, default, null, curProt, realThreats); s.Thought += " from cover, staying put"; return; }
+            GoToGround(s, $"Going to ground in good cover (danger {s.Danger:0} > nerve {s.Tolerance:0})");
+            return;
+        }
+        var near = FindCover(s, s.Position, Rr.CrawlRadius);
+        if (near != null && Protection(near.Position) - curProt > 0.25f && Claim(s, near) && _b.SetMove(s, near.Position, MoveMode.Crawl))
+        {
+            SetAction(s, SoldierAction.TakeCover, $"Too hot: crawling to {Describe(near)} {Vector2.Distance(s.Position, near.Position):0} m away");
+            return;
+        }
+        var back = FindFallBackCover(s, curProt);
+        if (back != null && Claim(s, back) && _b.SetMove(s, back.Position, MoveMode.Run))
+        {
+            SetAction(s, SoldierAction.TakeCover, $"Too hot: falling back to {Describe(back)} {Vector2.Distance(s.Position, back.Position):0} m behind him");
+            return;
+        }
+        if (canShoot) { Execute(s, Option.Engage, null, default, null, curProt, realThreats); s.Stance = Stance.Prone; s.Thought += ", flat in the open"; return; }
+        GoToGround(s, "Frozen flat: no cover within reach");
+    }
+
+    private void GoToGround(Soldier s, string why)
+    {
+        _b.StopMoving(s);
+        s.AreaTarget = null;
+        s.Stance = Stance.Prone;
+        if (_threats.Count > 0) s.Facing = Geo.SafeNormalize(_threats[0] - s.Position, s.Facing);
+        SetAction(s, SoldierAction.HugCover, why);
+    }
+
+    /// <summary>The best cover within reach that is no nearer the enemy than he is now and clearly better than
+    /// where he stands. This is the "fall back to the cover behind me" of the spec.</summary>
+    private CoverPoint? FindFallBackCover(Soldier s, float curProt)
+    {
+        CoverPoint? best = null;
+        float bestScore = float.MinValue;
+        float r = Rr.FallBackRadius;
+        float nearestThreat = _threats.Min(t => Vector2.Distance(t, s.Position));
+        foreach (var c in _b.Map.CoverNear(s.Position, r))
+        {
+            if (c.ClaimedBy != -1 && c.ClaimedBy != s.Id) continue;
+            float threatDist = _threats.Min(t => Vector2.Distance(t, c.Position));
+            if (threatDist < nearestThreat - 1f) continue; // not towards the enemy
+            float gain = Protection(c.Position) - curProt;
+            if (gain < 0.3f) continue;
+            float score = gain - Vector2.Distance(s.Position, c.Position) / r * 0.4f + (c.CanFire ? 0.1f : 0f);
+            if (score > bestScore) { bestScore = score; best = c; }
+        }
+        return best;
     }
 
     private bool AreaFireOk(Soldier s, Vector2 area)

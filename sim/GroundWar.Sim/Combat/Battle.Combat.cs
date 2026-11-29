@@ -180,7 +180,7 @@ public sealed partial class Battle
         AddSuppression(u, shooter.Weapon.Suppression * falloff * shield, shooter);
     }
 
-    private void AddSuppression(Soldier u, float amount, Soldier shooter)
+    internal void AddSuppression(Soldier u, float amount, Soldier shooter)
     {
         if (amount <= 0f || u.IsTank) return; // a tank crew isn't pinned by rifle fire
         var mr = Rules.Morale;
@@ -188,7 +188,8 @@ public sealed partial class Battle
         u.LastSuppressedTime = Time;
         u.LastShotAtTime = Time;
         u.LastShotFrom = shooter.Position;
-        u.Morale -= amount * mr.NearMissMoralePerSuppression;
+        if (u.Group.Knowledge.Get(shooter.Id) == null) u.SurprisedUntil = Time + Rules.Risk.SurpriseTime;
+        u.Nerve -= amount * mr.NearMissMoralePerSuppression;
     }
 
     private void ApplyHit(Soldier t, Soldier shooter)
@@ -213,17 +214,17 @@ public sealed partial class Battle
         {
             if (f == t || !f.IsActive) continue;
             float d = Vector2.Distance(f.Position, t.Position);
-            f.Morale -= (killed ? mr.FriendKilled : mr.FriendWounded) * (1f - 0.5f * d / mr.FriendRadius);
+            f.Nerve -= (killed ? mr.FriendKilled : mr.FriendWounded) * (1f - 0.5f * d / mr.FriendRadius);
         }
         if (t.IsLeader && Time - t.Group.LeaderLostTime > mr.LeaderShockWindow)
         {
             t.Group.LeaderLostTime = Time;
             foreach (var f in t.Group.Members)
-                if (f.IsActive && f != t) f.Morale -= mr.LeaderKilled;
+                if (f.IsActive && f != t) f.Nerve -= mr.LeaderKilled;
         }
         foreach (var f in shooter.Group.Members)
             if (f.IsActive && Vector2.DistanceSquared(f.Position, t.Position) < 150f * 150f)
-                f.Morale = MathF.Min(f.StartMorale, f.Morale + mr.EnemyDownSeen);
+                f.Nerve = MathF.Min(f.Bravery, f.Nerve + mr.EnemyDownSeen);
     }
 
     internal void ReleaseCover(Soldier s)

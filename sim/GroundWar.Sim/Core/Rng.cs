@@ -24,6 +24,15 @@ public sealed class Rng
 
     public bool Chance(float p) => NextFloat() < p;
 
+    /// <summary>Bell-curve value with mean 0 and standard deviation 1 from a single draw (a logistic curve, close to
+    /// normal but with slightly fatter tails). Uses one number from the stream, so adding it in place of a
+    /// <see cref="Range"/> call leaves every later draw unchanged.</summary>
+    public float Bell()
+    {
+        float u = Math.Clamp(NextFloat(), 1e-4f, 1f - 1e-4f);
+        return 0.5513f * MathF.Log(u / (1f - u));
+    }
+
     /// <summary>Roughly normal value with mean 0 and standard deviation 1 (sum of uniforms).</summary>
     public float Gaussian()
     {
