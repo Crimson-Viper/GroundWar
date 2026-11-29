@@ -17,85 +17,11 @@ public sealed partial class BattalionCommander
 {
     private Data.StrengthRules Sr => _b.Rules.Strength;
 
-    /// <summary>Fold the latest sightings into his enemy groups, and let old groups fade.</summary>
+    /// <summary>Fold the latest sightings into his enemy groups, and let old groups fade (see <see cref="EnemyPicture"/>).</summary>
     internal void UpdateEnemyGroups(Battalion bn)
     {
-        // Cluster the fresh sightings: anyone within merge range of a cluster joins it.
-        var clusters = new List<(Vector2 Sum, int N, float Strength, int Mgs, int Tanks, float Seen, bool Sure)>();
-        foreach (var k in Recent(bn))
-        {
-            var s = _b.GetSoldier(k.EnemyId);
-            bool tank = s is { IsTank: true };
-            float weight = tank ? Sr.TankWeight : k.IsMachineGun ? Sr.MachineGunWeight : 1f;
-            int best = -1;
-            float bestD = Sr.GroupMerge * Sr.GroupMerge;
-            for (int i = 0; i < clusters.Count; i++)
-            {
-                float d = Vector2.DistanceSquared(clusters[i].Sum / clusters[i].N, k.LastPosition);
-                if (d <= bestD) { bestD = d; best = i; }
-            }
-            bool sure = k.Confidence >= Sr.ConfirmedConfidence;
-            if (best < 0) clusters.Add((k.LastPosition, 1, weight, k.IsMachineGun ? 1 : 0, tank ? 1 : 0, k.LastSeen, sure));
-            else
-            {
-                var c = clusters[best];
-                clusters[best] = (c.Sum + k.LastPosition, c.N + 1, c.Strength + weight, c.Mgs + (k.IsMachineGun ? 1 : 0), c.Tanks + (tank ? 1 : 0), MathF.Max(c.Seen, k.LastSeen), c.Sure || sure);
-            }
-        }
-        // Each cluster updates the group it overlaps (the newest word replaces the old estimate), or starts one.
-        foreach (var c in clusters)
-        {
-            var centre = c.Sum / c.N;
-            var g = bn.EnemyGroups.Where(e => Vector2.Distance(e.Centre, centre) <= Sr.GroupMerge)
-                .OrderBy(e => Vector2.Distance(e.Centre, centre)).FirstOrDefault();
-            if (g == null) bn.EnemyGroups.Add(g = new EnemyGroup());
-            if (g.LastSeen > c.Seen) continue;
-            // Heard again where someone has already seen them: still confirmed, but only the sighting gives a strength.
-            if (!c.Sure && g.Confirmed && c.Seen - g.LastSeen < Sr.SameTime) { g.LastSeen = c.Seen; continue; }
-            g.Confirmed = c.Sure;
-            g.Centre = centre;
-            g.Men = c.N;
-            g.Mgs = c.Mgs;
-            g.Tanks = c.Tanks;
-            g.Strength = c.Strength;
-            g.LastSeen = c.Seen;
-        }
-        // Groups that now overlap merge; a group nobody has seen for a long time fades.
-        for (int i = 0; i < bn.EnemyGroups.Count; i++)
-            for (int j = bn.EnemyGroups.Count - 1; j > i; j--)
-            {
-                var a = bn.EnemyGroups[i];
-                var b = bn.EnemyGroups[j];
-                if (Vector2.Distance(a.Centre, b.Centre) > Sr.GroupMerge) continue;
-                // The fresher picture wins; the older one is folded in only if it was seen at about the same time.
-                var (keep, drop) = a.LastSeen >= b.LastSeen ? (a, b) : (b, a);
-                if (keep.LastSeen - drop.LastSeen < Sr.SameTime)
-                {
-                    keep.Centre = (keep.Centre * keep.Men + drop.Centre * drop.Men) / MathF.Max(1, keep.Men + drop.Men);
-                    keep.Men += drop.Men; keep.Mgs += drop.Mgs; keep.Tanks += drop.Tanks; keep.Strength += drop.Strength;
-                    keep.Confirmed |= drop.Confirmed;
-                }
-                bn.EnemyGroups[i] = keep;
-                bn.EnemyGroups.RemoveAt(j);
-            }
-        bn.EnemyGroups.RemoveAll(g => Time - g.LastSeen > Sr.GroupMemory);
-        // A spot his own men are standing at and looking at, with nothing reported there for a while, is empty.
-        for (int i = bn.EnemyGroups.Count - 1; i >= 0; i--)
-        {
-            var g = bn.EnemyGroups[i];
-            if (Time - g.LastSeen < Sr.ClearAfter || !SeenEmpty(bn, g.Centre)) continue;
-            bn.EnemyGroups.RemoveAt(i);
-            Say(bn, $"Nothing found where {(g.Confirmed ? "" : "he suspected ")}{g.Men} enemy {(g.Confirmed ? "were last seen" : "were heard")}{Near(bn, g.Centre)}: struck off the map.");
-        }
-    }
-
-    /// <summary>One of his own men is at the spot and can see it. (Own troops are always on his map.)</summary>
-    private bool SeenEmpty(Battalion bn, Vector2 at)
-    {
-        foreach (var s in _b.Hash.Near(bn.Side, at, Sr.ClearRadius))
-            if (s.IsEffective && !s.IsTank && Vector2.DistanceSquared(s.Position, at) <= Sr.ClearRadius * Sr.ClearRadius && !_b.Map.SightBlocked(s.Position, at))
-                return true;
-        return false;
+        EnemyPicture.Update(_b, bn.EnemyGroups, Recent(bn), bn.Side, g =>
+            Say(bn, $"Nothing found where {(g.Confirmed ? "" : "he suspected ")}{g.Men} enemy {(g.Confirmed ? "were last seen" : "were heard")}{Near(bn, g.Centre)}: struck off the map."));
     }
 
     private string Near(Battalion bn, Vector2 at)

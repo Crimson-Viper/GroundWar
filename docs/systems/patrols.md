@@ -80,8 +80,6 @@ and "struck off the map".
 BATTALION_RESULTS
 
 ## Not done yet
-- Company commanders keep their own picture without the suspected/confirmed split (they get it with the company
-  strength map).
 - Squads already weigh a heard contact at 0.3 against 1 for a sighting when they aim covering fire, and only ever
   fire aimed shots at men they see.
 - No patrols to places nobody knows anything about (reconnaissance ahead of an attack).

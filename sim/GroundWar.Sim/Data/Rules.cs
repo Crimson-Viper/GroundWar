@@ -702,6 +702,8 @@ public sealed class StrengthRules
     public float ConfirmedConfidence { get; set; } = 0.5f;
     /// <summary>A suspected group counts for this share of its estimated strength: he isn't sure it is there.</summary>
     public float SuspectedWeight { get; set; } = 0.5f;
+    /// <summary>A company commander counts a group he remembers but has no fresh report of at this share of its strength.</summary>
+    public float RememberedWeight { get; set; } = 0.6f;
     /// <summary>"Go and look": a confirmed group nobody has reported for this long (seconds) has faded and is worth a patrol.</summary>
     public float FadedAfter { get; set; } = 150f;
     /// <summary>Seconds between patrols he sends, and how far (metres) from the company sending it a patrol may go.</summary>
