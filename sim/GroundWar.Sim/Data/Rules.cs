@@ -14,6 +14,7 @@ public sealed class Rules
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
     public RouteRules Routes { get; set; } = new();
+    public DrillRules Drill { get; set; } = new();
     public CohesionRules Cohesion { get; set; } = new();
     public AiRules Ai { get; set; } = new();
     public SquadRules Squad { get; set; } = new();
@@ -120,6 +121,11 @@ public sealed class PerceptionRules
     public float FiringWindow { get; set; } = 3f;
     public float MovingMultiplier { get; set; } = 1.5f;
     public float ProneMultiplier { get; set; } = 0.5f;
+    /// <summary>A man lying still in woods, a hedge or crops, not firing, is far harder to pick out than the
+    /// concealment alone says: nothing moves to catch the eye.</summary>
+    public float StillHiddenMultiplier { get; set; } = 0.2f;
+    /// <summary>...and beyond this range he can't be seen at all.</summary>
+    public float StillHiddenRange { get; set; } = 60f;
     public float CoverMultiplier { get; set; } = 0.5f;
     public float ContactMemory { get; set; } = 30f;
     public float SharedContactWindow { get; set; } = 2f;
@@ -207,6 +213,10 @@ public sealed class FireDisciplineRules
 {
     /// <summary>A hidden squad holding ground opens fire when an enemy it can see comes this close.</summary>
     public float AmbushOpenRange { get; set; } = 100f;
+    /// <summary>...once they stop getting closer, or at once when they come this close.</summary>
+    public float AmbushPointBlank { get; set; } = 50f;
+    /// <summary>...or when it has stopped getting closer for this long (it halted short of the killing ground).</summary>
+    public float AmbushStallTime { get; set; } = 5f;
     /// <summary>Share of its men in concealment (woods, hedge, crops) for a squad to count as hidden.</summary>
     public float ConcealedShare { get; set; } = 0.5f;
     /// <summary>A spot counts as concealment when it cuts the chance of being seen to this or less.</summary>
@@ -537,4 +547,23 @@ public sealed class RouteRules
     public float WatchWeight { get; set; } = 3f;
     /// <summary>The squad counts a waypoint as reached when its middle is this close.</summary>
     public float WaypointReach { get; set; } = 15f;
+}
+
+/// <summary>Squad battle drill: reacting to an ambush. See docs/systems/squad-drill.md.</summary>
+public sealed class DrillRules
+{
+    /// <summary>A squad on the move fired on by an enemy this close (not the one on its objective) is ambushed.</summary>
+    public float AmbushRange { get; set; } = 150f;
+    /// <summary>An enemy this close to the squad's objective is the fight it came for, not an ambush.</summary>
+    public float ObjectiveClear { get; set; } = 60f;
+    /// <summary>Ambushed this close, a steady squad with enough men assaults straight through.</summary>
+    public float AssaultThroughRange { get; set; } = 40f;
+    /// <summary>...with at least this share of its men still fighting.</summary>
+    public float AssaultThroughStrength { get; set; } = 0.7f;
+    /// <summary>Otherwise it breaks contact to a spot about this far away, out of the ambushers' sight if it can.</summary>
+    public float BreakContactDistance { get; set; } = 80f;
+    /// <summary>It gives up getting clear after this long and carries on.</summary>
+    public float BreakContactTime { get; set; } = 60f;
+    /// <summary>After reacting to an ambush it won't react to another for this long (seconds).</summary>
+    public float AmbushCooldown { get; set; } = 90f;
 }

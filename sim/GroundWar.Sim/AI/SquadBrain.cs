@@ -32,9 +32,12 @@ public sealed partial class SquadBrain
         // The squad's nerve (Battle.Cohesion.cs) comes before its orders.
         if (g.HasCohesion && g.Order != GroupOrder.Hold)
         {
-            if (g.Nerve >= SquadNerve.Wavering) { GiveUp(g); return; }
-            if (g.Nerve == SquadNerve.Shaken && g.Order != GroupOrder.Suppress && GoToGround(g)) return;
+            if (g.Nerve >= SquadNerve.Wavering) { g.BreakContactTo = null; GiveUp(g); return; }
+            // Shaken while getting out of an ambush's killing ground: keep going (lying down in it is worse).
+            if (g.Nerve == SquadNerve.Shaken && g.Order != GroupOrder.Suppress && g.BreakContactTo == null && GoToGround(g)) return;
         }
+        // Squad drill: an ambush on the move (SquadBrain.Ambush.cs).
+        if (ReactToAmbush(g)) return;
 
         switch (g.Order)
         {

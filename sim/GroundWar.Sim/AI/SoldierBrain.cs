@@ -88,7 +88,9 @@ public sealed class SoldierBrain
 
         long ct = Core.Profile.Start();
         // 2. Get into better cover: around where the squad wants him, or right here if he's under fire on the move.
-        if ((realThreats || holding) && best != Option.CrawlToCover && !(s.TaskAssault && !holding))
+        // Lying in wait (an ambush, or holding fire): he keeps still. Moving gives the position away.
+        bool keepStill = s.Group.HoldingFire && !underFire;
+        if ((realThreats || holding) && best != Option.CrawlToCover && !(s.TaskAssault && !holding) && !keepStill)
         {
             bool local = !holding || underFire && farFromTask;
             var center = local ? s.Position : s.TaskPosition;
@@ -135,7 +137,8 @@ public sealed class SoldierBrain
         // 5. Told to hold, in position, nobody to shoot and nobody shooting at him: dig in.
         if (s.Task == TaskMode.Hold && s.Group.Order == GroupOrder.Hold && s.Group.Tactic == Tactic.Defend && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
             s.MoraleState is MoraleState.Steady or MoraleState.Shaken &&
-            _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !(s.InCover && s.Cover!.Kind == CoverKind.Foxhole))
+            _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !(s.InCover && s.Cover!.Kind == CoverKind.Foxhole) &&
+            !s.Group.HoldingFire) // lying in wait: no digging, no noise
             Consider(Option.Dig, 40f, SoldierAction.Dig);
 
         long et = Core.Profile.Start();
@@ -379,6 +382,8 @@ public sealed class SoldierBrain
     private void SetStationaryStance(Soldier s)
     {
         if (s.IsMoving) return;
+        // Lying in wait (holding fire for an ambush): keep low and still so the enemy walks in.
+        if (s.Group.HoldingFire && !s.UnderFire(_b.Time, Ai.UnderFireWindow)) { s.Stance = Stance.Prone; return; }
         bool threat = s.Group.Knowledge.Contacts.Any() || s.UnderFire(_b.Time, Ai.UnderFireWindow);
         if (!threat) s.Stance = s.InCover ? Stance.Crouched : Stance.Standing;
         else if (s.Suppression >= Mr.SuppressionPinned) s.Stance = Stance.Prone;

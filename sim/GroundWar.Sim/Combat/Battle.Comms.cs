@@ -330,6 +330,7 @@ public sealed partial class Battle
         if (o.Kind == OrderKind.FireMission) { TakeFireMission(g, WithMission(g, o)); return; }
         if (o.Kind == OrderKind.Attach) { Attach(g, o.AttachTo); return; }
         g.GaveUpOrder = null; // a new order replaces whatever the squad had given up
+        g.BreakContactTo = null;
         g.LastFallBack = -999f;
         switch (o.Kind)
         {

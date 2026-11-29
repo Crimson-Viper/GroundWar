@@ -16,6 +16,7 @@
     "baseSpotChance": 0.5, "farSpotChance": 0.04,
     "firingMultiplier": 4, "firingWindow": 3,
     "movingMultiplier": 1.5, "proneMultiplier": 0.5, "coverMultiplier": 0.5,
+    "stillHiddenMultiplier": 0.2, "stillHiddenRange": 60, // lying still and prone in woods, hedge or crops, not firing: unseen beyond 60 m
     "contactMemory": 30,         // seconds before an unseen enemy is forgotten
     "sharedContactWindow": 2,
     "muzzleFlashRevealChance": 0.35
@@ -69,7 +70,9 @@
   },
   // Holding fire: ambushes, rules of engagement, saving the last rounds (docs/systems/hearing-and-holding-fire.md).
   "fireDiscipline": {
-    "ambushOpenRange": 100,      // a hidden squad holding ground opens up when an enemy it sees comes this close
+    "ambushOpenRange": 100,      // a hidden squad holding ground opens up when an enemy it sees is this close and is past its closest point
+    "ambushPointBlank": 50,      // ...or at once at 50 m
+    "ambushStallTime": 5,        // "stopped closing" means getting further away, or no closer for 5 s
     "concealedShare": 0.5, "concealmentAtMost": 0.7, // half its men in woods, hedge or crops = hidden
     "spottedWindow": 10,         // ...unless the enemy has seen one of them in the last 10 s
     "resetQuietTime": 60,        // a sprung ambush is set again after a minute of quiet
@@ -86,6 +89,16 @@
     "maxWatchers": 16,           // ...at most 16 positions, one per 64 m sector, nearest first
     "watchRange": 800, "watchWeight": 3, // ground a known enemy can see within 800 m costs up to 4 times as much
     "waypointReach": 15          // a waypoint is reached when the squad's middle is within 15 m
+  },
+  // Squad battle drill: reacting to an ambush (docs/systems/squad-drill.md).
+  "drill": {
+    "ambushRange": 150,          // fired on while moving by an enemy this close (not on the objective) = ambushed
+    "objectiveClear": 60,        // an enemy within 60 m of the objective is the fight it came for
+    "assaultThroughRange": 40,   // ambushed this close, a steady squad with 70% of its men assaults through
+    "assaultThroughStrength": 0.7,
+    "breakContactDistance": 80,  // otherwise it bounds out of their sight, about 80 m
+    "breakContactTime": 60,      // ...giving up after a minute
+    "ambushCooldown": 90         // and doesn't react to another ambush for 90 s
   },
   // Standing habits with no new orders (docs/systems/standing-orders.md).
   "standing": {
