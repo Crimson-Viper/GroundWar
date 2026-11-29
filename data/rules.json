@@ -314,6 +314,21 @@
     "caveInAfter": 1800,         // ...and then this long before it caves in (no better than a shell crater)
     "checkInterval": 5, "manRadius": 1.2 // how often holes are checked; a man this close to one is in it
   },
+  "supply": {                    // depots, supply lines that can be cut, building supplies and rations: see docs/systems/supply.md
+    "enabled": true,
+    "checkInterval": 10,         // seconds between supply checks for each squad
+    "maxReach": 4000,            // a depot further than this (m) can't supply a squad
+    "cutRadius": 60,             // an enemy fighting man this close (m) to the line from depot to squad cuts it...
+    "frontGap": 80,              // ...except on the last stretch next to the squad (that's the enemy it is fighting)
+    "refillTime": 900,           // seconds for a full load at the depot itself...
+    "carrySpeed": 1.2,           // ...plus the carrying parties' walk there and back at this pace (m/s)
+    "storesLastFor": 7200,       // seconds a full load of building supplies lasts a squad keeping its holes up
+    "rationsLastFor": 14400,     // seconds a squad's full rations last with none coming in
+    "unsuppliedDecayTime": 7200, // a manned hole of a squad out of building supplies wears back to a scrape over this long
+    "hungryBelow": 0.5,          // rations below this share start to cap the company's readiness...
+    "starvedReadiness": 0.5,     // ...down to this with none left
+    "depotTakenRadius": 25       // enemy men this close to a depot, with none of its own, take it
+  },
   "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
     "enabled": true,
     "contactRange": 450,         // known enemy this close keeps a squad in Contact (full thinking)

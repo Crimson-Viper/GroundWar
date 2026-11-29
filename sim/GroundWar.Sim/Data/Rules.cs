@@ -29,6 +29,7 @@ public sealed class Rules
     public FatigueRules Fatigue { get; set; } = new();
     public ReadinessRules Readiness { get; set; } = new();
     public PositionRules Positions { get; set; } = new();
+    public SupplyRules Supply { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -845,4 +846,36 @@ public sealed class PositionRules
     public float CheckInterval { get; set; } = 5f;
     /// <summary>A man this close to a hole's centre (metres) is in it, and keeps it up.</summary>
     public float ManRadius { get; set; } = 1.2f;
+}
+
+/// <summary>The first piece of logistics: depots, supply reaching squads along a line that can be cut, and squads'
+/// building supplies and rations (Core AI spec, "Fortifications need supply" and "Supply caps readiness"). See
+/// docs/systems/supply.md.</summary>
+public sealed class SupplyRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>How often (seconds) each squad's supply is worked out.</summary>
+    public float CheckInterval { get; set; } = 10f;
+    /// <summary>A depot further than this (metres) from a squad can't supply it.</summary>
+    public float MaxReach { get; set; } = 4000f;
+    /// <summary>An enemy fighting man this close (metres) to the line from depot to squad cuts it.</summary>
+    public float CutRadius { get; set; } = 60f;
+    /// <summary>The last stretch of the line next to the squad (metres) that the enemy it is fighting doesn't cut.</summary>
+    public float FrontGap { get; set; } = 80f;
+    /// <summary>Seconds to bring a squad a full load at the depot itself, before the carry.</summary>
+    public float RefillTime { get; set; } = 900f;
+    /// <summary>Walking pace of the carrying parties (m/s), there and back: further from the depot, slower refill.</summary>
+    public float CarrySpeed { get; set; } = 1.2f;
+    /// <summary>Seconds a full load of building supplies lasts a squad keeping its holes up, with none coming in.</summary>
+    public float StoresLastFor { get; set; } = 7200f;
+    /// <summary>Seconds a squad's full rations last with none coming in.</summary>
+    public float RationsLastFor { get; set; } = 14400f;
+    /// <summary>A manned hole whose squad is out of building supplies loses its depth over this many seconds (down to a scrape).</summary>
+    public float UnsuppliedDecayTime { get; set; } = 7200f;
+    /// <summary>Rations below this share start to cap the company's readiness...</summary>
+    public float HungryBelow { get; set; } = 0.5f;
+    /// <summary>...down to this cap when the rations are gone.</summary>
+    public float StarvedReadiness { get; set; } = 0.5f;
+    /// <summary>Enemy fighting men this close (metres) to a depot, with none of its own side, take it.</summary>
+    public float DepotTakenRadius { get; set; } = 25f;
 }

@@ -240,6 +240,8 @@ public partial class Hud : CanvasLayer
                 t.AppendLine($"Nerve: {s.Nerve:0} / bravery {s.Bravery:0}");
                 t.AppendLine($"Suppression: {s.Suppression:0}");
                 t.AppendLine($"Tiredness: {s.Fatigue:0} (squad {s.Group.Fatigue:0}){(s.Group.Spent ? "  SPENT" : "")}");
+                if (battle.Depots.Count > 0 && !s.Group.IsVehicles)
+                    t.AppendLine($"Supply: {(s.Group.Supplied ? "" : "CUT OFF  ")}stores {100f * s.Group.Stores:0}%, rations {100f * s.Group.Rations:0}% ({s.Group.SupplyNote})");
                 t.AppendLine($"Action: {s.Action}");
                 t.AppendLine($"Thinking: {s.Thought}");
                 t.AppendLine($"Cover: {(s.InCover ? s.Cover!.Kind.ToString() : "none")}  protection {s.LastProtection * 100:0}%");

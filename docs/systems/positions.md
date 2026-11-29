@@ -34,9 +34,9 @@ has no depth left and is still empty, after another half hour (`positions.caveIn
 like a shell crater (0.6). A man told to hold who finds himself in a caved-in hole digs it out again (the full
 `ai.digTime`), and it is a scrape once more.
 
-**Supply.** The spec ties upkeep to the supply chain. There is no logistics yet, so for now a hole that someone is in
-is kept up for free. When supply exists, a held position cut off from building supplies should decay too: that hook
-belongs in `UpdatePositions`.
+**Supply.** A hole that someone is in is kept up only while his squad has building supplies (see
+[Supply](supply.md)). A squad that has run out can't deepen its holes, and the holes its men are in wear back to
+scrapes over two hours (`supply.unsuppliedDecayTime`), without caving in while they are manned.
 
 ## Where in the code
 - `sim/GroundWar.Sim/Combat/Battle.Positions.cs`: `Deepen`, `UpdatePositions`, `Manned`.
@@ -85,7 +85,6 @@ In the game, click a defender holding quiet ground: his thought reads "Deepening
   little faster than before, so the speed difference is run-to-run noise.
 
 ## Not done yet
-- **Supply.** Upkeep from the supply chain waits on the logistics work (see above).
 - **Trenches and wire.** The spec has foxholes become trenches and wire added over time. Here a hole only gets deeper.
 - **Shellfire.** A shell bursting on a hole doesn't yet knock it back.
 - **Drawing.** The game doesn't yet show how deep a hole is, or that it has caved in.

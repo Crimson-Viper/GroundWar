@@ -122,6 +122,16 @@ public sealed class SideDef
     public List<PhoneLineDef> PhoneLines { get; set; } = new();
     /// <summary>Guns off the map that this side's battalion HQ can call on.</summary>
     public ArtilleryDef? Artillery { get; set; }
+    /// <summary>Supply depots. With none listed, a side with an HQ has one at its HQ; a side with neither is never
+    /// short of supply (the older small scenarios). See docs/systems/supply.md.</summary>
+    public List<DepotDef> Depots { get; set; } = new();
+}
+
+/// <summary>A supply dump near the front, fed from the rear. Carrying parties take supplies from it to the squads.</summary>
+public sealed class DepotDef
+{
+    public string Name { get; set; } = "Depot";
+    public float[] Position { get; set; } = new float[2];
 }
 
 public sealed class GroupDef
