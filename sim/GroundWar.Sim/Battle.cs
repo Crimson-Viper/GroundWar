@@ -276,6 +276,7 @@ public sealed partial class Battle
         foreach (var s in _soldiers)
         {
             if (!s.IsActive) continue;
+            if (Time < s.FlatUntil) s.Stance = Stance.Prone; // whatever he was thinking, a shell is coming in
             UpdateWeapon(s);
             if (s.IsTank) UpdateMainGun(s);
         }

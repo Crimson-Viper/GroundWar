@@ -96,6 +96,8 @@ public sealed class Soldier
     public float Danger { get; set; }
     /// <summary>Shot at by someone his squad didn't know was there: fire counts extra until this time.</summary>
     public float SurprisedUntil { get; set; } = -999f;
+    /// <summary>He heard a shell coming and has thrown himself flat: until this time he lies prone and doesn't move.</summary>
+    public float FlatUntil { get; set; } = -999f;
     /// <summary>Standing in woods or crops (from his last think): he believes he can't be seen.</summary>
     public bool Concealed { get; set; }
     /// <summary>His unhurt sergeant or company officer is close by (from his last think).</summary>

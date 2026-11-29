@@ -223,6 +223,11 @@
     "helpInterval": 180          // "hard pressed, no reserve left" to battalion no more often than this
   },
   "support": {
+    // Incoming! Men near where a round will land hear it this many seconds before, and drop flat if they react in time
+    "shellWarning": 2.5, "mortarWarning": 1.2, "warningRadiusFactor": 1.0,
+    "warningHeedChance": 0.85,   // once rounds have already landed nearby in this fire mission
+    "firstRoundHeedChance": 0.35, // the first rounds catch men by surprise
+    "flatAfterLanding": 2, "warningFear": 8,
     "setUpTime": 12,             // seconds to lay the mortars on a new target
     "roundInterval": 5,          // seconds between rounds from one tube
     "flightTime": 8, "flightSpeed": 150, // time of flight: 8 s plus 1 s per 150 m

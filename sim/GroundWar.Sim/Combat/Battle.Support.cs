@@ -19,7 +19,7 @@ public readonly record struct ImpactEvent(Vector2 Position, bool Smoke, Side Sid
 public sealed partial class Battle
 {
     private readonly List<FireMission> _missions = new();
-    private readonly List<(float Time, Vector2 At, FireMission Mission, Soldier Crew)> _inFlight = new();
+    private readonly List<(float Time, Vector2 At, FireMission Mission, Soldier Crew, bool Warned)> _inFlight = new();
     private readonly List<ImpactEvent> _impacts = new();
     private WeaponDef? _mortarHe, _shellHe;
     private readonly List<Battery> _batteries = new();
@@ -199,7 +199,7 @@ public sealed partial class Battle
                 if (fm.Kind == FireKind.Smoke) spread *= 0.6f;
                 var at = Map.Clamp(fm.Target + new Vector2(Rng.Gaussian(), Rng.Gaussian()) * spread, 1f);
                 fm.RoundsFired++;
-                _inFlight.Add((Time + Sr.ArtilleryFlightTime, at, fm, shooter));
+                _inFlight.Add((Time + Sr.ArtilleryFlightTime, at, fm, shooter, false));
             }
             bt.NextRound = Time + Sr.ArtilleryRoundInterval;
             if (fm.RoundsFired >= fm.Rounds || bt.Ammo(fm.Kind) <= 0 || shooter == null) bt.Current = null;
@@ -287,12 +287,44 @@ public sealed partial class Battle
 
         for (int i = _inFlight.Count - 1; i >= 0; i--)
         {
-            if (_inFlight[i].Time > Time) continue;
-            var (_, at, mission, crew) = _inFlight[i];
+            var r = _inFlight[i];
+            if (!r.Warned && r.Mission.Kind != FireKind.Smoke && r.Time - Time <= (r.Mission.Artillery ? Sr.ShellWarning : Sr.MortarWarning))
+            {
+                HearIncoming(r.At, r.Mission, r.Time);
+                _inFlight[i] = r with { Warned = true };
+            }
+            if (r.Time > Time) continue;
             _inFlight.RemoveAt(i);
-            Land(at, mission, crew);
+            Land(r.At, r.Mission, r.Crew);
         }
         if (Map.Smoke.Count > 0) Map.UpdateSmoke(Time, Dt, BattleMap.V(Sr.Wind), Sr.SmokeGrowTime);
+    }
+
+    /// <summary>Incoming! Men near where a round is about to land hear it coming. Those who react in time throw
+    /// themselves flat and stay down until just after it lands, which saves most of them from the blast. The first
+    /// rounds of a fire mission catch men by surprise; once shells have been landing nearby, nearly everyone drops.
+    /// Friend or foe makes no difference: a shell doesn't care whose men are under it.</summary>
+    internal void HearIncoming(Vector2 at, FireMission fm, float landsAt)
+    {
+        var w = fm.Artillery ? ShellHe : MortarHe;
+        float radius = w.SuppressionRadius * Sr.WarningRadiusFactor;
+        float heed = fm.RoundsLanded > 0 ? Sr.WarningHeedChance : Sr.FirstRoundHeedChance;
+        var mr = Rules.Morale;
+        foreach (var side in new[] { Side.Blue, Side.Red })
+        {
+            foreach (var u in Hash.Near(side, at, radius))
+            {
+                if (!u.IsActive || u.IsTank) continue;
+                if (Vector2.DistanceSquared(u.Position, at) >= radius * radius) continue;
+                u.Suppression = MathF.Min(mr.SuppressionMax, u.Suppression + Sr.WarningFear);
+                u.LastSuppressedTime = Time;
+                if (u.Stance == Stance.Prone && !u.IsMoving) continue; // already as low as he can get
+                if (!Rng.Chance(heed)) continue;
+                u.FlatUntil = landsAt + Sr.FlatAfterLanding;
+                u.Stance = Stance.Prone;
+                u.Thought = "Incoming! Flat on the ground";
+            }
+        }
     }
 
     /// <summary>Someone on this side can see the target area, so the fall of shot can be corrected.</summary>
@@ -320,7 +352,7 @@ public sealed partial class Battle
         var crew = g.Members.FirstOrDefault(m => m.IsEffective) ?? g.Members[0];
         crew.LastFiredTime = Time;
         float d = Vector2.Distance(g.Centroid, at);
-        _inFlight.Add((Time + Sr.FlightTime + d / Sr.FlightSpeed, at, fm, crew));
+        _inFlight.Add((Time + Sr.FlightTime + d / Sr.FlightSpeed, at, fm, crew, false));
         _shots.Add(new ShotEvent(crew.Id, crew.Position, at, false, false, Shell: false, Indirect: true));
         if (FirstShotTime < 0f) FirstShot(crew);
     }

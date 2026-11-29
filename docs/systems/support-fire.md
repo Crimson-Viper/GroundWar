@@ -62,6 +62,26 @@ scatter less (60%).
 Men seen to fall are struck off the requesting commander's and battalion's picture of the enemy, because they were
 watching.
 
+**Incoming!** Men hear a round coming before it lands: a heavy shell whistles in 2.5 s ahead
+(`support.shellWarning`), a mortar bomb only 1.2 s ahead (`support.mortarWarning`), since it comes down almost
+silently. Everyone within the round's fear radius (30 m for a mortar bomb, 45 m for a shell) gets a little fear from
+the sound alone (`support.warningFear`), and those who react in time throw themselves flat: they stop where they are,
+lie prone and stay down until 2 s after it lands (`support.flatAfterLanding`). A man lying flat takes half the harm
+from a blast, so hearing shells come in saves lives. The first rounds of a fire mission catch men by surprise (35%
+react, `support.firstRoundHeedChance`); once rounds have been landing, nearly everyone drops (85%,
+`support.warningHeedChance`). Men of both sides react the same way: a shell doesn't care whose men are under it.
+This is the spec's "men who hear shells coming drop flat, which cuts the harm from blast" (Agreed 29 Nov 2026).
+
+**Fear against kills.** The spec says artillery frightens men far beyond what it kills. The check is a test that
+drops 12 mortar rounds on the farmhouse defenders, six seeds: of 114 men within 60 m of the target, 54 were pinned at
+some point and 4 were hit (5 when nobody could hear the rounds coming). Shells pin roughly ten men for every one
+they hit, which is the spec's "frightens men far beyond what it kills".
+
+**Effect.** The realism suite has no mortars or artillery, so it is unchanged (50 of 60 in range). On *Farmhouse with
+support*, 40 battles: men hit by mortars 17% to 15% of all hits, squads shot down to half strength 20% to 14% (now
+inside its 0-15% target), Blue 37 / Red 2 before and 37 / 3 after. The 1,000-a-side stress test runs at 10x real time
+before and after.
+
 **Smoke** makes a cloud 14 m across (`support.smokeRadius`) that builds up over 6 s, lasts 75 s, drifts with the
 wind (`support.wind`, metres a second) and thins out at the end. A line of sight through the thick middle of a
 cloud (80% of its radius) is blocked. Two men 12 m apart or closer still see each other.
@@ -125,6 +145,10 @@ start, and a Red mortar section (2 tubes, HE only).
 `data/rules.json` → `support` (every number above). `data/weapons.json` → `mortar_he` (blast and fear) and `hmg`.
 
 ## Tests
+`IncomingTests.cs`: men near where a round will land drop flat and stay down (and don't move until it has landed),
+men 60 m away don't react; the first rounds catch more men on their feet; shells pin far more men than they hit and
+hearing them come in doesn't cost lives.
+
 `SupportTests.cs`: smoke blocks sight but not bullets, lets men close together see each other, and clears; smoke
 drifts with the wind; a battalion fire mission takes time and lands around the target; the commander plans on-call
 mortar fire and battalion passes his request to the mortars; an on-call target is laid on and waits for the word,
