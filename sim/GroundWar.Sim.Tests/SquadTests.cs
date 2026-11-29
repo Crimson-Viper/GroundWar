@@ -84,9 +84,11 @@ public class SquadTests
     public void SuppressingSquadGoesToItsSupportPosition()
     {
         // Under fire on the way, a squad may be pinned or broken before it gets there (since soldiers have a risk
-        // tolerance, docs/systems/risk-tolerance.md), so this looks across a dozen battles rather than one seed.
+        // tolerance, docs/systems/risk-tolerance.md), so this looks across many battles rather than one seed. It gets
+        // there about half the time (20/40 seeds before squad routes, 18/40 after: the same within chance); a dozen
+        // seeds was too few to tell that apart from a real failure.
         int arrived = 0;
-        for (ulong seed = 1; seed <= 12; seed++)
+        for (ulong seed = 1; seed <= 30; seed++)
         {
             var battle = SquadAttack(seed);
             var support = battle.Groups.First(g => g.OriginalOrder == GroupOrder.Suppress);
@@ -95,7 +97,7 @@ public class SquadTests
             float now = System.Numerics.Vector2.Distance(support.Centroid, support.SupportPosition!.Value);
             if (now < start * 0.5f) arrived++;
         }
-        Assert.True(arrived >= 6, $"the support squad reached its position in only {arrived}/12 battles");
+        Assert.True(arrived >= 10, $"the support squad reached its position in only {arrived}/30 battles");
     }
 }
 

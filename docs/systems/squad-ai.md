@@ -63,6 +63,9 @@ If the flank's rifle team is pinned for 20 s (`squad.pinnedAbortTime`), the flan
 Squads within 80 m of each other (`squad.shareRadius`) share sightings each time they think. See [Fog of war](fog-of-war.md).
 
 ### Using the ground
+For any move over 100 m the squad leader first plans a **route** on the map bake, with ground his known enemies can
+see costing more, and leads the squad from waypoint to waypoint (see [Squad routes](squad-routes.md)). Then, within
+each leg:
 Each bound ends at the best spot about one step ahead (`NextBound`): cover counts most, then progress. Since the
 ground was added, a spot the nearest known enemy **can't see** (behind a crest, a wood, a hedgerow) gets a bonus
 (`squad.deadGroundBonus`), so squads work forward through dead ground when there is some. See [The ground](terrain.md).

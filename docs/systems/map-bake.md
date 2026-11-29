@@ -9,7 +9,7 @@ routes are planned at three levels instead:
 | Level | Who | Plans on | Status |
 |---|---|---|---|
 | 1 | Commanders | A graph of ~1 km areas and roads (kilometres) | Built: baked with the map, route search in this page. Not yet called by the commanders |
-| 2 | Squad leaders | A coarse grid of 64 m sectors, split into walkable pockets | Built: the bake and the route search, with watched-ground costs and a per-tick budget (this page). Not yet called by the squad AI |
+| 2 | Squad leaders | A coarse grid of 64 m sectors, split into walkable pockets | Built: the bake and the route search, with watched-ground costs and a per-tick budget (this page). Used by squad leaders for every move over 100 m ([Squad routes](squad-routes.md)) |
 | 3 | Soldiers | The 1 m grid, only in a small window around them | Being made to fit big maps in a separate piece of work |
 
 and that each map goes through a **bake step** when it is made: everything the coarse levels need is worked out
@@ -270,9 +270,9 @@ once are spread over many ticks by the budget; journeys between villages mostly 
   from where; watched-ground costs for squad routes will use the commander's picture of the enemy, not the bake.
 - Pockets are joined diagonally only round wholly open corners; elsewhere routes step straight across sector
   edges and are pulled straight afterwards where the ground allows.
-- The battle doesn't load or use the bake yet, and no squad leader asks for a route yet: the squad AI belongs to the
-  core-AI work under way at the same time, and will call `RouteQueue` when its "squad leader's plan" lands (spec
-  open question 2). Until then soldiers path on the 1 m grid as before.
+- Each battle now bakes its map when it starts (shared by every battle on the same map) and squad leaders ask the
+  `RouteQueue` for routes ([Squad routes](squad-routes.md)). The battle builds the bake in memory; loading the saved
+  file through `BakeCache` comes with the first big scenario.
 - Inside a pocket the route gives no waypoints, so a leg can bend round a wall within one sector; the soldier's own
   path finding handles that (a pocket is never more than 64 m across).
 - Watched ground uses the middle of each sector only, and treats all known enemies the same (an MG and a lone

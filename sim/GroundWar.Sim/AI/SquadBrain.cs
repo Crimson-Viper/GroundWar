@@ -148,10 +148,11 @@ public sealed partial class SquadBrain
         var center = g.Centroid;
         bool contact = _contacts.Count > 0 || UnderFire(g);
         bool close = Vector2.Distance(center, goal) < R.BoundingRange;
-        if (!contact && !close) Travel(g, goal);
+        var via = Steer(g, goal); // the next waypoint of the squad leader's route (Battle.Routes.cs)
+        if (!contact && !close) Travel(g, via);
         else if (contact && EnemyCenter(g, center, R.ContactRange) is Vector2 enemy && Vector2.Distance(center, enemy) < R.AssaultRange * 2.5f)
             FireAndMovement(g, goal, enemy);
-        else Bounding(g, goal);
+        else Bounding(g, via);
     }
 
     private void Attack(Group g)
@@ -216,7 +217,7 @@ public sealed partial class SquadBrain
         }
 
         // Still far off: close in by bounds, covering each other, until close enough to make a plan.
-        if (Vector2.Distance(center, e) > R.PlanRange) { Bounding(g, e); return; }
+        if (Vector2.Distance(center, e) > R.PlanRange) { Bounding(g, Steer(g, e)); return; }
         if (g.Teams.Count > 1 && g.Gun.CountEffective >= 2 && g.Rifles.CountEffective >= 3 && PlanFlank(g, e))
         {
             SetTactic(g, Tactic.Flank);
