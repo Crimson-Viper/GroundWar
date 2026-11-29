@@ -58,7 +58,11 @@ public sealed partial class Battle
         {
             if (target.Stance == Stance.Prone) p *= pr.ProneMultiplier;
             // Woods, hedgerows and standing crops hide a man, the more so the lower he keeps.
-            p *= Map.Concealment(target.Position, target.Stance == Stance.Prone ? 2 : target.Stance == Stance.Crouched ? 1 : 0);
+            float concealment = Map.Concealment(target.Position, target.Stance == Stance.Prone ? 2 : target.Stance == Stance.Crouched ? 1 : 0);
+            p *= concealment;
+            // Lying still and low in cover like this, he can't be picked out at all from further off.
+            if (concealment < 1f && !target.IsMoving && Time - target.LastFiredTime >= pr.FiringWindow && target.Stance == Stance.Prone)
+                p = distance > pr.StillHiddenRange ? 0f : p * pr.StillHiddenMultiplier;
         }
         return Math.Clamp(p, 0f, 0.95f);
     }

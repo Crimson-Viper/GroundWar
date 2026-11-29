@@ -57,4 +57,39 @@ public class SquadDrillTests
         Assert.True(pairs > 10, "test should see men on the move");
         Assert.True(close <= pairs / 10, $"{close} of {pairs} pairs of men were heading for the same spot (under 1.5 m apart)");
     }
+
+    [Fact]
+    public void AnAmbushedSquadGetsOutOfTheKillingGroundOrAssaultsThrough()
+    {
+        // The ambush drill: the hidden Red squad hurts the Blue squad, which then reacts as a squad (breaks contact
+        // or assaults through) rather than standing in the open trading fire until it is shot to pieces.
+        int reacted = 0, hurt = 0, gotOut = 0;
+        for (ulong seed = 1; seed <= 6; seed++)
+        {
+            var b = Load("drill_ambush", seed);
+            var blue = b.Groups.First(x => x.Side == Side.Blue);
+            for (int i = 0; i < 2400 && b.Result == null; i++) b.Step();
+            if (b.Log.Entries.Any(e => e.Text.Contains("Blue 1st Squad: ambushed at"))) reacted++;
+            if (blue.StartStrength - blue.CountEffective > 0) hurt++;
+            if (b.Log.Entries.Any(e => e.Text.Contains("out of the killing ground"))) gotOut++;
+        }
+        Assert.True(reacted >= 5, $"the squad should react to the ambush ({reacted} of 6)");
+        Assert.True(hurt >= 4, $"an ambush should hurt ({hurt} of 6)");
+        Assert.True(gotOut >= 2, $"the squad should usually get clear ({gotOut} of 6)");
+    }
+
+    [Fact]
+    public void AManLyingStillInTheWoodsIsNotSeenFromFarOff()
+    {
+        // The drill's ambushers lie prone and still in the wood edge: the marching squad doesn't pick them out
+        // before they open fire at close range.
+        int spotted = 0;
+        for (ulong seed = 1; seed <= 6; seed++)
+        {
+            var b = Load("drill_ambush", seed);
+            for (int i = 0; i < 1200 && !b.Log.Entries.Any(e => e.Text.Contains("Red 1st Squad: opens fire")); i++) b.Step();
+            if (b.Log.Entries.Any(e => e.Text.Contains("Red 1st Squad: opens fire (spotted)"))) spotted++;
+        }
+        Assert.True(spotted <= 2, $"the hidden squad was spotted before it opened fire in {spotted} of 6 battles");
+    }
 }

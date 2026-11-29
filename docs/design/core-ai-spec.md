@@ -382,7 +382,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: squad drill, spacing, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: squad drill, breaking out of an ambush, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -394,7 +394,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Cover rated against direction of fire | Cover scored against known threats; danger rated against his own cover and the direction each man is shot from | Built |
 | Hearing | Gunfire (500 to 900 m), running men (40 m) and moving tanks (300 m) give a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | Tank guns, mortars and artillery aren't heard yet |
 | Memory of last-seen enemy | Sightings kept 30 s, squads within 80 m share | Matches the spec; memory length is short for a front that holds for hours |
-| Holding fire | A hidden squad holding ground lies in wait and opens up together when the enemy is within 100 m, it is spotted, fired on or loses a man | An ambush is sprung by range, not by the enemy entering a chosen killing ground |
+| Holding fire | A hidden squad holding ground lies flat and still and opens up together when the enemy is within 50 m, or within 100 m and past his closest point; or when it is spotted, fired on or loses a man ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)). A squad ambushed on the move assaults through or breaks contact by fire and movement ([Squad drill](../systems/squad-drill.md)) | The killing ground isn't picked beforehand; no cut-off party |
 | Ammunition | Under 30% left: no covering fire, only good shots, slower fire; out of ammo lowers tolerance | Built |
 | Wounds | A wounded man is out of the fight and crawls to cover within 6 m if there is some ([Standing orders](../systems/standing-orders.md)) | No medics, carrying or treatment |
 | Orders as objectives | Squad orders Hold, Advance, Attack, Suppress; tactics picked by if-chains ([Squad AI](../systems/squad-ai.md)) | Squad leader runs fixed tactics; soldiers choose cover and targets but not their own route |

@@ -88,9 +88,14 @@ A squad with **fire at will** lies in wait on its own when all of these are true
   hard to see (`fireDiscipline.concealedShare`, `fireDiscipline.concealmentAtMost`);
 - it **hasn't been spotted**: the enemy hasn't seen any of its men in the last 10 s (`fireDiscipline.spottedWindow`).
 
+While it waits, its men **lie flat and still**: nobody digs, nobody moves to better cover, so the enemy can't pick
+them out from beyond 60 m (see [Spotting and shooting](spotting-and-shooting.md)).
+
 It holds its fire until any of these happens, then the **whole squad opens up together**:
 
-- an enemy one of its men can see comes within **100 m** (`fireDiscipline.ambushOpenRange`);
+- an enemy one of its men can see is in the **killing ground**: within 50 m (`fireDiscipline.ambushPointBlank`), or
+  within 100 m (`fireDiscipline.ambushOpenRange`) and no longer getting closer: past his closest point, or halted for
+  5 s (`fireDiscipline.ambushStallTime`). So a squad marching past is let in as close as its path brings it;
 - it is spotted;
 - it is fired on;
 - one of its men goes down.
@@ -150,7 +155,8 @@ What it says, in plain words:
 |---|---|
 | Squads to hear fights from further away | Raise `hearing.rifleRange`, `hearing.machineGunRange` |
 | Heard positions to be more or less precise | `hearing.errorPerMetre` (0.08 = 8% of the distance) |
-| Ambushes to be sprung closer in | Lower `fireDiscipline.ambushOpenRange` |
+| Ambushes to be sprung closer in | Lower `fireDiscipline.ambushOpenRange` or `fireDiscipline.ambushPointBlank` |
+| Hidden men to be seen from further off | Raise `perception.stillHiddenRange` |
 | Fewer squads to count as hidden | Lower `fireDiscipline.concealmentAtMost` or raise `fireDiscipline.concealedShare` |
 | Men to start saving rounds sooner | Raise `fireDiscipline.lowAmmoShare` |
 
@@ -169,5 +175,6 @@ What it says, in plain words:
 ## What it doesn't do yet
 - Tank guns, mortars and artillery are not heard yet (they need a battlefield-wide rule).
 - No AI commander sets rules of engagement yet. They come from the scenario.
-- An ambush is sprung by range alone. A smarter ambush would wait for the enemy to walk into a chosen killing ground.
+- An ambush opens fire when the enemy is closest, not on a killing ground its leader picked beforehand, and it has
+  no cut-off party or signal to fire.
 - Hearing makes contacts, not a sense of "the fight is over there". A squad can't yet decide to go and help.

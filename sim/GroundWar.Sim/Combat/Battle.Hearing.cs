@@ -90,9 +90,22 @@ public sealed partial class Battle
         }
         bool ambush = g.Order == GroupOrder.Hold && g.Tactic == Tactic.Defend && !g.IsCompanyHq && !g.IsHqStaff && Concealed(g);
         if (!ambush) { g.HoldingFire = false; return; }
-        if (spotted || shotAtRecently(Rules.Ai.UnderFireWindow) || nearestSeen <= fd.AmbushOpenRange || newLosses)
+        // Let them walk into the killing ground: open up at point blank, or once they are in range and are past their
+        // closest point (getting further away) or have halted there a few seconds.
+        bool receding = false;
+        if (Time - g.AmbushLastCheck >= 1f)
         {
-            if (g.HoldingFire) Note(g, $"{g.Name}: opens fire{(nearestSeen <= fd.AmbushOpenRange ? $" at {nearestSeen:0} m" : spotted ? " (spotted)" : " (fired on)")}", LogKind.Key);
+            bool closing = nearestSeen < g.AmbushLastNearest - 0.5f;
+            receding = nearestSeen < float.MaxValue && nearestSeen > g.AmbushLastNearest + 0.5f;
+            if (closing || nearestSeen == float.MaxValue) g.AmbushStallSince = -1f;
+            else if (g.AmbushStallSince < 0f) g.AmbushStallSince = Time;
+            g.AmbushLastNearest = nearestSeen; g.AmbushLastCheck = Time;
+        }
+        bool stalled = g.AmbushStallSince >= 0f && Time - g.AmbushStallSince >= fd.AmbushStallTime;
+        bool inKillingGround = nearestSeen <= fd.AmbushPointBlank || (nearestSeen <= fd.AmbushOpenRange && (receding || stalled));
+        if (spotted || shotAtRecently(Rules.Ai.UnderFireWindow) || inKillingGround || newLosses)
+        {
+            if (g.HoldingFire) Note(g, $"{g.Name}: opens fire{(inKillingGround ? $" at {nearestSeen:0} m" : spotted ? " (spotted)" : newLosses ? " (lost a man)" : " (fired on)")}", LogKind.Key);
             g.AmbushSprung = true;
             g.HoldingFire = false;
             return;

@@ -95,6 +95,11 @@ public sealed class Group
     public string HoldFireReason { get; set; } = "";
     /// <summary>A hidden squad's ambush has been sprung (it opened fire); it stays sprung until things go quiet.</summary>
     public bool AmbushSprung { get; set; }
+    /// <summary>Nearest enemy seen a second ago, to tell whether they are still getting closer (ambush timing).</summary>
+    internal float AmbushLastNearest { get; set; } = float.MaxValue;
+    internal float AmbushLastCheck { get; set; } = -999f;
+    /// <summary>Since when the enemy an ambush is waiting for has stopped getting closer (-1: he is still closing).</summary>
+    internal float AmbushStallSince { get; set; } = -1f;
     /// <summary>Its loss share at the last fire-discipline check: a man going down springs an ambush.</summary>
     internal float FireCheckLoss { get; set; }
 
@@ -171,6 +176,12 @@ public sealed class Group
     internal int RouteRequest { get; set; }
     internal float RoutePlannedAt { get; set; } = -999f;
     internal bool RouteKnewEnemy { get; set; }
+    /// <summary>Breaking contact after an ambush: where the squad is getting to (null = not). See SquadBrain.Ambush.cs.</summary>
+    public Vector2? BreakContactTo { get; set; }
+    internal Vector2 BreakContactFrom { get; set; }
+    internal float BreakContactSince { get; set; } = -999f;
+    /// <summary>When the squad last reacted to an ambush (it doesn't react to the same one twice).</summary>
+    public float LastBrokeContact { get; set; } = -999f;
     /// <summary>When the sergeant next looks for better cover near the post.</summary>
     internal float NextResite { get; set; }
     public int MovingTeam { get; set; } = 1;
