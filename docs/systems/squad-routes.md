@@ -91,7 +91,7 @@ three drills came out identical (their moves are short or start in contact, so n
 | Rounds fired per man hit | 150–2,000 | 90* → 90* | 107* → 96* |
 | **In range** | | **6 → 6** | **7 → 7** |
 
-**Overall: 36 of 60 before, 36 of 60 after.** (The farmhouse's 40% still has a `*`: it is just over, 40.4%.)
+**Overall: 36 of 60 before, 36 of 60 after.** (The farmhouse's 40% still has a `*`: it is just over 40% and rounds down.)
 
 Winners (Blue / Red / draw), before → after: Farmhouse 50/45/5 → 50/45/5, Squad attack 29/69/2 → 32/66/2.
 The squad attack's endings: the defender held to the time limit 35 → 27 times, the attack failed 10 → 14, the
