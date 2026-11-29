@@ -3,7 +3,7 @@
 ## What it is
 Every soldier has a **fatigue** level from 0 (fresh) to 100 (done in). Marching tires him a little, running more, a
 close assault most, and taking ground more again. Standing still with nobody shooting at him, he slowly gets his
-breath back. A tired man shoots worse and gives up sooner, and a squad whose men are worn out stops
+breath back. A tired man marches slower, shoots worse and gives up sooner, and a squad whose men are worn out stops
 its attack where it is.
 
 This is the Core AI Spec's "attacks run out of steam" (Agreed 29 November 2026): "Marching tires men, and taking
@@ -37,9 +37,12 @@ has marched and fought a little is barely touched; one who has run, assaulted an
 - his hit chance drops by up to 20% (`accuracyLoss`);
 - his risk tolerance drops by up to 12 (`toleranceLoss`), so he goes to ground or falls back sooner
   (see [Risk tolerance](risk-tolerance.md));
-- `slowdown` would make a tired man run slower, but it is 0 (off). With it on (0.25), squads caught in the open
-  spent longer there and the realism suite's "squads shot down to half strength" rose from 12% to 17% in the
-  squad attack, so it stays off until marching is long enough for it to matter.
+- he **walks** slower, by up to 25% (`marchSlowdown`): a man at 100 fatigue marches at three quarters of his
+  pace, one at 50 at about 94%. A squad marching as one block (see [Activity LOD](activity-lod.md)) goes at the pace
+  its men's average tiredness allows. Crawling is not slowed.
+- he **runs** at full pace (`slowdown` is 0). A man rushing between covers under fire finds the strength. With a
+  running slowdown on, squads caught in the open spent longer there and lost more men (see the results below), so
+  only marching is slowed.
 
 **Running out of steam** (`SquadBrain.RunOutOfSteam`). A squad on an attack or advance (not a plain move to a
 waypoint) whose fit men average 65 or more (`spentAt`) stops where it is, holds that ground, and reports the attack
@@ -52,7 +55,8 @@ going in is not stopped half way. A spent squad sent forward again stops again u
 
 ## Where in the code
 - `sim/GroundWar.Sim/Combat/Battle.Fatigue.cs`: `UpdateFatigue`, `Tired`, `TireForTakingGround`.
-- `sim/GroundWar.Sim/Combat/Battle.Movement.cs` (running speed, when `slowdown` is on), `Battle.Combat.cs` `HitChance` (worse aim),
+- `sim/GroundWar.Sim/Combat/Battle.Movement.cs` (walking speed, `marchSlowdown`; running speed when `slowdown` is on),
+  `Battle.Activity.cs` `MoveInBlock` (a block marches at its men's pace), `Battle.Combat.cs` `HitChance` (worse aim),
   `Battle.Morale.cs` `ToleranceOf` (less tolerance), `Battle.Comms.cs` (taking ground).
 - `sim/GroundWar.Sim/AI/SquadBrain.cs`: `RunOutOfSteam`.
 - `Soldier.Fatigue`, `Group.Fatigue`, `Group.Spent`; `FatigueRules` in `Data/Rules.cs`.
@@ -63,13 +67,36 @@ attack stops.
 
 ## How to test
 `dotnet test sim/GroundWar.Sim.Tests --filter FatigueTests`: running tires more than walking and rest brings a man
-back; a tired man shoots worse and takes less danger; taking ground tires the squad; a spent squad stops its attack
+back; a tired man marches slower but still runs flat out, and a little tiredness barely shows; a tired man shoots worse and takes less danger; taking ground tires the squad; a spent squad stops its attack
 where it is, holds, and reports the attack failed.
 
 In the game, click a soldier to see his tiredness in the side panel, and watch the log for "the men are spent".
 
 ## Results
-FATIGUE_RESULTS
+**Tiredness slowing movement** (November 2026). It had been switched off because it cost realism. Four settings were
+tried, 100 battles of each realism scenario, against main (51 of 60):
+
+| Setting | Realism suite | What moved |
+|---|---|---|
+| Running 25% slower (`slowdown` 0.25), the old setting | 50 of 60 | squad attack: squads shot down to half 13% to 18% (target 0 to 15%) |
+| Running 10% and walking 25% slower | 50 of 60 | squad attack: squads shot down to half 13% to 16% |
+| **Walking 25% slower (`marchSlowdown` 0.25), chosen** | **51 of 60** | nothing outside its range; farmhouse squads shot down to half 12% to 10% |
+| Walking 40% slower | 51 of 60 | farmhouse squads shot down to half 12% to 14%, near the edge |
+
+Any slowdown on running costs the squad attack a measure: men rushing between covers stay in the open longer and
+more of them are hit. Slowing only the walk keeps the suite in range, and it is where tiredness should show on a big
+map: on the long march, not in the rush across open ground. 25% was kept over 40% for the margin.
+
+| | Before | After |
+|---|---|---|
+| Realism suite (100 battles each) | 51 of 60 | 51 of 60 |
+| 1,000-a-side stress test | 11x real time | 11x real time, the same battle |
+| Battalion battle, seeds 1 to 6: Blue wins | 3 | 2 |
+
+The stress battle lasts five minutes, too short for anyone to get tired enough to show, so it is the same battle. The
+battalion battle is an hour of marching and fighting, and every battle came out differently: the attacker's companies
+arrive a little later and more worn, and the battles Blue won ended later (55 to 59 minutes instead of 41 to 53).
+Blue 3 to 2 of 6 is within chance.
 
 ## Not done yet
 - Company and battalion commanders don't yet look at tiredness before sending a squad or company in (the readiness
