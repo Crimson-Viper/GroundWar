@@ -88,7 +88,7 @@ public sealed partial class Battle
             pt *= 1f - cr.SuppressionAccuracyLoss * Math.Clamp(shooter.Suppression / 100f, 0f, 1f);
             return Math.Clamp(pt, 0f, 0.95f);
         }
-        float prot = Map.ProtectionAt(target.Position, shooter.Position);
+        float prot = Map.FireProtectionAt(target.Position, shooter.Position);
         if (prot >= 1f) return 0f;
         float p = shooter.Weapon.HitChanceAt(d) * shooter.Skill;
         p *= target.Stance switch
@@ -179,7 +179,7 @@ public sealed partial class Battle
 
     private void SuppressOne(Soldier u, float falloff, Soldier shooter)
     {
-        float shield = 1f - Rules.Combat.CoverSuppressionShield * Map.ProtectionAt(u.Position, shooter.Position);
+        float shield = 1f - Rules.Combat.CoverSuppressionShield * Map.FireProtectionAt(u.Position, shooter.Position);
         AddSuppression(u, shooter.Weapon.Suppression * falloff * shield, shooter);
     }
 
@@ -199,7 +199,7 @@ public sealed partial class Battle
     {
         var mr = Rules.Morale;
         bool killed = Rng.Chance(Rules.Soldier.KillChanceOnHit);
-        Note(t, $"{(killed ? "killed" : "wounded")} by {(grenade ? "a grenade from " : "")}{shooter.Label} at {Vector2.Distance(t.Position, shooter.Position):0} m ({t.Action}, {(t.IsMoving ? "moving" : t.Stance.ToString().ToLowerInvariant())}, cover {Map.ProtectionAt(t.Position, shooter.Position) * 100:0}%)", LogKind.Casualty);
+        Note(t, $"{(killed ? "killed" : "wounded")} by {(grenade ? "a grenade from " : "")}{shooter.Label} at {Vector2.Distance(t.Position, shooter.Position):0} m ({t.Action}, {(t.IsMoving ? "moving" : t.Stance.ToString().ToLowerInvariant())}, cover {Map.FireProtectionAt(t.Position, shooter.Position) * 100:0}%)", LogKind.Casualty);
         t.Status = killed ? SoldierStatus.Dead : SoldierStatus.Wounded;
         t.Stance = Stance.Prone;
         t.Path = null;
@@ -242,12 +242,12 @@ public sealed partial class Battle
     internal void WoundedCrawl(Soldier t, Vector2 from)
     {
         var sr = Rules.Standing;
-        float here = Map.ProtectionAt(t.Position, from);
+        float here = Map.FireProtectionAt(t.Position, from);
         Vector2? best = null;
         float bestProt = here + 0.2f;
         foreach (var c in Map.CoverNear(t.Position, sr.WoundedCrawlRadius))
         {
-            float p = Map.ProtectionAt(c.Position, from);
+            float p = Map.FireProtectionAt(c.Position, from);
             if (p > bestProt) { bestProt = p; best = c.Position; }
         }
         if (best is Vector2 b && SetMove(t, b, MoveMode.Crawl)) t.Thought = "Wounded, crawling into cover";

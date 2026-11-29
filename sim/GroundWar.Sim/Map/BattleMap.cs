@@ -213,10 +213,19 @@ public sealed class BattleMap
 
     /// <summary>How well a man at <paramref name="pos"/> is protected from fire coming from <paramref name="from"/>.
     /// 0 = in the open, 1 = completely hidden behind a high wall.</summary>
-    public float ProtectionAt(Vector2 pos, Vector2 from)
+    public float ProtectionAt(Vector2 pos, Vector2 from) => Protection(pos, from, false);
+
+    /// <summary>Protection from a man firing at <paramref name="pos"/> from <paramref name="from"/>: the same as
+    /// <see cref="ProtectionAt"/>, but cover is worth less the closer he is (spec: cover up close), because a few metres
+    /// off he can fire over, around or into it. Used for bullets and for judging cover against rifles and MGs;
+    /// blasts and grenades use the plain <see cref="ProtectionAt"/>, since a wall stops fragments however close.</summary>
+    public float FireProtectionAt(Vector2 pos, Vector2 from) => Protection(pos, from, true);
+
+    private float Protection(Vector2 pos, Vector2 from, bool closeFades)
     {
         if (WallBlocked(from, pos)) return 1f;
         float prot = 0f;
+        bool inFoxhole = false;
         var wb = BucketAt(_wallBuckets, pos);
         if (wb != null)
         {
@@ -244,7 +253,10 @@ public sealed class BattleMap
             {
                 if (Vector2.DistanceSquared(pos, c.Center) < c.Radius * c.Radius &&
                     Vector2.Distance(from, c.Center) > c.Radius + 2f)
-                    prot = MathF.Max(prot, c.Foxhole ? _combat.FoxholeProtection : _combat.CraterProtection);
+                {
+                    float cp = c.Foxhole ? _combat.FoxholeProtection : _combat.CraterProtection;
+                    if (cp > prot) { prot = cp; inFoxhole = c.Foxhole; }
+                }
             }
         }
         if (Terrain.HasWoods || Terrain.HasTrees)
@@ -253,7 +265,13 @@ public sealed class BattleMap
             if (prot < _tr.TreeProtection && Terrain.BehindTree(pos, from)) prot = _tr.TreeProtection;
             else if (prot < _tr.WoodsProtection && Terrain.KindAt(pos) == GroundKind.Woods) prot = _tr.WoodsProtection;
         }
-        return prot;
+        if (prot <= 0f || !closeFades) return prot;
+        // Cover up close: a few metres off, the shooter fires over, around or into it.
+        float range2 = Vector2.DistanceSquared(pos, from);
+        if (range2 >= _combat.FullCoverRange * _combat.FullCoverRange) return prot;
+        float f = _combat.CloseCoverFactor(MathF.Sqrt(range2));
+        if (inFoxhole) f += (1f - f) * _combat.FoxholeCloseKeep;
+        return prot * f;
     }
 
     /// <summary>True if a man here is in, or right up against, a hedgerow.</summary>

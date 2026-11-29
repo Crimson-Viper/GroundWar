@@ -153,6 +153,25 @@ public sealed class CombatRules
     public float ShakenAccuracy { get; set; } = 0.8f;
     public float SuppressionAccuracyLoss { get; set; } = 0.75f;
     public float CoverSuppressionShield { get; set; } = 0.5f;
+    /// <summary>Cover up close (spec, Agreed 29 Nov 2026): against a shooter this close or closer, cover keeps only
+    /// <see cref="PointBlankCoverWorth"/> of its protection, because he can fire over, around or into it.</summary>
+    public float PointBlankCoverRange { get; set; } = 3f;
+    /// <summary>Share of its protection that cover keeps at point blank (0 = none, 1 = full).</summary>
+    public float PointBlankCoverWorth { get; set; } = 0.3f;
+    /// <summary>From this range out, cover gives its full protection. Between the two ranges it rises in a straight line.</summary>
+    public float FullCoverRange { get; set; } = 20f;
+    /// <summary>A foxhole keeps more of its worth up close than a wall or a bush (0 = same as any cover, 1 = never fades).
+    /// Exceptions like a bunker's firing slit are tuned here.</summary>
+    public float FoxholeCloseKeep { get; set; } = 0.25f;
+
+    /// <summary>How much of a piece of cover's protection is left against a shooter <paramref name="range"/> metres away.</summary>
+    public float CloseCoverFactor(float range)
+    {
+        if (range >= FullCoverRange) return 1f;
+        float span = MathF.Max(0.01f, FullCoverRange - PointBlankCoverRange);
+        float t = Math.Clamp((range - PointBlankCoverRange) / span, 0f, 1f);
+        return PointBlankCoverWorth + (1f - PointBlankCoverWorth) * t;
+    }
 }
 
 public sealed class MoraleRules
@@ -379,6 +398,9 @@ public sealed class AiRules
     public float DigQuietTime { get; set; } = 10f;
     public float UnderFireWindow { get; set; } = 5f;
     public float MapEdgeRoutDistance { get; set; } = 4f;
+    /// <summary>Point-blank threat first (spec, Agreed 29 Nov 2026): an enemy this close outranks every other target,
+    /// even one firing at him.</summary>
+    public float PointBlankRange { get; set; } = 8f;
 }
 
 /// <summary>How orders and reports travel between HQ and squads (milestone 4). See docs/systems/messages-and-delay.md.</summary>

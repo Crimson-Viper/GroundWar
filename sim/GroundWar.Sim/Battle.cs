@@ -46,6 +46,7 @@ public sealed partial class Battle
     private readonly List<ShotEvent> _shots = new();
     private readonly List<CasualtyEvent> _casualties = new();
     private readonly SoldierBrain _brain;
+    internal SoldierBrain SoldierBrain => _brain;
     private readonly SquadBrain _squadBrain;
     private readonly TankBrain _tankBrain;
     internal SoldierHash Hash { get; }

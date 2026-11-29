@@ -22,6 +22,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [The ground](systems/terrain.md) | Hills and dead ground, woods, hedgerows, crops: what hides, what protects, what slows, and how the AI uses it |
 | [Soldier AI](systems/soldier-ai.md) | How each man decides what to do: utility scoring, cover, shooting, digging in, fleeing |
 | [Spotting and shooting](systems/spotting-and-shooting.md) | Who sees whom, hit chances, suppression from near misses, wounds and deaths |
+| [Close quarters](systems/close-quarters.md) | Cover is worth less the closer the shooter is; an enemy a few metres away is shot first |
 | [Morale and suppression](systems/morale-and-suppression.md) | Steady, shaken, pinned, broken; what raises and lowers a man's nerve; squad cohesion; rallying |
 | [Risk tolerance](systems/risk-tolerance.md) | Bravery, tolerance and danger: when staying alive beats orders, and how a man chooses between going to ground, crawling, falling back or freezing |
 | [Squad AI](systems/squad-ai.md) | Orders, teams and tactics: travel, bounding, fire and movement, flank, assault, suppress, defend, fall back |

@@ -48,7 +48,7 @@ public sealed partial class Battle
         if (chance < 1f && !Rng.Chance(chance)) return false;
         if (Map.SightBlocked(s.Position, e.Position)) return false;
         // A man behind cover is harder to pick out (only for a fresh sighting).
-        if (chance < 0.9f && Map.ProtectionAt(e.Position, s.Position) >= 0.5f && !Rng.Chance(pr.CoverMultiplier)) return false;
+        if (chance < 0.9f && Map.FireProtectionAt(e.Position, s.Position) >= 0.5f && !Rng.Chance(pr.CoverMultiplier)) return false;
         return true;
     }
 
