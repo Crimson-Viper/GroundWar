@@ -45,20 +45,92 @@ public sealed partial class BattalionCommander
             if (Time - g.PatrolledAt < Sr.PatrolRepeat) continue;
             foreach (var c in bn.Companies)
             {
-                if (c.CommanderDown || !bn.Tasks.TryGetValue(c, out var t) || t.Kind is not (BattalionTaskKind.Hold or BattalionTaskKind.Reserve)) continue;
-                if (c.State == CompanyState.Executing && c.Plan?.Kind != PlanKind.Defend) continue;
                 float d = Vector2.Distance(c.Centroid, g.Centre);
-                if (d > Sr.PatrolRange || d >= bestD) continue;
-                // Patrols are for a quiet front: not from a company with enemy seen close in front of it lately.
-                if (bn.EnemyGroups.Any(e => e.Confirmed && Time - e.LastSeen < Sr.PatrolQuiet && Vector2.Distance(e.Centre, c.Centroid) < Sr.PatrolRange)) continue;
+                if (d > Sr.PatrolRange || d >= bestD || !CanPatrolFrom(bn, c)) continue;
                 bestD = d; best = g; from = c;
             }
         }
-        if (best == null || from == null) return;
+        if (best == null || from == null) { PatrolUnseenGround(bn); return; }
         bn.LastPatrol = Time;
         best.PatrolledAt = Time;
         _b.SendOrder(from, new Order { Kind = OrderKind.Patrol, Objective = best.Centre, Radius = 25f });
         Say(bn, $"Sends a patrol from {from.Name} to look at {(best.Confirmed ? "where" : "the")} {best.Men} enemy {(best.Confirmed ? "were last seen" : "heard")}{Near(bn, best.Centre)}.");
+    }
+
+    /// <summary>Which companies may send a patrol now: holding or in reserve (not attacking), commander up, and no
+    /// confirmed enemy seen close in front of them lately (patrols are for a quiet front).</summary>
+    private bool CanPatrolFrom(Battalion bn, Company c)
+    {
+        if (c.CommanderDown || !bn.Tasks.TryGetValue(c, out var t) || t.Kind is not (BattalionTaskKind.Hold or BattalionTaskKind.Reserve)) return false;
+        if (c.State == CompanyState.Executing && c.Plan?.Kind != PlanKind.Defend) return false;
+        foreach (var e in bn.EnemyGroups)
+            if (e.Confirmed && Time - e.LastSeen < Sr.PatrolQuiet && Vector2.Distance(e.Centre, c.Centroid) < Sr.PatrolRange) return false;
+        return true;
+    }
+
+    /// <summary>"Patrols to ground nobody has seen" (spec): with no contact to look at, he sends a patrol to the patch of
+    /// ground none of his men have had in view for longest (or ever), within reach of a quiet company, preferring
+    /// ground towards the places he doesn't hold. Never along a line: always to one place.</summary>
+    private void PatrolUnseenGround(Battalion bn)
+    {
+        if (!Sr.PatrolUnseen || bn.Seen == null) return;
+        var seen = bn.Seen;
+        // Where it matters: the key points he doesn't hold, and the enemy HQ.
+        var goals = bn.Points.Where(p => p != bn.OwnHq && (!bn.Held.TryGetValue(p, out var h) || h != bn.Side)).Select(p => p.Position).ToList();
+        Company? from = null;
+        int bestCell = -1;
+        float bestScore = float.MaxValue;
+        foreach (var c in bn.Companies)
+        {
+            if (!CanPatrolFrom(bn, c)) continue;
+            var cc = c.Centroid;
+            int r = (int)MathF.Ceiling(Sr.PatrolRange / seen.CellSize);
+            int cx = (int)(cc.X / seen.CellSize), cy = (int)(cc.Y / seen.CellSize);
+            for (int y = Math.Max(0, cy - r); y <= Math.Min(seen.Height - 1, cy + r); y++)
+            for (int x = Math.Max(0, cx - r); x <= Math.Min(seen.Width - 1, cx + r); x++)
+            {
+                int i = y * seen.Width + x;
+                if (Time - seen.SeenAt[i] < Sr.UnseenAfter) continue;
+                var p = seen.Centre(x, y);
+                float d = Vector2.Distance(cc, p);
+                if (d > Sr.PatrolRange || !_b.Map.Nav.IsWalkable(p)) continue;
+                // Known enemy there is a matter for the group patrols, not this.
+                if (bn.EnemyGroups.Any(e => Vector2.Distance(e.Centre, p) < Sr.PatrolRange * 0.5f)) continue;
+                float goal = goals.Count == 0 ? 0f : goals.Min(gp => Vector2.Distance(gp, p));
+                float score = goal + d;
+                if (score >= bestScore) continue;
+                bestScore = score; bestCell = i; from = c;
+            }
+        }
+        if (from == null || bestCell < 0) return;
+        var target = seen.Centre(bestCell % seen.Width, bestCell / seen.Width);
+        bn.LastPatrol = Time;
+        seen.SeenAt[bestCell] = Time; // he won't send another there while this one is out
+        _b.SendOrder(from, new Order { Kind = OrderKind.Patrol, Objective = target, Radius = 25f });
+        Say(bn, $"Sends a patrol from {from.Name} to look at ground nobody has seen{Near(bn, target)}.");
+    }
+
+    /// <summary>His men are always on his map (own troops are never hidden): the ground around each of them counts as
+    /// seen now. A rough reach, not a sight line: a man is taken to see about this far round him.</summary>
+    internal void UpdateSeenGround(Battalion bn)
+    {
+        if (!Sr.PatrolUnseen) return;
+        var seen = bn.Seen ??= new SeenGround(_b.Map.Width, _b.Map.Height, Sr.SeenCell);
+        float r = Sr.SeenRadius, r2 = r * r;
+        foreach (var g in _b.Groups)
+        {
+            if (g.Side != bn.Side) continue;
+            foreach (var m in g.Members)
+            {
+                if (!m.IsEffective) continue;
+                var p = m.Position;
+                int x0 = Math.Max(0, (int)((p.X - r) / seen.CellSize)), x1 = Math.Min(seen.Width - 1, (int)((p.X + r) / seen.CellSize));
+                int y0 = Math.Max(0, (int)((p.Y - r) / seen.CellSize)), y1 = Math.Min(seen.Height - 1, (int)((p.Y + r) / seen.CellSize));
+                for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                    if (Vector2.DistanceSquared(seen.Centre(x, y), p) <= r2) seen.SeenAt[y * seen.Width + x] = Time;
+            }
+        }
     }
 
     /// <summary>The enemy's strength at a key point, as he believes it: the groups he knows of there. At a place he

@@ -29,6 +29,7 @@ public sealed partial class BattalionCommander
         if (hq == null || hq.Destroyed) return;
         if (!bn.Started) Start(bn);
         UpdateEnemyGroups(bn);
+        UpdateSeenGround(bn);
         CheckTasks(bn);
         CheckOdds(bn);
         UpdateHeld(bn);

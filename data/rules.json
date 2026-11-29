@@ -273,6 +273,9 @@
     "fadedAfter": 150,           // a confirmed group nobody has reported for this long has faded: worth a patrol
     "patrolInterval": 120, "patrolRange": 500, "patrolRepeat": 300, // "go and look": how often (never in the first 2 min), how far, not the same group again for
     "patrolQuiet": 120,          // no patrol from a company with enemy seen within patrolRange in the last 2 min
+    "patrolUnseen": true,        // with no contact to look at, patrol ground none of his men have had in view...
+    "unseenAfter": 600,          // ...for this long (or ever)
+    "seenCell": 50, "seenRadius": 150, // the ground grid's cell (m); how far round himself a man is taken to see (m)
     "clearRadius": 35, "clearAfter": 20, // own men this close to a group, seeing the spot, nothing reported for 20 s: cleared
     "groupMerge": 80,            // sightings this close together are one enemy group
     "groupMemory": 600,          // a group nobody has reported for this long fades from his map
