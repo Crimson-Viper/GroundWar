@@ -76,8 +76,11 @@ public class SquadTests
         // Since squads got a nerve of their own (step 3 of the core AI rework) an attack over open ground against
         // a wall and a hidden machine gun stalls about as often as it gets in, which is as it should be. With risk
         // tolerance (men fall back to cover rather than walk into fire) it gets in about one time in three over a
-        // hundred battles (the realism suite); the first 20 seeds run a little below that, hence the low bar.
-        Assert.True(blueWins >= 4, $"Blue took the position in only {blueWins}/20 battles");
+        // hundred battles (the realism suite); the first 20 seeds run a little below that, hence the low bar. Since
+        // the squad drill and firing-reveals work it is about one in five over 100 battles (22 before tiredness, 18
+        // after: within chance of each other), and 3 or 4 of the first 20 seeds. The bar checks that an attack can
+        // still get in, not how often.
+        Assert.True(blueWins >= 3, $"Blue took the position in only {blueWins}/20 battles");
     }
 
     [Fact]

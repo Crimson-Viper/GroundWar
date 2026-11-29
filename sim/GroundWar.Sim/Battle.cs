@@ -291,7 +291,7 @@ public sealed partial class Battle
                 continue;
             }
             if (s.IsTank) MoveTank(s);
-            else Move(s);
+            else { Move(s); UpdateFatigue(s); }
         }
         if (Tick % 5 == 0) CarryCrews();
         t0 = Profile.Lap("move", t0);
@@ -299,8 +299,9 @@ public sealed partial class Battle
         {
             int fit = 0;
             Vector2 sum = Vector2.Zero;
-            foreach (var m in g.Members) if (m.IsEffective) { fit++; sum += m.Position; }
-            if (fit > 0) g.Center = sum / fit;
+            float tired = 0f;
+            foreach (var m in g.Members) if (m.IsEffective) { fit++; sum += m.Position; tired += m.Fatigue; }
+            if (fit > 0) { g.Center = sum / fit; g.Fatigue = tired / fit; }
             UpdateFireDiscipline(g);
             g.LossShare = g.StartStrength > 0 ? Math.Clamp(1f - fit / (float)g.StartStrength, 0f, 1f) : 0f;
         }

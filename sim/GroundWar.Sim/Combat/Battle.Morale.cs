@@ -55,6 +55,7 @@ public sealed partial class Battle
         if (s.LeaderNear) t += rr.LeaderNearby;
         t -= rr.SquadLosses * s.Group.LossShare;
         if (noAmmo) t -= rr.NoAmmo;
+        t -= Rules.Fatigue.ToleranceLoss * Tired(s); // worn-out men give up sooner
         return MathF.Max(1f, t);
     }
 

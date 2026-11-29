@@ -26,6 +26,7 @@ public sealed class Rules
     public BattalionRules Battalion { get; set; } = new();
     public StrengthRules Strength { get; set; } = new();
     public PatrolRules Patrol { get; set; } = new();
+    public FatigueRules Fatigue { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
 }
@@ -770,4 +771,27 @@ public sealed class PatrolRules
     public float ArriveRadius { get; set; } = 25f;
     /// <summary>Called back after this many seconds if it hasn't got there.</summary>
     public float TimeLimit { get; set; } = 360f;
+}
+
+/// <summary>Tiredness: attacks run out of steam (spec, Agreed 29 Nov 2026). See docs/systems/tiredness.md.
+/// Rates are points of fatigue (0 to 100) per second.</summary>
+public sealed class FatigueRules
+{
+    public bool Enabled { get; set; } = true;
+    public float WalkPerSecond { get; set; } = 0.012f;
+    public float RunPerSecond { get; set; } = 0.10f;
+    public float CrawlPerSecond { get; set; } = 0.06f;
+    /// <summary>Running in at the enemy in a close assault.</summary>
+    public float AssaultPerSecond { get; set; } = 0.22f;
+    public float DigPerSecond { get; set; } = 0.03f;
+    /// <summary>Added to every fit man of a squad when it takes its objective: taking ground tires men more.</summary>
+    public float TakingGround { get; set; } = 12f;
+    /// <summary>Rest: standing still, nobody shooting at him.</summary>
+    public float RestPerSecond { get; set; } = 0.025f;
+    /// <summary>At 100 fatigue he moves this much slower, shoots this much worse, and will take this much less danger.</summary>
+    public float Slowdown { get; set; } = 0f;
+    public float AccuracyLoss { get; set; } = 0.2f;
+    public float ToleranceLoss { get; set; } = 12f;
+    /// <summary>A squad whose fit men average this tired stops its attack where it is: it is spent.</summary>
+    public float SpentAt { get; set; } = 65f;
 }

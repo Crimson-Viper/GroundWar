@@ -100,6 +100,7 @@ public sealed partial class Battle
         if (target.IsMoving) p *= cr.MovingTargetFactor;
         if (shooter.MoraleState != MoraleState.Steady) p *= cr.ShakenAccuracy;
         p *= 1f - cr.SuppressionAccuracyLoss * Math.Clamp(shooter.Suppression / 100f, 0f, 1f);
+        p *= 1f - Rules.Fatigue.AccuracyLoss * Tired(shooter); // shaking arms, heaving chest
         p *= 1f - prot;
         return Math.Clamp(p, 0f, 0.95f);
     }
