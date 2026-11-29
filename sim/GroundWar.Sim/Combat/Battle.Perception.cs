@@ -36,7 +36,13 @@ public sealed partial class Battle
         float chance;
         if (d <= pr.AutoSpotRange) chance = 1f;
         else if (knowledge.SeenRecently(e.Id, Time, pr.SharedContactWindow)) chance = 0.9f; // a mate shouted it out
-        else chance = SpotChance(e, d);
+        else
+        {
+            chance = SpotChance(e, d);
+            // A man in a quiet squad looks less often, so each look counts for as many as he skipped.
+            float looks = PerceiveFactor(s);
+            if (looks > 1f) chance = MathF.Min(0.95f, 1f - MathF.Pow(1f - chance, looks));
+        }
         // A tank whose commander is gone is buttoned up: it sees much less (milestone 8).
         if (s.IsTank && chance < 1f) chance *= LookoutFactor(s);
         if (chance < 1f && !Rng.Chance(chance)) return false;

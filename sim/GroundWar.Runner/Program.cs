@@ -67,6 +67,7 @@ int tanks = 0, tanksKnockedOut = 0, tanksImmobilised = 0;
 float totalTime = 0;
 var sw = Stopwatch.StartNew();
 long ticks = 0;
+var activityTicks = new long[3];
 for (int b = 0; b < battles; b++)
 {
     var battle = Battle.Load(sourceCwd, scenario, seed + (ulong)b, mapOverride);
@@ -75,6 +76,7 @@ for (int b = 0; b < battles; b++)
     if (realism) realismTotals.Add(RealismProbe.Run(battle));
     var result = battle.RunToEnd();
     ticks += battle.Tick;
+    for (int i = 0; i < 3; i++) activityTicks[i] += battle.ActivityTicks[i];
     totalTime += result.Time;
     if (result.Winner == Side.Blue) blueWins++;
     else if (result.Winner == Side.Red) redWins++;
@@ -127,6 +129,8 @@ if (GroundWar.Sim.Core.Profile.Enabled)
     double secs = ticks * Battle.Dt;
     foreach (var (name, ms) in GroundWar.Sim.Core.Profile.Milliseconds.OrderByDescending(kv => kv.Value))
         Console.WriteLine($"  {name,-10} {ms / secs,8:0.0}");
+    double all = Math.Max(1, activityTicks.Sum());
+    Console.WriteLine($"Squad time by activity level: Contact {100 * activityTicks[0] / all:0}%, Alert {100 * activityTicks[1] / all:0}%, Quiet {100 * activityTicks[2] / all:0}%");
 }
 
 /// <summary>--realism-suite: every scenario in data/realism.json side by side, one row per measure.</summary>

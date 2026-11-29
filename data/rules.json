@@ -270,6 +270,16 @@
     "oddsCheckAfter": 120,       // ...once it has been going this long
     "waitingSayInterval": 300    // how often he says he's waiting for better odds at a place
   },
+  "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
+    "enabled": true,
+    "contactRange": 450,         // known enemy this close keeps a squad in Contact (full thinking)
+    "alertRange": 1000,          // known enemy this close, or holding a place with a front: Alert
+    "quietSpell": 30,            // seconds of nothing happening before a squad drops out of Contact
+    "alertPerceiveFactor": 2, "quietPerceiveFactor": 4, // how many times less often men look around
+    "alertThinkFactor": 2.5, "quietThinkFactor": 4,     // ...and think
+    "quietSquadThinkFactor": 2,  // a quiet squad's sergeant thinks half as often
+    "budget": 400                // looks (and thoughts) per tick for men outside Contact; the rest wait their turn
+  },
   "terrain": {                   // hills, woods, hedgerows and crops: see docs/systems/terrain.md
     "treeHeight": 8,             // a line of sight that passes above this clears a wood
     "woodsSightDepth": 30,       // metres of woodland you can see through

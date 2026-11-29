@@ -44,6 +44,7 @@ public sealed partial class Battle
         float err = hr.ErrorBase + hr.ErrorPerMetre * distance;
         var guess = Map.Clamp(source.Position + new Vector2(Rng.Gaussian(), Rng.Gaussian()) * err, 1f);
         Report(g, source, guess, hr.Confidence);
+        Alarm(g); // a shot or a running man nearby: the squad pays full attention
     }
 
     // ---------------------------------------------------------------- fire discipline
