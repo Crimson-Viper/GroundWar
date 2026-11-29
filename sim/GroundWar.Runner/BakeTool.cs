@@ -37,6 +37,23 @@ static class BakeTool
         Console.WriteLine($"Baked in {bake.BuildTime.TotalSeconds:0.00} s: {bake.Width}x{bake.Height} sectors of {bake.SectorSize} m, " +
                           $"{bake.Nodes.Length} pockets, {bake.Edges.Length / 2} crossings, {islands} islands");
         Console.WriteLine($"Bake in memory about {(after - before) / 1e6:0} MB; saved file {ms.Length / 1e6:0.0} MB");
-        GC.KeepAlive(bake);
+
+        // Squad routes between random spots: the cost of one squad leader planning across the map.
+        var router = new SquadRouter(bake);
+        var rng = new GroundWar.Sim.Core.Rng(seed + 1000);
+        router.FindRoute(new System.Numerics.Vector2(10, 10), new System.Numerics.Vector2(size - 10, size - 10)); // warm up
+        int found = 0, none = 0; long expansions = 0; double worst = 0;
+        var all = Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++)
+        {
+            var one = Stopwatch.StartNew();
+            var r = router.FindRoute(new System.Numerics.Vector2(rng.Range(0, size), rng.Range(0, size)),
+                                     new System.Numerics.Vector2(rng.Range(0, size), rng.Range(0, size)));
+            worst = Math.Max(worst, one.Elapsed.TotalMilliseconds);
+            if (r == null) { none++; continue; }
+            found++; expansions += r.Expansions;
+        }
+        Console.WriteLine($"Squad routes: 200 random, {found} found, {none} with no route; average {all.Elapsed.TotalMilliseconds / 200:0.0} ms " +
+                          $"(worst {worst:0} ms), {expansions / Math.Max(1, found)} pockets searched each");
     }
 }

@@ -9,12 +9,12 @@ routes are planned at three levels instead:
 | Level | Who | Plans on | Status |
 |---|---|---|---|
 | 1 | Commanders | A road and region graph (kilometres) | Coming (its own pull request) |
-| 2 | Squad leaders | A coarse grid of 64 m sectors, split into walkable pockets | The graph is baked (this page); the route search is coming |
+| 2 | Squad leaders | A coarse grid of 64 m sectors, split into walkable pockets | Built: the bake and the route search, with watched-ground costs and a per-tick budget (this page). Not yet called by the squad AI |
 | 3 | Soldiers | The 1 m grid, only in a small window around them | Being made to fit big maps in a separate piece of work |
 
 and that each map goes through a **bake step** when it is made: everything the coarse levels need is worked out
-once and saved beside the map, so a battle never has to work it out while it runs. This page describes the bake.
-The route searches on top of it will be added to this page as they land.
+once and saved beside the map, so a battle never has to work it out while it runs. This page describes the bake
+and the route searches built on it.
 
 ## Why it was built this way
 - **Only what the coarse levels need, at their own scale.** A squad leader choosing a way across 3 km doesn't care
@@ -62,7 +62,10 @@ Code: `sim/GroundWar.Sim/Map/Bake/MapBake.cs` (building, queries, saving), `Bake
    where an open square faces an open square. Each pair of pockets that face each other becomes an **edge** of the
    route graph, with a **portal** (the middle of the widest stretch), its **width** (open metres in all) and a
    **cost**: distance from one pocket's point to the portal times that sector's `MoveCost`, plus the same on the
-   other side.
+   other side. Where all four sectors round a corner are wholly open single pockets, the two diagonal pairs are
+   joined through the corner too (portal = the corner, width 0). Without that, a route across open country would
+   be a staircase of straight crossings, 41% longer than the diagonal, and every choice between two ways would be
+   skewed by which one happened to run along the grid.
 5. **Islands.** Pockets joined by any chain of edges share an island number, so "can I get there at all?" is one
    comparison (`MapBake.Connected(a, b)`).
 
@@ -75,7 +78,7 @@ Code: `sim/GroundWar.Sim/Map/Bake/MapBake.cs` (building, queries, saving), `Bake
 | `Connected(a, b)` | Whether any route joins two spots |
 
 Only sectors split into more than one pocket keep their square-by-square pocket numbers (to answer `NodeAt`), so
-the bake stays small: about 26 MB in memory and 3.7 MB on disk for 20 km.
+the bake stays small: about 34 MB in memory and 6.4 MB on disk for 20 km.
 
 ### Files
 `BakeCache.LoadOrBuild(def, path, out rebuilt)` loads `data/maps/NAME.bake` if its fingerprint matches, otherwise
@@ -89,12 +92,51 @@ Godot game, comes with the route search that uses it.)
 
 | Map | Sectors | Pockets | Crossings | Bake time | Bake in memory | File |
 |---|---|---|---|---|---|---|
-| Generated 5 km | 79 x 79 | 6,346 | 12,426 | 0.6 s | 2 MB | 0.2 MB |
-| Generated 20 km | 313 x 313 | 98,862 | 196,176 | 4.6 s | 26 MB | 3.7 MB |
+| Generated 5 km | 79 x 79 | 6,346 | about 24,000 | 0.7 s | 3 MB | 0.4 MB |
+| Generated 20 km | 313 x 313 | 98,862 | 384,250 | 5.7 s | 34 MB | 6.4 MB |
 | Every map in `data/maps` | | | | under 0.1 s each | | |
 
 The generated 20 km map has 600 hills, 120 ridges, 1,280 woods and fields, 48 villages (33,775 wall and hedge
 pieces in all) and two long barriers crossable only at gaps.
+
+## Squad routes (level 2)
+Code: `sim/GroundWar.Sim/Map/Bake/SquadRouter.cs` (`SquadRouter`, `RouteQueue`) and `WatchedGround.cs`.
+
+`new SquadRouter(bake).FindRoute(from, to, sectorPenalty)` returns a `SquadRoute`: the **waypoints** to walk
+through (crossing portals, ending at the goal), the estimated **cost** and how many pockets the search looked at.
+Each leg is short enough (inside one or two sectors) for a soldier to walk on his own 1 m grid; a test walks every
+leg of a route on the real soldiers' grid to prove it.
+
+1. **Can it be done at all?** If the start and goal pockets are on different islands, the answer is "no route"
+   at once, with no searching. (Without this, a request into a walled-off yard would search the whole map.)
+2. **A\* over the pockets.** Each crossing costs its baked cost times the average `sectorPenalty` of the two
+   sectors (1 = nothing extra). The guess of the cost still to go is the straight-line distance, which can never
+   be too high (nothing is cheaper than open level grass), so the route found is the cheapest one.
+3. **Pulled straight.** Waypoints are dropped wherever the straight line to a later one crosses only plain ground:
+   sectors that are wholly open single pockets, no slower than grass, with no penalty. A squad crossing an open
+   field gets one waypoint, not a zigzag of portals. Woods, slopes, walls and watched ground keep their waypoints,
+   so the route keeps the bends that made it cheap.
+
+### Watched ground
+`WatchedGround.Build(bake, knownEnemies, map.SightBlocked)` gives a penalty per sector from the enemy positions a
+squad leader **knows about** (never the truth, so fog of war holds). For each known enemy, every sector within
+800 m whose middle he can see costs `1 + 3 x (1 - cover) x (1 - distance / 800)` more, summed over enemies. Close,
+open, watched ground is worst; woods and walls soften it; ground behind a crest or a wood isn't penalised at all.
+Pass it to `FindRoute` as `s => penalty[s]`, and covered approaches come out of the search by themselves: a test
+has a squad swing south through a wood belt instead of crossing open ground in view of the enemy.
+
+### The route budget
+`RouteQueue` shares a fixed amount of searching per tick between every squad that wants a route (spec: "Path
+searches share a fixed budget per tick"). `Request(from, to, callback)` joins the queue; each `Tick()` the queue
+looks at up to `BudgetPerTick` pockets (default 4,000, about 2 ms on the 20 km map) across the requests in
+first-come order, carrying a half-finished search over to the next tick. Results are identical to searching all at
+once, and depend only on the order of requests, so battles stay repeatable. A whole battalion re-planning in the
+same second just waits a few ticks for its routes instead of stalling the battle.
+
+### Route timing
+200 routes between random spots on the generated 20 km map (`--bake-generated 20000`, 29 Nov 2026): all found,
+**4 ms on average, 40 ms at worst** (a route right across the map), about 9,200 pockets searched each. On the
+5 km map a test holds the average under 50 ms (it runs in a few milliseconds).
 
 ## The test map generator
 `TestMapGenerator.Generate(size, seed)` makes a square map of any size: hills, ridges, woods, crop fields, hedgerow
@@ -116,6 +158,12 @@ same bake; two bakes are byte-identical; a changed map or changed rules refuse t
 when needed; every repo map bakes; the generator is repeatable; a 5 km map bakes quickly and its barriers can be
 crossed; terrain heights are unchanged by the faster terrain build.
 
+`sim/GroundWar.Sim.Tests/SquadRouterTests.cs`: a route over open ground is one straight leg; a route through the
+only gap in a long wall can be walked leg by leg on the soldiers' 1 m grid, and only through the gap; no route
+into a walled-off area is known at once; a short detour beats a long walk through a wood; a known enemy pushes the
+route into cover out of his sight; the budgeted queue gives exactly the same routes spread over many ticks, never
+over budget; routes across a 5 km map are quick.
+
 ## Other changes in this step
 - `Terrain` now adds each hill and ridge only to the corners it reaches, instead of checking every hill at every
   corner. Same heights (a test compares them to the plain sum), but a 20 km map with hundreds of hills builds in
@@ -129,4 +177,10 @@ crossed; terrain heights are unchanged by the faster terrain build.
   from where; watched-ground costs for squad routes will use the commander's picture of the enemy, not the bake.
 - Pockets are joined only straight across sector edges, not diagonally at corners (a soldier can't cut a corner
   either, so this loses nothing).
-- The battle doesn't load or use the bake yet.
+- The battle doesn't load or use the bake yet, and no squad leader asks for a route yet: the squad AI belongs to the
+  core-AI work under way at the same time, and will call `RouteQueue` when its "squad leader's plan" lands (spec
+  open question 2). Until then soldiers path on the 1 m grid as before.
+- Inside a pocket the route gives no waypoints, so a leg can bend round a wall within one sector; the soldier's own
+  path finding handles that (a pocket is never more than 64 m across).
+- Watched ground uses the middle of each sector only, and treats all known enemies the same (an MG and a lone
+  rifleman count alike).
