@@ -19,6 +19,11 @@
 > Updated again 29 November 2026: Jimmy agreed four rules after the Gates of Hell, Foxhole and Hearts of Iron IV
 > studies: firing gives a man's position away, each weapon has its own fear weight (artillery both kills and
 > terrifies), cover protects less the closer the enemy is, and fortifications decay if they are not supplied.
+>
+> Updated again 29 November 2026: Jimmy agreed the rest of the study suggestions except a drawn front line (the front
+> must form by itself): suspected and confirmed contacts, a point-blank threat first, company commanders on the
+> strength map, readiness and preparation in the attack decision, attacks that run out of steam, supply capping
+> readiness, positions that deepen while held, and patrols sent to suspected contacts.
 
 ## Purpose and status
 
@@ -90,6 +95,11 @@ short while. Heavier weapons are seen and heard from further off and stay marked
 rifle, a mortar or gun more than a machine gun. Silenced weapons give away little. Running, aiming and throwing a
 grenade also expose a hidden man briefly. This is the price of opening fire, and the reason a hidden squad holds it.
 
+**Agreed (29 Nov 2026).** Knowledge comes in two grades. A **suspected** contact has only been heard or vaguely
+reported: a rough place and no strength. A **confirmed** contact has been seen. Soldiers and commanders keep the two
+apart. Men fire at confirmed enemies and watch or search towards suspected ones, and a commander treats a suspected
+group as uncertain until someone sees it.
+
 ### Risk tolerance
 
 **Agreed.** Each soldier has a risk tolerance: how much danger he will accept before self-preservation takes over.
@@ -154,6 +164,9 @@ time he looks around.
 
 **Default.** In choosing a target, a man who is firing at him pulls hardest, ahead of a closer or easier target.
 That follows from self-preservation: the man trying to kill you is the one you deal with first.
+
+**Agreed (29 Nov 2026).** One thing outranks the man firing at him: an enemy a few metres away. At point-blank range
+he is the most immediate threat, whoever else is shooting.
 
 **Default.** A field commander can attach **rules of engagement** to an order: **hold fire**, **return fire only**,
 or **fire at will** (the normal case). The squad follows them without needing a new order. Rules of engagement
@@ -253,9 +266,17 @@ taking the fallback. Radio messages are delayed, as all orders and reports are i
 **Agreed.** A front forms when both sides contest the same ground and dig in to hold it. Nobody draws it. It is the
 line where two sets of soldiers, each seeking the best cover they can hold, meet and stop.
 
+**Agreed (29 Nov 2026).** The front is never drawn, by commanders or by the game. No one plans it as a line or cuts it
+into sectors. It forms by itself wherever squads holding the best cover they can find meet the enemy and stop.
+Commanders judge strength around places and enemy groups, never along a line.
+
 ### Who decides to dig in
 
 **Agreed.** The field commander decides when to hold and dig in. Soldiers do not decide that on their own.
+
+**Agreed (29 Nov 2026).** A held position deepens the longer it is held and supplied: foxholes become trenches and wire
+is added. Left alone or unsupplied, it decays (see below). Whether men start digging without an order is still open
+question 7.
 
 ### Fortifications need supply
 
@@ -303,6 +324,21 @@ How these are weighed against each other in detail is an open question.
 - **Attacks keep checking.** While an attack is under way he compares his strength near the target with the enemy's
   there, and calls it off and pulls back to the nearest friendly position when the ratio drops below a floor.
 - **"Go and look"** is one of his tasks: send a patrol to where an enemy group was last seen.
+
+**Agreed (29 Nov 2026).** More rules for commanders:
+
+- **Company commanders use the strength map too.** Each reads the ground around his own company from the same kind of
+  reports, instead of a private loss estimate.
+- **Readiness, not only odds.** An attack needs a local advantage and companies fit to make it: nerve, ammunition and
+  tiredness all count. A commander will not throw a spent company in, even at good odds.
+- **Preparation pays.** An attack goes better the longer it was prepared: ground scouted, artillery registered, men in
+  place and settled. Changing the plan again and again throws that away.
+- **Attacks run out of steam.** Marching tires men, and taking ground tires them more. An attack weakens as it goes
+  and stops on its own when it is spent, which helps a front settle where both sides are worn out.
+- **Supply caps readiness.** A company short of supply cannot reach full readiness, however long it rests. Squads cut
+  off from their side try to get back to friendly lines.
+- **Patrols go to suspected contacts.** "Go and look" is sent to suspected contacts and to enemy groups that have
+  faded, to confirm or clear them.
 
 ## Scale: R.U.S.E.-sized maps
 
@@ -429,19 +465,23 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Impossible plan | Squad gives up an attack (wavering) and holds; company re-plans twice | Squad doesn't radio up a fallback itself |
 | Contest ground with no orders | A squad holding a spot it chose moves to better cover within 60 m (never forward); after a fall-back it goes back to its post when quiet; out of position it moves there as a squad ([Standing orders](../systems/standing-orders.md)). A company holding ground keeps a squad back, sends it up behind a post that is pressed and counterattacks a lost post when it has the men ([Company defence](../systems/company-defence.md)) | Squads outside a company don't help a neighbour; a squad doesn't pick ground for its field of fire |
 | Field commander decides dig in | Hold orders come from scenario or company commander | No explicit hold and dig in decision tied to contested ground |
-| Front moves on local strength | The battalion commander judges local strength key point by key point ([Strength map](../systems/strength-map.md)) | No front line drawn where the balance tips |
+| Front moves on local strength | The battalion commander judges local strength key point by key point ([Strength map](../systems/strength-map.md)) | None: the front is never drawn and forms where squads meet (Agreed 29 Nov 2026) |
 | Surprise, concealment, recovery | Fire from an unknown shooter counts double for 4 s; woods and crops ease fear; nerve recovers only when quiet | Smoke doesn't count as concealment |
 | Order leash | Squads move to and hold positions | No leash radius; shaken squads still count as holding |
 | Memory by kind of thing | Soldiers keep sightings 30 s; the battalion commander keeps enemy groups on his map 10 minutes after the last report ([Strength map](../systems/strength-map.md)) | Soldiers and company commanders don't remember fixed positions longer |
-| Commander strength map | The battalion commander weighs the enemy at each key point against what he could send, attacks only at his threshold (2 to 1 by default, set by personality), and raises it after each failed attack there ([Strength map](../systems/strength-map.md)) | Company commanders still use their own loss estimate; no equipment or supply in the weighing |
+| Commander strength map | The battalion commander weighs the enemy at each key point against what he could send, attacks only at his threshold (2 to 1 by default, set by personality), and raises it after each failed attack there ([Strength map](../systems/strength-map.md)) | Company commanders still use their own loss estimate; no equipment or supply in the weighing; no readiness or preparation in the attack decision |
 | Goal tiers that resume | Survival mode drops orders while danger is high and orders take over again ([Risk tolerance](../systems/risk-tolerance.md)) | No explicit tiers; standing habits ([Standing orders](../systems/standing-orders.md)) only run under a Hold, not as their own tier; company and squad orders aren't kept and resumed after an interruption |
 | Two-part squad plan, slowest-man pace | Squad tactics pick bounds and positions as they go | Arrival layout isn't worked out late as its own step; no pacing to the slowest man |
 | "Firing at me" and rules of engagement | Target score favours men firing right now (×1.3). Rules of engagement (fire at will, return fire, hold fire) on a squad, set in the scenario | Not "firing at me" specifically; no AI commander sets rules of engagement yet |
 | Leash parts, shared company order | Squads move to and hold positions; company tracks phases | No notice distance, dead zone or recall delay; no shared order |
-| Enemy groups, retreat check, "go and look" | The battalion commander clusters sightings into enemy groups and calls off an attack whose odds fall below 0.8 to 1 ([Strength map](../systems/strength-map.md)) | No patrol task to go and look at an unknown place |
+| Enemy groups, retreat check, "go and look" | The battalion commander clusters sightings into enemy groups and calls off an attack whose odds fall below 0.8 to 1 ([Strength map](../systems/strength-map.md)) | No patrol task to go and look at a suspected contact or a faded group |
 | Contact always on time, cosmetic stream | Squads in Contact always think on time; men in Alert and Quiet squads share a per-tick budget and take turns ([Activity LOD](../systems/activity-lod.md)). Sounds and effects in Godot use Godot's own random numbers, never the battle's | None |
 | R.U.S.E.-sized maps | Maps 3 to 5 km; each squad is at Contact, Alert or Quiet, chosen from the battle, and men in quiet squads look and think less often ([Activity LOD](../systems/activity-lod.md)); one battlefield grid for paths; one map-table zoom switch | Quiet squads don't yet move as one block without senses for each man; one zoom rung instead of four. The map bake, commander routes on areas and roads, squad routes with watched-ground costs and the per-tick route budget exist ([Huge maps](../systems/map-bake.md)). Squad leaders plan their moves on it ([Squad routes](../systems/squad-routes.md)); company commanders give march routes on the commander level and men march faster on roads ([Commander routes](../systems/commander-routes.md)) |
 | Fear weight per weapon, artillery | Each weapon sets its own fear for near misses (`data/weapons.json`); shell and mortar bursts frighten men out to 12 to 14 m | Incoming shells aren't heard, so men don't drop before they land; artillery's fear against its kill rate not yet checked |
 | Firing gives position away | A muzzle flash has a 35% chance to give the shooter's rough position to the men he shoots at; a man who fired in the last 3 s can't stay hidden ([Spotting and shooting](../systems/spotting-and-shooting.md)) | No marked spell after firing scaled by weapon; heavy weapons aren't marked longer; running, aiming and throwing don't expose |
 | Cover up close | Cover protects the same at any range ([Map and cover](../systems/map-and-cover.md)) | Cover doesn't lose worth as the shooter gets close |
 | Fortifications need supply | Foxholes are dug in battle and last for good; no supply system yet | No upkeep or decay; waits on the logistics work |
+| Suspected vs confirmed | Soldiers: hearing gives a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)) | The commanders' maps don't keep heard contacts apart from seen ones |
+| Point-blank threat first | Target score favours men firing right now | No point-blank tier above "firing at me" |
+| Attacks run out of steam, supply caps readiness | Companies count fit men; no tiredness | No tiredness from marching or taking ground; no supply, so nothing caps readiness; cut-off squads don't head for friendly lines |
+| Positions deepen while held | Foxholes are dug during the battle ([Map and cover](../systems/map-and-cover.md)) | Positions don't deepen over time |
