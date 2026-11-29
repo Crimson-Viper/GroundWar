@@ -22,6 +22,8 @@ public sealed class BakeSettings
     public int ViewRays { get; set; } = 16;
     /// <summary>How far each of those rays reaches, in metres.</summary>
     public float ViewRange { get; set; } = 400f;
+    /// <summary>Sectors along each side of a commander-level region (16 x 64 m = about 1 km).</summary>
+    public int RegionSectors { get; set; } = 16;
     /// <summary>Cover score of woods and of crops (matches the battlefield grid).</summary>
     public float WoodsCover { get; set; } = 0.45f;
     public float CropsCover { get; set; } = 0.15f;
@@ -53,7 +55,7 @@ public readonly record struct BakeEdge(int To, Vector2 Portal, int Width, float 
 public sealed class MapBake
 {
     /// <summary>Bump when the bake's contents or meaning change: every saved bake is then rebuilt.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
     private const string Magic = "GWBAKE";
 
     public string MapName { get; private set; } = "";
@@ -97,6 +99,12 @@ public sealed class MapBake
     /// cell belongs to. Null for sectors that are wholly one pocket or wholly blocked.</summary>
     private byte[]?[] _labels = Array.Empty<byte[]?>();
     private int _cellsPerSide;
+
+    /// <summary>The commanders' graph of ~1 km areas and roads (level 1 of route planning).</summary>
+    public CommanderGraph Commander { get; private set; } = null!;
+
+    /// <summary>A commander's route (level 1): areas and roads, in kilometres. Null if none.</summary>
+    public CommanderRoute? FindCommanderRoute(Vector2 from, Vector2 to) => Commander.FindRoute(this, from, to);
 
     /// <summary>Time taken to build (not saved).</summary>
     public TimeSpan BuildTime { get; private set; }
@@ -176,6 +184,7 @@ public sealed class MapBake
             Height = Math.Max(1, (int)MathF.Ceiling(def.Height / settings.SectorSize)),
         };
         new Builder(b, def, terrain, rules, settings).Run();
+        b.Commander = CommanderGraph.Build(b, def, rules, Math.Max(1, settings.RegionSectors));
         b.BuildTime = sw.Elapsed;
         return b;
     }
@@ -516,6 +525,7 @@ public sealed class MapBake
         w.Write(labelled);
         for (int s = 0; s < _labels.Length; s++)
             if (_labels[s] is { } l) { w.Write(s); w.Write(l); }
+        Commander.Save(w);
     }
 
     /// <summary>Reads a saved bake. Returns null if the file is from another version or another map
@@ -547,6 +557,7 @@ public sealed class MapBake
         int cells = b._cellsPerSide * b._cellsPerSide;
         for (int i = 0; i < labelled; i++) { int s = r.ReadInt32(); b._labels[s] = r.ReadBytes(cells); }
         b.Island = FindIslands(b.Nodes.Length, b.EdgeStart, b.Edges);
+        b.Commander = CommanderGraph.Load(r);
         return b;
     }
 

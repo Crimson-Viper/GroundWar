@@ -42,6 +42,7 @@ In `data/maps/*.json`, next to `walls` and `craters`:
 - A hill or ridge is a smooth mound: full height in the middle, fading to nothing at `radius` / `width`.
   Where several overlap, their heights add up.
 - An area is an outline (any number of corner points). Woods get one or two trees per 4 m square.
+- Roads (`"roads"`, for the commanders' route planning) are described in [Huge maps](map-bake.md#roads-in-map-files).
 - A wall with `"hedge": true` is a hedgerow. (`"high": true` walls are still masonry: they block sight and bullets.)
 
 The farmhouse and valley maps are made by `tools/make_farm_map.py` and `tools/make_valley_map.py`: edit the
@@ -138,7 +139,7 @@ then, expect attacks on these maps to succeed more than they should.
 
 ## Known gaps
 - Buildings are still four walls with gaps: men can't go upstairs or fight from windows as such.
-- No streams, marsh or roads; no mud. Height gives no bonus to shooting, only to seeing.
+- No streams or marsh; no mud. Roads exist in map files but only for commanders' route planning; men don't move faster on them yet. Height gives no bonus to shooting, only to seeing.
 - A man is "a point 1.5 m up" for sight lines whatever his stance, so lying down behind a slight rise doesn't hide him more.
 - Tanks don't tilt on slopes in the picture, and never go hull-down on purpose.
 - The fair-test maps (`meeting_field*`), the test range and the town are still flat.

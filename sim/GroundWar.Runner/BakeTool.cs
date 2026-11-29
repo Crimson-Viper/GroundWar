@@ -55,5 +55,25 @@ static class BakeTool
         }
         Console.WriteLine($"Squad routes: 200 random, {found} found, {none} with no route; average {all.Elapsed.TotalMilliseconds / 200:0.0} ms " +
                           $"(worst {worst:0} ms), {expansions / Math.Max(1, found)} pockets searched each");
+
+        // Commander routes: the same kind of trip, planned on areas and roads.
+        var cg = bake.Commander;
+        Console.WriteLine($"Commander graph: {cg.Width}x{cg.Height} regions of {cg.RegionSize} m, {cg.AreaCount} areas, " +
+                          $"{cg.RoadNodeCount} road points, {cg.Edges.Length} links");
+        rng = new GroundWar.Sim.Core.Rng(seed + 2000);
+        int cFound = 0, onRoad = 0; long cExp = 0; double cWorst = 0;
+        var call = Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++)
+        {
+            var one = Stopwatch.StartNew();
+            var r = bake.FindCommanderRoute(new System.Numerics.Vector2(rng.Range(0, size), rng.Range(0, size)),
+                                            new System.Numerics.Vector2(rng.Range(0, size), rng.Range(0, size)));
+            cWorst = Math.Max(cWorst, one.Elapsed.TotalMilliseconds);
+            if (r == null) continue;
+            cFound++; cExp += r.Expansions;
+            if (r.Waypoints.Any(w => w.OnRoad)) onRoad++;
+        }
+        Console.WriteLine($"Commander routes: 200 random, {cFound} found ({onRoad} use a road); average " +
+                          $"{call.Elapsed.TotalMilliseconds / 200:0.00} ms (worst {cWorst:0.0} ms), {cExp / Math.Max(1, cFound)} nodes searched each");
     }
 }
