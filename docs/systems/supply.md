@@ -28,7 +28,9 @@ standing across it, so a cut happens wherever a fight, a flanking move or an inf
 ## How it works
 
 **Depots** (`Depot`, set up in `Battle.SetUpSupply`). A scenario can list depots for each side (`"depots"` in the side,
-each a name and a position). With none listed, a side with a battalion HQ gets one depot at its HQ. A side with
+each a name and a position). A side whose map gives it a main base gets a depot there too, the **railhead**, the
+top of its supply chain (see [Main bases, towns and roads](rail-hubs-and-towns.md)). With no depots listed and no
+main base, a side with a battalion HQ gets one depot at its HQ. A side with
 neither (the older small scenarios) is never short of anything, so those battles are fought exactly as before. A depot
 is fed from the rear without limit for now. It is **taken** when enemy fighting men are within 25 m of it and none of
 its own side are (`depotTakenRadius`); a taken depot supplies nobody.

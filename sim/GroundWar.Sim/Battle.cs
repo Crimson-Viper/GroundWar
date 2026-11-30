@@ -67,6 +67,7 @@ public sealed partial class Battle
         Spawn();
         SetUpCompanies();
         SetUpComms();
+        SetUpRailHubs(mapDef);
         SetUpSupply();
         SetUpVehicleFuel();
         SetUpBattalions();

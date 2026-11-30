@@ -12,8 +12,12 @@ namespace GroundWar.Sim.Map.Bake;
 public static class TestMapGenerator
 {
     /// <summary>A square map <paramref name="size"/> metres across (e.g. 20,000 for a R.U.S.E.-sized map).
-    /// Feature counts grow with the area so a 5 km map looks like a corner of a 20 km one.</summary>
-    public static MapDef Generate(float size, ulong seed = 1)
+    /// Feature counts grow with the area so a 5 km map looks like a corner of a 20 km one.
+    /// With <paramref name="withBases"/>, the map is laid out for a battle (docs/systems/rail-hubs-and-towns.md): the
+    /// villages are named towns, Blue's main base (a rail hub) is near the west edge and Red's near the east edge, each
+    /// with a railway line in from its own edge and roads to its nearest towns. Without it the map is exactly what it
+    /// always was (the route tests and benchmarks are measured on those).</summary>
+    public static MapDef Generate(float size, ulong seed = 1, bool withBases = false)
     {
         var rng = new Rng(seed);
         float km2 = size * size / 1e6f;
@@ -77,6 +81,8 @@ public static class TestMapGenerator
                 def.Roads.Add(Road("track", centres[v], end));
             }
         }
+
+        if (withBases) AddBasesAndTowns(def, centres, size, seed);
 
         // Houses: small walled buildings with a doorway, kept off the roads.
         foreach (var (vx, vy) in centres)
@@ -161,6 +167,105 @@ public static class TestMapGenerator
             }
             return area;
         }
+    }
+
+    private static readonly string[] NameStarts = { "Ash", "Bel", "Cor", "Dun", "El", "Fen", "Gar", "Hal", "Kel", "Lan", "Mar", "Nor", "Os", "Pel", "Ros", "Sal", "Tor", "Val", "Wen", "Ys" };
+    private static readonly string[] NameEnds = { "brook", "by", "dale", "ford", "ham", "holt", "mere", "mont", "stead", "ton", "vale", "wick", "ville", "berg", "court" };
+
+    /// <summary>Names the villages as towns, and puts each side's main base (a rail hub) near its own edge, half way
+    /// up, with a railway in from the edge, a few sheds, and roads to its two nearest towns. Uses its own random
+    /// numbers, so everything else on the map comes out as it would without bases.</summary>
+    private static void AddBasesAndTowns(MapDef def, List<(float x, float y)> centres, float size, ulong seed)
+    {
+        var rng = new Rng(seed * 7919UL + 17UL);
+        float[] P(float x, float y) => new[] { MathF.Round(x, 1), MathF.Round(y, 1) };
+        var used = new HashSet<string>();
+        foreach (var (x, y) in centres)
+        {
+            string name;
+            do name = NameStarts[rng.NextInt(NameStarts.Length)] + NameEnds[rng.NextInt(NameEnds.Length)];
+            while (!used.Add(name) && used.Count < NameStarts.Length * NameEnds.Length);
+            def.Towns.Add(new TownDef { Name = name, Position = P(x, y), Radius = 150f });
+        }
+
+        // Join up the road net: the villages' roads only reach their nearest neighbours, which leaves islands. Link the
+        // nearest towns of two islands by a road until every town (and so both bases) can be reached by road.
+        var parent = Enumerable.Range(0, centres.Count).ToArray();
+        int Find(int i) { while (parent[i] != i) i = parent[i] = parent[parent[i]]; return i; }
+        int TownAt(float[] p)
+        {
+            for (int i = 0; i < centres.Count; i++)
+                if (MathF.Abs(centres[i].x - p[0]) < 2f && MathF.Abs(centres[i].y - p[1]) < 2f) return i;
+            return -1;
+        }
+        foreach (var r in def.Roads)
+        {
+            if (r.Kind != "road") continue;
+            int a = TownAt(r.Points[0]), b = TownAt(r.Points[^1]);
+            if (a >= 0 && b >= 0) parent[Find(a)] = Find(b);
+        }
+        var pairs = new List<(float d, int a, int b)>();
+        for (int a = 0; a < centres.Count; a++)
+            for (int b = a + 1; b < centres.Count; b++)
+                pairs.Add(((centres[a].x - centres[b].x) * (centres[a].x - centres[b].x) + (centres[a].y - centres[b].y) * (centres[a].y - centres[b].y), a, b));
+        pairs.Sort((p, q) => p.d.CompareTo(q.d));
+        foreach (var (_, a, b) in pairs)
+        {
+            if (Find(a) == Find(b)) continue;
+            parent[Find(a)] = Find(b);
+            def.Roads.Add(WobblyRoad(rng, centres[a], centres[b], size));
+        }
+
+        float inset = MathF.Min(600f, size * 0.08f);
+        foreach (var (side, name, west) in new[] { ("Blue", "Blue main base", true), ("Red", "Red main base", false) })
+        {
+            float bx = west ? inset : size - inset;
+            float by = size * rng.Range(0.35f, 0.65f);
+            def.Bases.Add(new BaseDef { Side = side, Name = name, Position = P(bx, by), Radius = 120f });
+
+            // The railway: in from the side's own edge to the hub, with a slight curve.
+            var rail = new RailwayDef();
+            float edge = west ? 0f : size;
+            float entryY = Math.Clamp(by + rng.Range(-0.1f, 0.1f) * size, 0f, size);
+            for (int k = 0; k <= 4; k++)
+            {
+                float t = k / 4f;
+                float x = edge + (bx - edge) * t, y = entryY + (by - entryY) * MathF.Sqrt(t);
+                rail.Points.Add(P(x, y));
+            }
+            def.Railways.Add(rail);
+
+            // Roads from the hub to its two nearest towns (none nearer the enemy's edge than half way).
+            var near = Enumerable.Range(0, centres.Count)
+                .OrderBy(i => (centres[i].x - bx) * (centres[i].x - bx) + (centres[i].y - by) * (centres[i].y - by)).Take(2);
+            foreach (int i in near)
+            {
+                def.Roads.Add(WobblyRoad(rng, (bx, by), centres[i], size));
+            }
+
+            // Sheds and the station: big walled buildings beside the sidings, back from the hub's middle.
+            float back = west ? -1f : 1f;
+            House(def, bx + back * 60f - 15f, by - 70f, 30f, 14f, 1);
+            House(def, bx + back * 60f - 12f, by + 50f, 24f, 16f, 3);
+            House(def, bx + back * 25f - 9f, by - 30f, 18f, 10f, west ? 1 : 3);
+        }
+    }
+
+    /// <summary>A metalled road from a to b in 300 m pieces that wander a little either side of the straight line.</summary>
+    private static RoadDef WobblyRoad(Rng rng, (float x, float y) a, (float x, float y) b, float size)
+    {
+        var road = new RoadDef { Kind = "road" };
+        float len = MathF.Sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+        int n = Math.Max(1, (int)(len / 300f));
+        float nx = -(b.y - a.y) / MathF.Max(1f, len), ny = (b.x - a.x) / MathF.Max(1f, len);
+        for (int k = 0; k <= n; k++)
+        {
+            float t = k / (float)n;
+            float wob = k == 0 || k == n ? 0f : rng.Range(-50f, 50f);
+            road.Points.Add(new[] { MathF.Round(Math.Clamp(a.x + (b.x - a.x) * t + nx * wob, 0, size), 1),
+                                    MathF.Round(Math.Clamp(a.y + (b.y - a.y) * t + ny * wob, 0, size), 1) });
+        }
+        return road;
     }
 
     private static void House(MapDef def, float x, float y, float w, float h, int doorSide)
