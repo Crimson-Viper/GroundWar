@@ -77,6 +77,10 @@ public sealed partial class TankBrain
                 _b.StopMoving(t);
             g.Status = "Holding back: enemy infantry close and no infantry of our own with us";
         }
+        else if (WaitForInfantry(t, goal))
+        {
+            // Too far ahead of our own infantry: let them come up (vehicle-support.md).
+        }
         else if (t.PlatoonGoal is { } slot)
         {
             // In a platoon: go where the platoon leader wants this tank, or halt and watch over the others.

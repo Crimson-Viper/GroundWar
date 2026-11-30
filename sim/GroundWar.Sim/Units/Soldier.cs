@@ -89,6 +89,10 @@ public sealed class Soldier
     public bool Resupplying { get; set; }
     public Depot? ResupplyDepot { get; set; }
     public float ResupplyStarted { get; set; } = -1f;
+    /// <summary>For a man: one of our tanks is close by (vehicle-support.md).</summary>
+    public bool FriendlyTankNear { get; set; }
+    /// <summary>For a tank: halted to let its company's infantry catch up (vehicle-support.md).</summary>
+    public bool WaitingForInfantry { get; set; }
     /// <summary>When a round last came through the armour, and when one last bounced off; whether by surprise.</summary>
     public float LastPenetrated { get; set; } = -1000f;
     public float LastStruck { get; set; } = -1000f;

@@ -14,11 +14,16 @@ public sealed partial class Battle
     /// <summary>Does this side use fuel at all? Only when it has a depot to fill up at (like supply: no HQ, never short).</summary>
     internal bool TracksFuel(Side side) => Rules.VehicleSupply.Enabled && _sideHasSupply[(int)side];
 
-    /// <summary>At the start: a side with no depot never runs out of fuel.</summary>
+    /// <summary>At the start: a side with no depot never runs out of fuel. Also notes which sides have tanks at all
+    /// (men only look for a friendly tank nearby on a side that has some, vehicle-support.md).</summary>
     private void SetUpVehicleFuel()
     {
         foreach (var s in _soldiers)
-            if (s.IsTank && !TracksFuel(s.Side)) s.Fuel = float.PositiveInfinity;
+        {
+            if (!s.IsTank) continue;
+            _sideHasTanks[(int)s.Side] = true;
+            if (!TracksFuel(s.Side)) s.Fuel = float.PositiveInfinity;
+        }
     }
 
     /// <summary>Fuel used: metres driven, or engine idling.</summary>

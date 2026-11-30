@@ -70,7 +70,7 @@ wounded men who fight on are added later, they get a tolerance penalty here.
 | **Fire** | suppression × 1.3, less up to half of that for cover facing the fire, × 1.3 if the fire comes from the flank or behind, × 2 for 4 s if the shooter was someone his squad didn't know about, × 0.75 if he is hidden in woods or standing crops | `risk.fireWeight`, `risk.coverEase`, `risk.flankFactor`, `risk.surpriseFactor` and `risk.surpriseTime`, `risk.concealedFactor`. Suppression (0 to 100) is the near misses around him (see [Spotting and shooting](spotting-and-shooting.md)). "Cover facing the fire" is how well the spot he stands on protects him from the enemies he knows of, so a wall that faces the wrong way does nothing. "Flank" is more than 70° (`risk.flankAngle`) off his squad's front, the direction the enemy first showed himself |
 | **Enemy close** | up to +25 | `risk.closeDanger` when a known enemy is right on top of him, falling to 0 at 60 m (`risk.closeRange`); halved in good cover |
 | **Alone** | +8 | `risk.aloneDanger`, no friend within 15 m (`morale.aloneRadius`) |
-| **Enemy tank** | +25 | `risk.tankDanger`, an enemy tank in sight within 100 m and nothing in his hands that can hurt it; halved in good cover |
+| **Enemy tank** | +25 | `risk.tankDanger`, an enemy tank in sight within 100 m and nothing in his hands that can hurt it; halved in good cover, halved again with one of our tanks within 40 m (`risk.friendlyTankRadius`, `friendlyTankEase`; [Tanks and infantry](vehicle-support.md)) |
 
 Surprise and concealment are the spec's Defaults under "Risk tolerance" (added 29 November 2026): fire from a
 shooter nobody knew about breaks men, a long expected firefight wears them down slowly, and a man who believes he
