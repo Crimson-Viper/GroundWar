@@ -243,7 +243,7 @@ public partial class Hud : CanvasLayer
                 if (battle.PartyOf(s.Group) is { } party)
                     t.AppendLine($"Carrying party: {party.Doing}  (loads handed over: {party.Trips})");
                 else if (battle.Depots.Count > 0 && !s.Group.IsVehicles)
-                    t.AppendLine($"Supply: {(s.Group.Supplied ? "" : "CUT OFF  ")}stores {100f * s.Group.Stores:0}%, rations {100f * s.Group.Rations:0}%, ammo {100f * Battle.SquadAmmo(s.Group):0}% ({s.Group.SupplyNote})");
+                    t.AppendLine($"Supply: {(s.Group.Supplied ? "" : "CUT OFF  ")}{(s.Group.HeadingHome ? "HEADING HOME  " : "")}stores {100f * s.Group.Stores:0}%, rations {100f * s.Group.Rations:0}%, ammo {100f * Battle.SquadAmmo(s.Group):0}% ({s.Group.SupplyNote})");
                 t.AppendLine($"Action: {s.Action}");
                 t.AppendLine($"Thinking: {s.Thought}");
                 t.AppendLine($"Cover: {(s.InCover ? s.Cover!.Kind.ToString() : "none")}  protection {s.LastProtection * 100:0}%");

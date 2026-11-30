@@ -894,6 +894,12 @@ public sealed class SupplyRules
     public float DropRadius { get; set; } = 120f;
     /// <summary>Seconds handing over before it heads back.</summary>
     public float HandOverTime { get; set; } = 60f;
+    /// <summary>A squad holding ground cut off from supply this many seconds makes for friendly lines (0: never).</summary>
+    public float HeadHomeAfter { get; set; } = 600f;
+    /// <summary>...but not while it has seen enemy this close (metres) in the last ten seconds.</summary>
+    public float HeadHomeNotWithin { get; set; } = 60f;
+    /// <summary>It makes for a spot this far (metres) behind the nearest squad of its side that still has supply.</summary>
+    public float HomeBehind { get; set; } = 30f;
     /// <summary>Seconds a full load of building supplies lasts a squad keeping its holes up, with none coming in.</summary>
     public float StoresLastFor { get; set; } = 7200f;
     /// <summary>Seconds a squad's full rations last with none coming in.</summary>

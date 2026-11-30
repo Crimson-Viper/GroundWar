@@ -246,6 +246,86 @@ public class SupplyTests
         Assert.False(b.HasStores(g));
     }
 
+    /// <summary>4th Squad holding out at (200, 204) with an enemy man half way back to the depot: cut off.</summary>
+    private static (Battle, Group, Soldier) CutOffSquad()
+    {
+        var b = Quiet();
+        b.Step();
+        var g = Squad(b, "4th Squad");
+        var at = new Vector2(200, 204);
+        MoveSquad(b, g, at);
+        g.HoldPosition = at; g.Post = at;
+        var e = PutEnemyAt(b, Side.Red, (new Vector2(8, 150) + at) / 2f);
+        return (b, g, e);
+    }
+
+    [Fact]
+    public void ASquadCutOffLongEnoughMakesForFriendlyLines()
+    {
+        var (b, g, _) = CutOffSquad();
+        var sr = b.Rules.Supply;
+        b.UpdateSupplyForTest(10f);
+        Assert.False(g.Supplied);
+        Assert.False(g.HeadingHome);
+        // Not yet: a passing patrol across the line doesn't send it home.
+        b.AdvanceTimeForTest(sr.HeadHomeAfter * 0.5f);
+        b.UpdateSupplyForTest(10f);
+        Assert.False(g.HeadingHome);
+        Assert.Equal(GroupOrder.Hold, g.Order);
+        b.AdvanceTimeForTest(sr.HeadHomeAfter * 0.6f);
+        b.UpdateSupplyForTest(10f);
+        Assert.True(g.HeadingHome);
+        Assert.Equal(GroupOrder.Advance, g.Order);
+        Assert.True(g.MoveOnly);
+        // Home is behind the nearest squad of its side that still has supply (3rd Squad, at (40, 168)).
+        var third = Squad(b, "3rd Squad");
+        Assert.True(third.Supplied);
+        Assert.True(Vector2.Distance(g.Objective, third.Center + third.Rear * sr.HomeBehind) < 5f, $"{g.Objective}");
+        Assert.Contains(b.Log.Entries, l => l.Text.Contains("4th Squad has been cut off") && l.Text.Contains("friendly lines"));
+    }
+
+    [Fact]
+    public void ACutOffSquadInACloseFightOrNotHoldingStaysPut()
+    {
+        var (b, g, e) = CutOffSquad();
+        var sr = b.Rules.Supply;
+        b.UpdateSupplyForTest(10f);
+        b.AdvanceTimeForTest(sr.HeadHomeAfter + 10f);
+        // An enemy seen 40 m away just now: it doesn't get up and leave under his nose.
+        var close = b.Soldiers.Last(s => s.Side == Side.Red && s.IsEffective && !s.Group.IsCarriers);
+        g.Knowledge.Report(close, g.Center + new Vector2(40f, 0f), b.Time, 1f);
+        b.UpdateSupplyForTest(10f);
+        Assert.False(g.HeadingHome);
+        // A squad on the attack carries on with it.
+        g.Knowledge.Forget(close.Id);
+        g.Order = GroupOrder.Attack;
+        b.UpdateSupplyForTest(10f);
+        Assert.False(g.HeadingHome);
+        // Turned off: never.
+        g.Order = GroupOrder.Hold;
+        sr.HeadHomeAfter = 0f;
+        b.UpdateSupplyForTest(10f);
+        Assert.False(g.HeadingHome);
+    }
+
+    [Fact]
+    public void ASquadBackInSupplyIsNoLongerHeadingHome()
+    {
+        var (b, g, e) = CutOffSquad();
+        b.UpdateSupplyForTest(10f);
+        b.AdvanceTimeForTest(b.Rules.Supply.HeadHomeAfter + 10f);
+        b.UpdateSupplyForTest(10f);
+        Assert.True(g.HeadingHome);
+        // It gets back behind its own lines and the sergeant settles it there.
+        e.Status = SoldierStatus.Dead;
+        MoveSquad(b, g, g.Objective);
+        Run(b, 15f);
+        Assert.Equal(GroupOrder.Hold, g.Order);
+        Assert.True(g.Supplied, g.SupplyNote);
+        Assert.False(g.HeadingHome);
+        Assert.Equal(-1f, g.CutSince);
+    }
+
     [Fact]
     public void ACompanyShortOfRationsCannotReachFullReadiness()
     {
