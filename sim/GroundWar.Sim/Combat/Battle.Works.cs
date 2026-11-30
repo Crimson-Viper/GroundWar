@@ -44,7 +44,7 @@ public sealed partial class Battle
         var wr = Rules.Works;
         if (g.Digging != null && g.Digging.Done) g.Digging = null;
         bool holding = g.Order == GroupOrder.Hold && g.Tactic == Tactic.Defend && g.Activity != Activity.Contact
-                       && !g.IsVehicles && !g.IsCrew && g.Nerve == SquadNerve.Steady && HasStores(g);
+                       && !g.IsVehicles && !g.IsCrew && !g.IsCarriers && g.Nerve == SquadNerve.Steady && HasStores(g);
         if (!holding) return;
         if (g.Wire is { Laying: true } || g.Digging != null) return; // already busy
         int fit = 0, deep = 0;

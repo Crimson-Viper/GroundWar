@@ -214,7 +214,7 @@ public sealed class RealismProbe
     public static bool IsInfantry(Soldier s) => !s.IsTank && s.CrewOf == null;
 
     /// <summary>A fighting squad (not a tank section, crew, mortar section or company HQ).</summary>
-    public static bool IsSquad(Group g) => !g.IsVehicles && !g.IsCrew && g.Mortars == null && !g.IsCompanyHq && g.StartStrength >= 4;
+    public static bool IsSquad(Group g) => !g.IsVehicles && !g.IsCrew && !g.IsCarriers && g.Mortars == null && !g.IsCompanyHq && g.StartStrength >= 4;
 
     private static int Hit(Group g) => g.Members.Count(m => m.Status is SoldierStatus.Dead or SoldierStatus.Wounded);
 

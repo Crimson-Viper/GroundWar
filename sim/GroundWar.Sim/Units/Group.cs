@@ -104,6 +104,8 @@ public sealed class Group
     public int TrenchesDug { get; set; }
     /// <summary>Supply is reaching it: a depot in reach and no enemy across the line to it.</summary>
     public bool Supplied { get; set; } = true;
+    /// <summary>The depot supplying it (the nearest with an open line), or null.</summary>
+    public Depot? SupplyDepot { get; set; }
     /// <summary>Why it is or isn't supplied, in plain words, for the details panel.</summary>
     public string SupplyNote { get; set; } = "";
     /// <summary>Its attack ran out of steam: the men were too tired to go on.</summary>
@@ -168,7 +170,7 @@ public sealed class Group
     /// <summary>The squad knew of some enemy when cohesion was last worked out (a second ago).</summary>
     internal bool KnewOfEnemy { get; set; }
     /// <summary>Uses squad cohesion: a squad of men on foot (not tanks, crews, or an HQ).</summary>
-    public bool HasCohesion => !IsVehicles && !IsCrew && !IsCompanyHq && !IsHqStaff && StartStrength >= 3;
+    public bool HasCohesion => !IsVehicles && !IsCrew && !IsCarriers && !IsCompanyHq && !IsHqStaff && StartStrength >= 3;
 
     /// <summary>What this squad knows about the enemy: only what its own men saw or heard, or nearby squads told it.</summary>
     public SideKnowledge Knowledge { get; }
@@ -259,6 +261,9 @@ public sealed class Group
     public bool IsAsset { get; set; }
     /// <summary>The crews of a tank platoon (milestone 8): they ride inside until they bail out.</summary>
     public bool IsCrew { get; set; }
+    /// <summary>A depot's carrying party (docs/systems/supply.md): it carries supplies to the squads, and doesn't fight
+    /// as a squad, report, or count as attacking.</summary>
+    public bool IsCarriers { get; set; }
     /// <summary>A tank platoon: which half is bounding forward (the other watches over it), and since when.</summary>
     public int BoundingSection { get; set; }
     public float BoundStarted { get; set; }

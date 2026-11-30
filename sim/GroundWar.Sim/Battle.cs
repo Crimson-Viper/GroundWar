@@ -456,7 +456,7 @@ public sealed partial class Battle
             int all = 0, fit = 0;
             foreach (var s in _soldiers)
             {
-                if (s.Side != side) continue;
+                if (s.Side != side || s.Group.IsCarriers) continue;
                 all++;
                 if (s.IsEffective) fit++;
             }
@@ -485,13 +485,13 @@ public sealed partial class Battle
         int blue = 0, red = 0;
         foreach (var s in _soldiers)
         {
-            if (!s.IsEffective) continue;
+            if (!s.IsEffective || s.Group.IsCarriers) continue; // carrying parties are not a fighting force
             if (s.Side == Side.Blue) blue++; else red++;
         }
         if (blue == 0 && red == 0) Result = new BattleResult { Winner = null, Time = Time, Reason = "Both sides broke" };
         else if (blue == 0) Result = new BattleResult { Winner = Side.Red, Time = Time, Reason = "Blue can no longer fight" };
         else if (red == 0) Result = new BattleResult { Winner = Side.Blue, Time = Time, Reason = "Red can no longer fight" };
-        else if (!_groups.Any(g => g.IsAttacking && g.CountEffective > 0) && Time - LastShotTime() > Rules.Squad.QuietEndTime && !CommandBusy()
+        else if (!_groups.Any(g => g.IsAttacking && !g.IsCarriers && g.CountEffective > 0) && Time - LastShotTime() > Rules.Squad.QuietEndTime && !CommandBusy()
             && !_battalions.Any(b => b.Active && b.Busy))
             Result = HqVictory ? NoHqResult("The fighting died down") : QuietResult();
         else if (Time >= Scenario.TimeLimit) Result = HqVictory ? NoHqResult("Time up") : TimeLimitResult();

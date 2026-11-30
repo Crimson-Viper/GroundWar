@@ -114,6 +114,8 @@ public class BattalionTests
         var hq = b.Hq(Side.Red)!;
         Assert.NotNull(hq.Staff);
         foreach (var s in hq.Staff!.Members) s.Status = SoldierStatus.Dead;
+        // The carrying parties waiting at its dump are its own men too.
+        foreach (var p in b.Parties.Where(p => p.Group.Side == Side.Red)) foreach (var s in p.Group.Members) s.Status = SoldierStatus.Dead;
         PutSquadAt(Co(b, "A Company").Squads[0], hq.Position + new Vector2(-6f, 0f));
         Run(b, b.Rules.Battalion.HqCaptureTime + 3f);
         Assert.True(hq.Destroyed);

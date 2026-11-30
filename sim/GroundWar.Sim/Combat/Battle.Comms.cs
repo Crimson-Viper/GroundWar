@@ -391,7 +391,7 @@ public sealed partial class Battle
     private void WriteReports(Group g)
     {
         // Tank crews who have bailed out are making their own way back: they don't report.
-        if (g.IsVehicles || g.IsCompanyHq || g.IsCrew) return;
+        if (g.IsVehicles || g.IsCompanyHq || g.IsCrew || g.IsCarriers) return;
         if (_hq[(int)g.Side] == null && g.Company is not { CommanderDown: false }) return;
         int effective = g.CountEffective;
         if (effective == 0)
