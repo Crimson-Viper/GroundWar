@@ -77,7 +77,9 @@ public sealed partial class Battle
         for (int j = i + 1; j < holes.Count; j++)
         {
             float d2 = Vector2.DistanceSquared(holes[i].Center, holes[j].Center);
-            if (d2 > best || d2 < 4f) continue;
+            // Holes so close that a trench between them would have no cell of its own are as good as joined already.
+            float touching = wr.TrenchCell + 1f;
+            if (d2 > best || d2 < touching * touching) continue;
             if (_linked.Contains(Key(holes[i], holes[j]))) continue;
             best = d2; a = holes[i]; b = holes[j];
         }
@@ -122,6 +124,7 @@ public sealed partial class Battle
             float along = wr.TrenchCell * (link.Cells.Count + 1);
             if (along > len - 1f) { link.Done = true; break; }
             Map.AddTrenchCell(link.A.Center + dir * along, link);
+            g.TrenchMetres += wr.TrenchCell;
         }
         if (!link.Done && wr.TrenchCell * (link.Cells.Count + 1) > len - 1f) link.Done = true;
         if (link.Done)
@@ -166,11 +169,13 @@ public sealed partial class Battle
         return 1f;
     }
 
-    /// <summary>Extra upkeep for a squad's finished works, on top of its holes.</summary>
-    private float WorksUpkeep(Group g)
+    /// <summary>Extra upkeep for a squad's works, on top of its holes: its wire belt, and its trench by the metre (a
+    /// squad joins its holes with many short stretches, so counting stretches made upkeep grow out of all proportion;
+    /// docs/systems/long-hold.md, problem 3).</summary>
+    internal float WorksUpkeep(Group g)
     {
         var wr = Rules.Works;
-        return (g.Wire is { Integrity: > 0f } ? wr.WireUpkeep : 0f) + g.TrenchesDug * wr.TrenchUpkeep;
+        return (g.Wire is { Integrity: > 0f } ? wr.WireUpkeep : 0f) + g.TrenchMetres / 10f * wr.TrenchUpkeepPer10m;
     }
 
     /// <summary>A stretch of trench is kept up while anyone is in it.</summary>

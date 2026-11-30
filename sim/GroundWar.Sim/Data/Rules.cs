@@ -959,9 +959,9 @@ public sealed class WorksRules
     public float WireDecayTime { get; set; } = 7200f;
     /// <summary>Its squad's men within this many metres keep a belt up.</summary>
     public float WireKeptWithin { get; set; } = 80f;
-    /// <summary>Extra building supplies used: a belt adds this share to a squad's upkeep, each finished trench this share.</summary>
+    /// <summary>Extra building supplies used: a belt adds this share to a squad's upkeep, and each 10 m of its trench this share.</summary>
     public float WireUpkeep { get; set; } = 0.5f;
-    public float TrenchUpkeep { get; set; } = 0.25f;
+    public float TrenchUpkeepPer10m { get; set; } = 0.1f;
 }
 
 /// <summary>

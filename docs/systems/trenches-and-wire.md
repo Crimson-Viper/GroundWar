@@ -38,7 +38,7 @@ squad of eight. A belt being laid holds nobody up until it is a quarter done (`w
 belt.
 
 **2. Then trenches.** The squad picks the closest pair of its own deep holes within 12 m of each other (`trenchLink`)
-that are not yet joined, and digs a trench between them. The trench is dug in cells 1.5 m long (`trenchCell`), at 20
+that are not yet joined (holes closer than a trench cell plus a metre, 2.5 m, already touch and count as joined), and digs a trench between them. The trench is dug in cells 1.5 m long (`trenchCell`), at 20
 man-minutes a metre (`trenchWorkPerMetre`), so a 10 m stretch takes a squad of eight about 25 minutes. Each cell is in
 use the moment it is dug: a deep hole a man can stand in, fire from, or walk through. When one stretch is finished it
 starts the next, until every close pair of its holes is joined.
@@ -76,7 +76,8 @@ he is covered all the way. Unlike a shell crater, men are not slowed walking thr
   it, it loses its depth over an hour and then caves in, cell by cell, like an empty hole (see [Positions](positions.md)).
 
 **Upkeep** (`Battle.WorksUpkeep`, used by [Supply](supply.md)). A squad keeping up a belt uses building supplies half
-as fast again as for its holes alone (`wireUpkeep`), and each finished trench adds a quarter (`trenchUpkeep`). So a
+as fast again as for its holes alone (`wireUpkeep`), and every 10 m of trench it has dug adds a tenth
+(`trenchUpkeepPer10m`, `Group.TrenchMetres`). So a
 squad that has dug in thoroughly needs more supply, and suffers sooner when cut off.
 
 **In the game** the wire is drawn as a row of pickets with a coil between them, as far as it has been laid, with gaps
@@ -114,7 +115,7 @@ holes. The log says when a squad starts and finishes its wire and each trench.
 | `wireDecayTime`, `wireKeptWithin` | 7200 s, 80 m | a belt left alone or unsupplied falls apart over this long; its squad's men this close keep it up |
 | `trenchLink` | 12 m | two of the squad's deep holes this close are joined by a trench |
 | `trenchCell`, `trenchWorkPerMetre` | 1.5 m, 1200 man-s | trench cell length; work per metre |
-| `wireUpkeep`, `trenchUpkeep` | 0.5, 0.25 | extra building supplies used for a belt and for each finished trench |
+| `wireUpkeep`, `trenchUpkeepPer10m` | 0.5, 0.1 | extra building supplies used for a belt, and for each 10 m of trench |
 
 Battles in the realism suite last 10 to 25 minutes, so holes never get deep enough for works to start, and nothing
 here happens in them. The numbers are set for long holds. Lower `positions.deepenTime`, `wireWork` and
@@ -147,6 +148,14 @@ laying wire and digging trenches in a few minutes. The wire check in movement co
 **Cutting through wire** changed nothing in today's battles either, for the same reason: no belt is up before the
 battles end. Realism suite 51 of 60 with the same results, battalion seeds 1 to 6 the same six battles, stress test
 the same at 11x real time. It matters once positions have been held long enough to be wired, on the big maps.
+
+**Trench upkeep by the metre** (found by the [long-hold drill](long-hold.md)). Upkeep used to grow by a quarter for
+each finished trench, but a squad joins its ten holes with 10 to 17 short stretches, so a squad that had dug in
+thoroughly used building supplies four or five times as fast and ran dry between carrying-party trips. It now goes by
+the metre, and holes that already touch are no longer "joined" by a trench of no cells. In the long hold (seeds 1, 3,
+5, 7, every 20 minutes) supplied squads were out of building supplies in 3 of 407 samples, against 9 of 400 just
+before (with men already working in shifts, which made trenches shorter) and 13 of 110 in the first runs of the drill.
+Realism suite: the same battles to the last figure (no works in 25 minutes); stress test unchanged.
 
 ## Not done yet
 - **Walking out to the wire.** Men lay wire from their holes. They should go out to it, in the open, and come back.

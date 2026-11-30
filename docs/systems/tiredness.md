@@ -110,7 +110,7 @@ arrive a little later and more worn, and the battles Blue won ended later (55 to
 Blue 3 to 2 of 6 is within chance.
 
 **Working in shifts** (long-hold drill, seeds 1 to 8, with the tank fix): no attack stops "spent" any more (before,
-Red's attack stopped that way in several seeds), and Red's attack reaches Blue's wire and cuts gaps in 6 of 8 battles
+Red's attack stopped that way in several seeds), and Red's attack reaches Blue's wire and cuts gaps in 5 of 8 battles
 (4 of 8 before). Works go slower: 6 to 8 wire belts and 18 to 96 m of trench in four hours, against 9 belts and 230 to
 330 m. Realism suite 51 of 60, the same battles to the last figure (nobody digs long enough in 25 minutes to reach 50).
 Battalion battle seeds 1 to 6: Blue 3 against 3 before (different battles: the hour-long battle has men digging long
