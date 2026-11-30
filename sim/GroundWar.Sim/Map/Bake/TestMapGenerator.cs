@@ -82,7 +82,13 @@ public static class TestMapGenerator
             }
         }
 
-        if (withBases) AddBasesAndTowns(def, centres, size, seed);
+        if (withBases)
+        {
+            AddBasesAndTowns(def, centres, size, seed);
+            // A hedge across a road has a gate in it: no hedge piece within 8 m of a road, so a road is a way through
+            // for vehicles (hedges stop tanks).
+            def.Walls.RemoveAll(w => w.Hedge && NearRoad((w.A[0] + w.B[0]) / 2, (w.A[1] + w.B[1]) / 2, 14f));
+        }
 
         // Houses: small walled buildings with a doorway, kept off the roads.
         foreach (var (vx, vy) in centres)
@@ -220,7 +226,10 @@ public static class TestMapGenerator
         foreach (var (side, name, west) in new[] { ("Blue", "Blue main base", true), ("Red", "Red main base", false) })
         {
             float bx = west ? inset : size - inset;
+            // In the middle third of the height, on open ground: sidings and sheds aren't built in a wood (and a
+            // tank unloaded there must be able to drive out). Tries a few spots, else keeps the last.
             float by = size * rng.Range(0.35f, 0.65f);
+            for (int tries = 0; tries < 40 && InWoods(def, bx, by, 80f); tries++) by = size * rng.Range(0.35f, 0.65f);
             def.Bases.Add(new BaseDef { Side = side, Name = name, Position = P(bx, by), Radius = 120f });
 
             // The railway: in from the side's own edge to the hub, with a slight curve.
@@ -249,6 +258,27 @@ public static class TestMapGenerator
             House(def, bx + back * 60f - 12f, by + 50f, 24f, 16f, 3);
             House(def, bx + back * 25f - 9f, by - 30f, 18f, 10f, west ? 1 : 3);
         }
+    }
+
+    /// <summary>Is there woods within <paramref name="margin"/> of (x, y)? (Checks the point and eight round it.)</summary>
+    private static bool InWoods(MapDef def, float x, float y, float margin)
+    {
+        for (int k = -1; k < 8; k++)
+        {
+            float px = k < 0 ? x : x + MathF.Cos(k * MathF.Tau / 8) * margin, py = k < 0 ? y : y + MathF.Sin(k * MathF.Tau / 8) * margin;
+            foreach (var a in def.Areas)
+            {
+                if (a.Kind != "woods") continue;
+                bool inside = false;
+                for (int i = 0, j = a.Points.Count - 1; i < a.Points.Count; j = i++)
+                {
+                    float xi = a.Points[i][0], yi = a.Points[i][1], xj = a.Points[j][0], yj = a.Points[j][1];
+                    if ((yi > py) != (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+                }
+                if (inside) return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>A metalled road from a to b in 300 m pieces that wander a little either side of the straight line.</summary>

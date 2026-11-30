@@ -106,10 +106,9 @@ Nothing changes in today's battles: no repo map has bases or towns, so no scenar
 - 1,000-a-side stress test: 11x real time, the same battle.
 
 ## Not done yet
+- **Vehicles on roads**: see [Roads for vehicles](roads-for-vehicles.md).
 - **Trains.** Reinforcements, vehicles and fuel arriving at the hub on a timetable, and units, wounded and wrecks
   leaving from it, are the next step.
-- **Vehicles on roads.** Vehicles get the same 1.4x road speed as men; a faster vehicle road speed and road routes
-  for long drives (for the trucks) are the step after.
 - **Forward depots fed from the hub.** Depots never run dry, so nothing is carried from the railhead to them yet;
   that needs depot stock and trucks.
 - **In the game.** Roads, railways, towns and bases are not drawn in the Godot view yet (towns show as key points

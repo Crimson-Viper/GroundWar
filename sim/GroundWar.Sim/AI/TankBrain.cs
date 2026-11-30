@@ -102,6 +102,9 @@ public sealed partial class TankBrain
             var dir = Geo.SafeNormalize(goal - t.Position, g.Facing);
             float dist = Vector2.Distance(goal, t.Position);
             var next = dist <= BoundLength * 1.3f ? goal : t.Position + dir * BoundLength;
+            // No enemy known and a road that gets there quicker: drive the whole way by road, not in bounds across
+            // country (roads-for-vehicles.md).
+            if (g.Knowledge.Count == 0 && dist > BoundLength * 1.3f && _b.DrivingRoute(t.Position, goal) != null) next = goal;
             if (_b.SetTankMove(t, next))
             {
                 // With the enemy about, stop after each bound to look and shoot (overwatch).

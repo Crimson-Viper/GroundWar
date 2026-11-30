@@ -66,7 +66,9 @@ public sealed partial class Battle
         if (t.Immobilised || DriveFactor(t) <= 0f) return false;
         t.Reversing = reverse;
         var goal = Map.TankNav.NearestWalkable(destination, 15f);
-        var path = Map.TankNav.FindPath(t.Position, goal) ?? LongTankPath(t.Position, goal);
+        // A long drive goes by road when that is quicker (roads-for-vehicles.md); otherwise straight there.
+        var path = DrivingRoute(t.Position, goal) is { } via ? RoadTankPath(t.Position, goal, via) : null;
+        path ??= Map.TankNav.FindPath(t.Position, goal) ?? LongTankPath(t.Position, goal);
         if (path == null || path.Count == 0) return false;
         t.Path = path;
         t.PathIndex = 0;
@@ -129,7 +131,7 @@ public sealed partial class Battle
         if (align < 0.85f) return; // turning on the spot
         float drive = DriveFactor(t); // the driver, or the bow gunner in his seat
         if (drive <= 0f) return;
-        float speed = v.Speed * drive * (Map.InCrater(t.Position) ? 0.6f : 1f) * Map.SpeedFactor(t.Position, want)
+        float speed = v.Speed * drive * (Map.InCrater(t.Position) ? 0.6f : 1f) * Map.VehicleSpeedFactor(t.Position, want)
                       * (t.Reversing ? Rules.CrewRisk.ReverseSpeed : 1f);
         float step = MathF.Min(speed * Dt, dist);
         t.Position += want * step;
