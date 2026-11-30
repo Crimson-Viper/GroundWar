@@ -22,7 +22,9 @@ public static class BattalionWatch
     {
         /// <summary>Where each group was, and when, at the last check it had moved since.</summary>
         public Dictionary<Group, (Vector2 At, float Since)> Moved { get; } = new();
-        public int LogRead { get; set; }
+        /// <summary>How many log entries have been read, counted like <see cref="BattleLog.Added"/> (the log drops
+        /// its oldest entries once full, so an index into it would skip lines).</summary>
+        public long LogRead { get; set; }
     }
 
     public readonly record struct SideSnapshot(int Fit, int Strength, int Tanks, int TanksAlive, int TanksStuck,
@@ -94,16 +96,18 @@ public static class BattalionWatch
         {
             float y0 = i * band, y1 = y0 + band;
             float blue = float.NegativeInfinity, red = float.PositiveInfinity;
+            string bn = "", rn = "";
             foreach (var s in b.Soldiers)
             {
                 if (!Fighting(s) || (s.Status == SoldierStatus.OnTrain) || s.Position.Y < y0 || s.Position.Y >= y1) continue;
-                if (s.Side == Side.Blue) blue = MathF.Max(blue, s.Position.X);
-                else red = MathF.Min(red, s.Position.X);
+                if (s.Side == Side.Blue) { if (s.Position.X > blue) { blue = s.Position.X; bn = s.Group.Name; } }
+                else if (s.Position.X < red) { red = s.Position.X; rn = s.Group.Name; }
             }
             if (float.IsInfinity(blue) && float.IsInfinity(red)) continue;
             string bt = float.IsInfinity(blue) ? "   -" : $"{blue,4:0}";
             string rt = float.IsInfinity(red) ? "   -" : $"{red,4:0}";
             sb.Append($" [{y0 / 1000f:0}-{y1 / 1000f:0} km: B {bt} R {rt}]");
+            if (Environment.GetEnvironmentVariable("GW_FRONT_NAMES") == "1") sb.Append($"({bn}|{rn})");
         }
         return sb.ToString();
     }
@@ -134,22 +138,52 @@ public static class BattalionWatch
     public static bool IsKey(LogEntry e) =>
         e.Kind != LogKind.Thought && (e.Text.StartsWith("Maj.", StringComparison.Ordinal) || Words.Any(w => e.Text.Contains(w, StringComparison.Ordinal)));
 
-    public static BattleResult Run(Battle b, float every, TextWriter output)
+    /// <summary>Where every man, tank and truck is now, as JSON, for tools/render_map.py --units (top-down pictures of
+    /// the battle without the game).</summary>
+    public static void WritePositions(Battle b, string path)
+    {
+        var sb = new StringBuilder();
+        sb.Append($"{{\"time\":{b.Time:0},\"units\":[");
+        bool first = true;
+        foreach (var s in b.Soldiers)
+        {
+            if (s.Status is SoldierStatus.OnTrain or SoldierStatus.Mounted or SoldierStatus.Routed) continue;
+            string kind = s.IsTank ? "tank" : s.IsTruck ? "truck" : s.Group.IsCarriers ? "carrier" : "man";
+            string state = s.Status == SoldierStatus.Active ? (s.IsEffective ? "fit" : "broken") : "down";
+            if (!first) sb.Append(',');
+            first = false;
+            sb.Append(System.FormattableString.Invariant($"[\"{s.Side}\",\"{kind}\",\"{state}\",{s.Position.X:0.0},{s.Position.Y:0.0}]"));
+        }
+        sb.Append("]}");
+        File.WriteAllText(path, sb.ToString());
+    }
+
+    public static BattleResult Run(Battle b, float every, TextWriter output, IReadOnlyList<float>? snapshots = null, string snapshotPrefix = "units")
     {
         var st = new State();
         float next = 0f;
+        int snap = 0;
         while (b.Result == null)
         {
             b.Step();
             var entries = b.Log.Entries;
-            for (; st.LogRead < entries.Count; st.LogRead++)
-                if (IsKey(entries[st.LogRead]))
-                {
-                    var e = entries[st.LogRead];
-                    int m = (int)(e.Time / 60f);
-                    output.WriteLine($"  [{m / 60}:{m % 60:00}:{(int)e.Time % 60:00}] {e.Text}");
-                }
+            long first = b.Log.Added - entries.Count; // the oldest entry still in the log
+            if (st.LogRead < first) st.LogRead = first;
+            for (; st.LogRead < b.Log.Added; st.LogRead++)
+            {
+                var e = entries[(int)(st.LogRead - first)];
+                if (!IsKey(e)) continue;
+                int m = (int)(e.Time / 60f);
+                output.WriteLine($"  [{m / 60}:{m % 60:00}:{(int)e.Time % 60:00}] {e.Text}");
+            }
             if (b.Time >= next && b.Result == null) { output.Write(Block(b, st)); output.Flush(); next += every; }
+            if (snapshots != null && snap < snapshots.Count && b.Time >= snapshots[snap])
+            {
+                string path = $"{snapshotPrefix}_{(int)snapshots[snap]}.json";
+                WritePositions(b, path);
+                output.WriteLine($"  (positions written to {path})");
+                snap++;
+            }
         }
         output.Write(Block(b, st));
         output.WriteLine($"Result: {b.Result.Winner?.ToString() ?? "draw"} ({b.Result.Reason}) at {b.Time / 60f:0} min");
