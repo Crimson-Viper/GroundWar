@@ -1,0 +1,6072 @@
+// The rail battalion battle (docs/systems/rail-battalion.md): a full battalion a side, about 1,000 men each,
+// on the mirrored 8 km rail-hub map. Made by tools/make_rail_battalion.py: edit that, not this file.
+{
+ "name": "Rail battalion battle",
+ "description": "A full battalion a side meets across a mirrored rail-hub map: towns, roads, trains, trucks, tanks.",
+ "map": "maps/rail_battalion.json",
+ "timeLimit": 14400,
+ "endWhenQuiet": false,
+ "victory": "Hq",
+ "sides": [
+  {
+   "side": "Blue",
+   "name": "Blue",
+   "rear": [
+    -1,
+    0
+   ],
+   "hq": {
+    "name": "Blue Battalion HQ",
+    "position": [
+     590,
+     3607.8
+    ],
+    "radio": true,
+    "staff": {
+     "rifle": 12
+    }
+   },
+   "artillery": {
+    "name": "Blue artillery",
+    "guns": 4,
+    "he": 60,
+    "smoke": 12
+   },
+   "groups": [
+    {
+     "name": "A Coy HQ",
+     "order": "Hold",
+     "objective": [
+      1470,
+      3007.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1470,
+      3007.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "A 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1635,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1635,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1635,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1635,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "A AT Team",
+     "order": "Hold",
+     "objective": [
+      1490,
+      3117.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1490,
+      3117.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "A Tank Section",
+     "order": "Hold",
+     "objective": [
+      1440,
+      2897.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      1440,
+      2897.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "B Coy HQ",
+     "order": "Hold",
+     "objective": [
+      1570,
+      3607.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1570,
+      3607.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "B 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1600,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1600,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1600,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1600,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1600,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1600,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1600,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1600,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1645,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1645,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1645,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1645,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1645,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1645,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1645,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1645,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1690,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1690,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1690,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1690,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1690,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1690,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1690,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1690,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1735,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1735,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1735,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1735,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "B AT Team",
+     "order": "Hold",
+     "objective": [
+      1590,
+      3717.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      3717.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "B Tank Section",
+     "order": "Hold",
+     "objective": [
+      1540,
+      3497.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      1540,
+      3497.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "C Coy HQ",
+     "order": "Hold",
+     "objective": [
+      1470,
+      4207.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1470,
+      4207.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "C 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1500,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1500,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1545,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1545,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1590,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1590,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1635,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1635,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1635,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1635,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "C AT Team",
+     "order": "Hold",
+     "objective": [
+      1490,
+      4317.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1490,
+      4317.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "C Tank Section",
+     "order": "Hold",
+     "objective": [
+      1440,
+      4097.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      1440,
+      4097.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "D Coy HQ",
+     "order": "Hold",
+     "objective": [
+      1120,
+      3257.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1120,
+      3257.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "D 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1285,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1285,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1285,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1285,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "D AT Team",
+     "order": "Hold",
+     "objective": [
+      1140,
+      3367.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1140,
+      3367.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "D Tank Section",
+     "order": "Hold",
+     "objective": [
+      1090,
+      3147.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      1090,
+      3147.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "E Coy HQ",
+     "order": "Hold",
+     "objective": [
+      1120,
+      3957.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1120,
+      3957.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "E 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1150,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1150,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1195,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1195,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1240,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1240,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1285,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1285,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1285,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1285,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "E AT Team",
+     "order": "Hold",
+     "objective": [
+      1140,
+      4067.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1140,
+      4067.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "F Coy HQ",
+     "order": "Hold",
+     "objective": [
+      970,
+      3607.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      970,
+      3607.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "F 1st Squad",
+     "order": "Hold",
+     "objective": [
+      1000,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1000,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      1000,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1000,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      1000,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1000,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 4th Squad",
+     "order": "Hold",
+     "objective": [
+      1000,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1000,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 5th Squad",
+     "order": "Hold",
+     "objective": [
+      1045,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1045,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 6th Squad",
+     "order": "Hold",
+     "objective": [
+      1045,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1045,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 7th Squad",
+     "order": "Hold",
+     "objective": [
+      1045,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1045,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 8th Squad",
+     "order": "Hold",
+     "objective": [
+      1045,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1045,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 9th Squad",
+     "order": "Hold",
+     "objective": [
+      1090,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1090,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 10th Squad",
+     "order": "Hold",
+     "objective": [
+      1090,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1090,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 11th Squad",
+     "order": "Hold",
+     "objective": [
+      1090,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1090,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 12th Squad",
+     "order": "Hold",
+     "objective": [
+      1090,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1090,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 13th Squad",
+     "order": "Hold",
+     "objective": [
+      1135,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1135,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F 14th Squad",
+     "order": "Hold",
+     "objective": [
+      1135,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      1135,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "F AT Team",
+     "order": "Hold",
+     "objective": [
+      990,
+      3717.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      990,
+      3717.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Mortar Section",
+     "order": "Hold",
+     "objective": [
+      800,
+      3667.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      800,
+      3667.8
+     ],
+     "spawnSize": [
+      8,
+      8
+     ],
+     "weapons": {
+      "rifle": 8
+     },
+     "mortars": 4,
+     "mortarHe": 80,
+     "mortarSmoke": 24
+    },
+    {
+     "name": "MG Section 1",
+     "order": "Hold",
+     "objective": [
+      850,
+      3457.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      850,
+      3457.8
+     ],
+     "spawnSize": [
+      6,
+      8
+     ],
+     "weapons": {
+      "rifle": 4,
+      "hmg": 2
+     },
+     "asset": true
+    },
+    {
+     "name": "MG Section 2",
+     "order": "Hold",
+     "objective": [
+      850,
+      3757.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      850,
+      3757.8
+     ],
+     "spawnSize": [
+      6,
+      8
+     ],
+     "weapons": {
+      "rifle": 4,
+      "hmg": 2
+     },
+     "asset": true
+    },
+    {
+     "name": "2nd Tank Platoon",
+     "order": "Advance",
+     "objective": [
+      920,
+      3487.8
+     ],
+     "objectiveRadius": 20,
+     "facing": [
+      1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      600,
+      3607.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 4
+     }
+    },
+    {
+     "name": "Reinforcement Squad 1",
+     "order": "Advance",
+     "objective": [
+      940,
+      3727.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      600,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Reinforcement Squad 2",
+     "order": "Advance",
+     "objective": [
+      940,
+      3767.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      600,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Reinforcement Squad 3",
+     "order": "Advance",
+     "objective": [
+      940,
+      3807.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      1,
+      0
+     ],
+     "spawnCenter": [
+      600,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    }
+   ],
+   "trains": [
+    {
+     "time": 1800,
+     "groups": [
+      "2nd Tank Platoon",
+      "Reinforcement Squad 1",
+      "Reinforcement Squad 2",
+      "Reinforcement Squad 3"
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Red",
+   "name": "Red",
+   "rear": [
+    1,
+    0
+   ],
+   "hq": {
+    "name": "Red Battalion HQ",
+    "position": [
+     7410,
+     3607.8
+    ],
+    "radio": true,
+    "staff": {
+     "rifle": 12
+    }
+   },
+   "artillery": {
+    "name": "Red artillery",
+    "guns": 4,
+    "he": 60,
+    "smoke": 12
+   },
+   "groups": [
+    {
+     "name": "Red A Coy HQ",
+     "order": "Hold",
+     "objective": [
+      6530,
+      3007.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6530,
+      3007.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red A 1st Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 4th Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      3032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      3032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      3082.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      3082.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6365,
+      2932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6365,
+      2932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6365,
+      2982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6365,
+      2982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red A AT Team",
+     "order": "Hold",
+     "objective": [
+      6510,
+      3117.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6510,
+      3117.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red A Tank Section",
+     "order": "Hold",
+     "objective": [
+      6560,
+      2897.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      -1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      6560,
+      2897.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "Red B Coy HQ",
+     "order": "Hold",
+     "objective": [
+      6430,
+      3607.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6430,
+      3607.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red B 1st Squad",
+     "order": "Hold",
+     "objective": [
+      6400,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6400,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      6400,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6400,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      6400,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6400,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 4th Squad",
+     "order": "Hold",
+     "objective": [
+      6400,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6400,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6355,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6355,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6355,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6355,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6355,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6355,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6355,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6355,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6310,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6310,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6310,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6310,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6310,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6310,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6310,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6310,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6265,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6265,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6265,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6265,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red B AT Team",
+     "order": "Hold",
+     "objective": [
+      6410,
+      3717.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      3717.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red B Tank Section",
+     "order": "Hold",
+     "objective": [
+      6460,
+      3497.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      -1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      6460,
+      3497.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "Red C Coy HQ",
+     "order": "Hold",
+     "objective": [
+      6530,
+      4207.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6530,
+      4207.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red C 1st Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 4th Squad",
+     "order": "Hold",
+     "objective": [
+      6500,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6500,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6455,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6455,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      4232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      4232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6410,
+      4282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6410,
+      4282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6365,
+      4132.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6365,
+      4132.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6365,
+      4182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6365,
+      4182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red C AT Team",
+     "order": "Hold",
+     "objective": [
+      6510,
+      4317.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6510,
+      4317.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red C Tank Section",
+     "order": "Hold",
+     "objective": [
+      6560,
+      4097.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      -1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      6560,
+      4097.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "Red D Coy HQ",
+     "order": "Hold",
+     "objective": [
+      6880,
+      3257.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6880,
+      3257.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red D 1st Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 4th Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3282.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3282.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3332.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3332.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6715,
+      3182.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6715,
+      3182.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6715,
+      3232.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6715,
+      3232.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red D AT Team",
+     "order": "Hold",
+     "objective": [
+      6860,
+      3367.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6860,
+      3367.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red D Tank Section",
+     "order": "Hold",
+     "objective": [
+      6910,
+      3147.8
+     ],
+     "objectiveRadius": 15,
+     "facing": [
+      -1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      6910,
+      3147.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 2
+     }
+    },
+    {
+     "name": "Red E Coy HQ",
+     "order": "Hold",
+     "objective": [
+      6880,
+      3957.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6880,
+      3957.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red E 1st Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 4th Squad",
+     "order": "Hold",
+     "objective": [
+      6850,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6850,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6805,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6805,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      3982.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      3982.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6760,
+      4032.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6760,
+      4032.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6715,
+      3882.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6715,
+      3882.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6715,
+      3932.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6715,
+      3932.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red E AT Team",
+     "order": "Hold",
+     "objective": [
+      6860,
+      4067.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6860,
+      4067.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red F Coy HQ",
+     "order": "Hold",
+     "objective": [
+      7030,
+      3607.8
+     ],
+     "objectiveRadius": 6,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7030,
+      3607.8
+     ],
+     "spawnSize": [
+      4,
+      4
+     ],
+     "weapons": {
+      "rifle": 4
+     },
+     "radio": true,
+     "moraleBonus": 15
+    },
+    {
+     "name": "Red F 1st Squad",
+     "order": "Hold",
+     "objective": [
+      7000,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7000,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 2nd Squad",
+     "order": "Hold",
+     "objective": [
+      7000,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7000,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 3rd Squad",
+     "order": "Hold",
+     "objective": [
+      7000,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7000,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 4th Squad",
+     "order": "Hold",
+     "objective": [
+      7000,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7000,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 5th Squad",
+     "order": "Hold",
+     "objective": [
+      6955,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6955,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 6th Squad",
+     "order": "Hold",
+     "objective": [
+      6955,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6955,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 7th Squad",
+     "order": "Hold",
+     "objective": [
+      6955,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6955,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 8th Squad",
+     "order": "Hold",
+     "objective": [
+      6955,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6955,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 9th Squad",
+     "order": "Hold",
+     "objective": [
+      6910,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6910,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 10th Squad",
+     "order": "Hold",
+     "objective": [
+      6910,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6910,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 11th Squad",
+     "order": "Hold",
+     "objective": [
+      6910,
+      3632.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6910,
+      3632.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 12th Squad",
+     "order": "Hold",
+     "objective": [
+      6910,
+      3682.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6910,
+      3682.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 13th Squad",
+     "order": "Hold",
+     "objective": [
+      6865,
+      3532.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6865,
+      3532.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F 14th Squad",
+     "order": "Hold",
+     "objective": [
+      6865,
+      3582.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      6865,
+      3582.8
+     ],
+     "spawnSize": [
+      12,
+      14
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red F AT Team",
+     "order": "Hold",
+     "objective": [
+      7010,
+      3717.8
+     ],
+     "objectiveRadius": 10,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7010,
+      3717.8
+     ],
+     "spawnSize": [
+      6,
+      6
+     ],
+     "weapons": {
+      "rifle": 3,
+      "bazooka": 2
+     }
+    },
+    {
+     "name": "Red Mortar Section",
+     "order": "Hold",
+     "objective": [
+      7200,
+      3667.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7200,
+      3667.8
+     ],
+     "spawnSize": [
+      8,
+      8
+     ],
+     "weapons": {
+      "rifle": 8
+     },
+     "mortars": 4,
+     "mortarHe": 80,
+     "mortarSmoke": 24
+    },
+    {
+     "name": "Red MG Section 1",
+     "order": "Hold",
+     "objective": [
+      7150,
+      3457.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7150,
+      3457.8
+     ],
+     "spawnSize": [
+      6,
+      8
+     ],
+     "weapons": {
+      "rifle": 4,
+      "hmg": 2
+     },
+     "asset": true
+    },
+    {
+     "name": "Red MG Section 2",
+     "order": "Hold",
+     "objective": [
+      7150,
+      3757.8
+     ],
+     "objectiveRadius": 8,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7150,
+      3757.8
+     ],
+     "spawnSize": [
+      6,
+      8
+     ],
+     "weapons": {
+      "rifle": 4,
+      "hmg": 2
+     },
+     "asset": true
+    },
+    {
+     "name": "Red 2nd Tank Platoon",
+     "order": "Advance",
+     "objective": [
+      7080,
+      3487.8
+     ],
+     "objectiveRadius": 20,
+     "facing": [
+      -1,
+      0
+     ],
+     "radio": true,
+     "spawnCenter": [
+      7400,
+      3607.8
+     ],
+     "spawnSize": [
+      6,
+      20
+     ],
+     "vehicles": {
+      "tank": 4
+     }
+    },
+    {
+     "name": "Red Reinforcement Squad 1",
+     "order": "Advance",
+     "objective": [
+      7060,
+      3727.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7400,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red Reinforcement Squad 2",
+     "order": "Advance",
+     "objective": [
+      7060,
+      3767.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7400,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    },
+    {
+     "name": "Red Reinforcement Squad 3",
+     "order": "Advance",
+     "objective": [
+      7060,
+      3807.8
+     ],
+     "objectiveRadius": 12,
+     "facing": [
+      -1,
+      0
+     ],
+     "spawnCenter": [
+      7400,
+      3607.8
+     ],
+     "spawnSize": [
+      12,
+      12
+     ],
+     "weapons": {
+      "rifle": 8,
+      "lmg": 1,
+      "smg": 1
+     }
+    }
+   ],
+   "trains": [
+    {
+     "time": 1800,
+     "groups": [
+      "Red 2nd Tank Platoon",
+      "Red Reinforcement Squad 1",
+      "Red Reinforcement Squad 2",
+      "Red Reinforcement Squad 3"
+     ]
+    }
+   ]
+  }
+ ],
+ "companies": [
+  {
+   "name": "A Company",
+   "commander": "Capt. Hale",
+   "hq": "A Coy HQ",
+   "squads": [
+    "A 1st Squad",
+    "A 2nd Squad",
+    "A 3rd Squad",
+    "A 4th Squad",
+    "A 5th Squad",
+    "A 6th Squad",
+    "A 7th Squad",
+    "A 8th Squad",
+    "A 9th Squad",
+    "A 10th Squad",
+    "A 11th Squad",
+    "A 12th Squad",
+    "A 13th Squad",
+    "A 14th Squad",
+    "A AT Team",
+    "A Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "B Company",
+   "commander": "Capt. Moore",
+   "hq": "B Coy HQ",
+   "squads": [
+    "B 1st Squad",
+    "B 2nd Squad",
+    "B 3rd Squad",
+    "B 4th Squad",
+    "B 5th Squad",
+    "B 6th Squad",
+    "B 7th Squad",
+    "B 8th Squad",
+    "B 9th Squad",
+    "B 10th Squad",
+    "B 11th Squad",
+    "B 12th Squad",
+    "B 13th Squad",
+    "B 14th Squad",
+    "B AT Team",
+    "B Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "C Company",
+   "commander": "Capt. Price",
+   "hq": "C Coy HQ",
+   "squads": [
+    "C 1st Squad",
+    "C 2nd Squad",
+    "C 3rd Squad",
+    "C 4th Squad",
+    "C 5th Squad",
+    "C 6th Squad",
+    "C 7th Squad",
+    "C 8th Squad",
+    "C 9th Squad",
+    "C 10th Squad",
+    "C 11th Squad",
+    "C 12th Squad",
+    "C 13th Squad",
+    "C 14th Squad",
+    "C AT Team",
+    "C Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "D Company",
+   "commander": "Capt. Lacey",
+   "hq": "D Coy HQ",
+   "squads": [
+    "D 1st Squad",
+    "D 2nd Squad",
+    "D 3rd Squad",
+    "D 4th Squad",
+    "D 5th Squad",
+    "D 6th Squad",
+    "D 7th Squad",
+    "D 8th Squad",
+    "D 9th Squad",
+    "D 10th Squad",
+    "D 11th Squad",
+    "D 12th Squad",
+    "D 13th Squad",
+    "D 14th Squad",
+    "D AT Team",
+    "D Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "E Company",
+   "commander": "Capt. Grant",
+   "hq": "E Coy HQ",
+   "squads": [
+    "E 1st Squad",
+    "E 2nd Squad",
+    "E 3rd Squad",
+    "E 4th Squad",
+    "E 5th Squad",
+    "E 6th Squad",
+    "E 7th Squad",
+    "E 8th Squad",
+    "E 9th Squad",
+    "E 10th Squad",
+    "E 11th Squad",
+    "E 12th Squad",
+    "E 13th Squad",
+    "E 14th Squad",
+    "E AT Team"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "F Company",
+   "commander": "Capt. Reid",
+   "hq": "F Coy HQ",
+   "squads": [
+    "F 1st Squad",
+    "F 2nd Squad",
+    "F 3rd Squad",
+    "F 4th Squad",
+    "F 5th Squad",
+    "F 6th Squad",
+    "F 7th Squad",
+    "F 8th Squad",
+    "F 9th Squad",
+    "F 10th Squad",
+    "F 11th Squad",
+    "F 12th Squad",
+    "F 13th Squad",
+    "F 14th Squad",
+    "F AT Team"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red A Company",
+   "commander": "Capt. Brandt",
+   "hq": "Red A Coy HQ",
+   "squads": [
+    "Red A 1st Squad",
+    "Red A 2nd Squad",
+    "Red A 3rd Squad",
+    "Red A 4th Squad",
+    "Red A 5th Squad",
+    "Red A 6th Squad",
+    "Red A 7th Squad",
+    "Red A 8th Squad",
+    "Red A 9th Squad",
+    "Red A 10th Squad",
+    "Red A 11th Squad",
+    "Red A 12th Squad",
+    "Red A 13th Squad",
+    "Red A 14th Squad",
+    "Red A AT Team",
+    "Red A Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red B Company",
+   "commander": "Capt. Vogel",
+   "hq": "Red B Coy HQ",
+   "squads": [
+    "Red B 1st Squad",
+    "Red B 2nd Squad",
+    "Red B 3rd Squad",
+    "Red B 4th Squad",
+    "Red B 5th Squad",
+    "Red B 6th Squad",
+    "Red B 7th Squad",
+    "Red B 8th Squad",
+    "Red B 9th Squad",
+    "Red B 10th Squad",
+    "Red B 11th Squad",
+    "Red B 12th Squad",
+    "Red B 13th Squad",
+    "Red B 14th Squad",
+    "Red B AT Team",
+    "Red B Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red C Company",
+   "commander": "Capt. Keller",
+   "hq": "Red C Coy HQ",
+   "squads": [
+    "Red C 1st Squad",
+    "Red C 2nd Squad",
+    "Red C 3rd Squad",
+    "Red C 4th Squad",
+    "Red C 5th Squad",
+    "Red C 6th Squad",
+    "Red C 7th Squad",
+    "Red C 8th Squad",
+    "Red C 9th Squad",
+    "Red C 10th Squad",
+    "Red C 11th Squad",
+    "Red C 12th Squad",
+    "Red C 13th Squad",
+    "Red C 14th Squad",
+    "Red C AT Team",
+    "Red C Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red D Company",
+   "commander": "Capt. Lorenz",
+   "hq": "Red D Coy HQ",
+   "squads": [
+    "Red D 1st Squad",
+    "Red D 2nd Squad",
+    "Red D 3rd Squad",
+    "Red D 4th Squad",
+    "Red D 5th Squad",
+    "Red D 6th Squad",
+    "Red D 7th Squad",
+    "Red D 8th Squad",
+    "Red D 9th Squad",
+    "Red D 10th Squad",
+    "Red D 11th Squad",
+    "Red D 12th Squad",
+    "Red D 13th Squad",
+    "Red D 14th Squad",
+    "Red D AT Team",
+    "Red D Tank Section"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red E Company",
+   "commander": "Capt. Sauer",
+   "hq": "Red E Coy HQ",
+   "squads": [
+    "Red E 1st Squad",
+    "Red E 2nd Squad",
+    "Red E 3rd Squad",
+    "Red E 4th Squad",
+    "Red E 5th Squad",
+    "Red E 6th Squad",
+    "Red E 7th Squad",
+    "Red E 8th Squad",
+    "Red E 9th Squad",
+    "Red E 10th Squad",
+    "Red E 11th Squad",
+    "Red E 12th Squad",
+    "Red E 13th Squad",
+    "Red E 14th Squad",
+    "Red E AT Team"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "name": "Red F Company",
+   "commander": "Capt. Falk",
+   "hq": "Red F Coy HQ",
+   "squads": [
+    "Red F 1st Squad",
+    "Red F 2nd Squad",
+    "Red F 3rd Squad",
+    "Red F 4th Squad",
+    "Red F 5th Squad",
+    "Red F 6th Squad",
+    "Red F 7th Squad",
+    "Red F 8th Squad",
+    "Red F 9th Squad",
+    "Red F 10th Squad",
+    "Red F 11th Squad",
+    "Red F 12th Squad",
+    "Red F 13th Squad",
+    "Red F 14th Squad",
+    "Red F AT Team"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  }
+ ],
+ "battalions": [
+  {
+   "side": "Blue",
+   "commander": "Maj. Ashford",
+   "posture": "Attack",
+   "reserve": [
+    "F Company"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  },
+  {
+   "side": "Red",
+   "commander": "Maj. Kessler",
+   "posture": "Attack",
+   "reserve": [
+    "Red F Company"
+   ],
+   "traits": {
+    "aggression": 3,
+    "caution": 3,
+    "initiative": 3,
+    "competence": 3,
+    "composure": 3
+   }
+  }
+ ],
+ "orders": [
+  {
+   "time": 2400,
+   "group": "2nd Tank Platoon",
+   "order": "Attach",
+   "attachTo": "F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Reinforcement Squad 1",
+   "order": "Attach",
+   "attachTo": "F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Reinforcement Squad 2",
+   "order": "Attach",
+   "attachTo": "F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Reinforcement Squad 3",
+   "order": "Attach",
+   "attachTo": "F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Red 2nd Tank Platoon",
+   "order": "Attach",
+   "attachTo": "Red F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Red Reinforcement Squad 1",
+   "order": "Attach",
+   "attachTo": "Red F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Red Reinforcement Squad 2",
+   "order": "Attach",
+   "attachTo": "Red F Company"
+  },
+  {
+   "time": 2400,
+   "group": "Red Reinforcement Squad 3",
+   "order": "Attach",
+   "attachTo": "Red F Company"
+  }
+ ]
+}
