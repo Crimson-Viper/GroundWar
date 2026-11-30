@@ -238,4 +238,23 @@ public class TrainTests
         Assert.Equal(SoldierStatus.Routed, man.Status);
         Assert.Contains(b.Log.Entries, e => e.Text.Contains(man.Label) && e.Text.Contains("rail hub"));
     }
+
+    [Fact]
+    public void TheRailHubsScenarioHasEachHqInItsBaseAndItsTankComesUpTheRoadByTrain()
+    {
+        var b = Battle.Load(TestData.Source, "scenarios/rail_hubs.json", 1);
+        b.PlayerHandOver(true);
+        foreach (var side in new[] { Side.Blue, Side.Red })
+        {
+            var hub = b.Hub(side)!;
+            Assert.True(Vector2.Distance(b.Hq(side)!.Position, hub.Position) <= hub.Radius, $"{side}'s HQ is inside its main base");
+            Assert.Single(b.Depots, d => d.Side == side && d.IsRailHub);
+        }
+        Assert.Equal(new[] { "Osmont", "Salmere", "Salvale", "Wenby" }, b.Towns.Select(t => t.Name).OrderBy(n => n));
+        var tank = b.Soldiers.First(s => s.IsTank);
+        Run(b, 1300f);
+        Assert.True(b.Trains.All(t => t.Arrived));
+        // 2.8 km by road from the hub in under 400 s (it unloads at 15 minutes).
+        Assert.True(Vector2.Distance(tank.Position, new Vector2(3250, 3270)) < 400f, $"tank at {tank.Position}");
+    }
 }

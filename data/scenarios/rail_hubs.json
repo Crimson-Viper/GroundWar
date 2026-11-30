@@ -1,0 +1,60 @@
+// Rail hubs and towns (docs/systems/rail-hubs-and-towns.md): a 6 km stretch of country (maps/rail_country.json, made
+// with the runner's --write-map 6000 --seed 4) with four towns joined by roads and each side's main base, a rail hub,
+// on its own edge. Each battalion HQ sits inside its base, and each side is supplied from its railhead.
+// Red's company holds Osmont, the crossroads town in the middle. Blue's three squads (sent their orders by battalion,
+// by radio) march 2.1 km from the base along the road to a start line 700 m short of the town, and attack at 25 minutes. Trains bring Blue a tank and a reserve squad at 15 minutes, and Red a reserve squad at 20;
+// the tank drives up the road to Osmont, the squads march to their posts.
+{
+  "name": "Rail hubs",
+  "description": "A company marches from its rail hub up the road to attack a crossroads town; trains bring a tank and reserves.",
+  "map": "maps/rail_country.json",
+  "timeLimit": 3600,
+  "sides": [
+    {
+      "side": "Blue", "name": "Blue", "rear": [-1, 0],
+      "hq": { "name": "Blue Battalion HQ", "position": [470, 3000], "radio": true, "staff": { "rifle": 6 } },
+      "groups": [
+        { "name": "1st Squad", "order": "Hold", "objective": [660, 2910], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [660, 2910], "spawnSize": [12, 12], "weapons": { "rifle": 9, "lmg": 1 }, "radio": true },
+        { "name": "2nd Squad", "order": "Hold", "objective": [680, 2970], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [680, 2970], "spawnSize": [12, 12], "weapons": { "rifle": 9, "lmg": 1 }, "radio": true },
+        { "name": "3rd Squad", "order": "Hold", "objective": [650, 3030], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [650, 3030], "spawnSize": [12, 12], "weapons": { "rifle": 9, "lmg": 1 }, "radio": true },
+        { "name": "Blue Tank", "order": "Advance", "objective": [3250, 3270], "objectiveRadius": 40, "facing": [1, 0],
+          "spawnCenter": [480, 3002], "spawnSize": [2, 2], "vehicles": { "tank": 1 } },
+        { "name": "Blue Reserve Squad", "order": "Hold", "objective": [2400, 3170], "objectiveRadius": 15, "facing": [1, 0],
+          "spawnCenter": [480, 3002], "spawnSize": [12, 12], "weapons": { "rifle": 9, "lmg": 1 } }
+      ],
+      "trains": [ { "time": 900, "groups": ["Blue Tank", "Blue Reserve Squad"] } ]
+    },
+    {
+      "side": "Red", "name": "Red", "rear": [1, 0],
+      "hq": { "name": "Red Battalion HQ", "position": [5530, 2170], "radio": true, "staff": { "rifle": 6 } },
+      "groups": [
+        { "name": "Red Coy HQ", "order": "Hold", "objective": [3420, 3240], "objectiveRadius": 6, "facing": [-1, 0],
+          "spawnCenter": [3420, 3240], "spawnSize": [4, 4], "weapons": { "rifle": 2 }, "radio": true, "moraleBonus": 15 },
+        { "name": "Osmont West Squad", "order": "Hold", "objective": [3290, 3260], "objectiveRadius": 15, "facing": [-1, 0],
+          "spawnCenter": [3290, 3260], "spawnSize": [12, 12], "weapons": { "rifle": 8, "lmg": 1 } },
+        { "name": "Osmont North Squad", "order": "Hold", "objective": [3330, 3170], "objectiveRadius": 15, "facing": [-1, 0],
+          "spawnCenter": [3330, 3170], "spawnSize": [12, 12], "weapons": { "rifle": 8, "lmg": 1 } },
+        { "name": "Osmont South Squad", "order": "Hold", "objective": [3320, 3340], "objectiveRadius": 15, "facing": [-1, 0],
+          "spawnCenter": [3320, 3340], "spawnSize": [12, 12], "weapons": { "rifle": 8, "lmg": 1 } },
+        { "name": "Red Reserve Squad", "order": "Hold", "objective": [3460, 3250], "objectiveRadius": 15, "facing": [-1, 0],
+          "spawnCenter": [5520, 2179], "spawnSize": [12, 12], "weapons": { "rifle": 8, "lmg": 1 } }
+      ],
+      "trains": [ { "time": 1200, "groups": ["Red Reserve Squad"] } ]
+    }
+  ],
+  "companies": [
+    { "name": "Red Company", "commander": "Capt. Brandt", "hq": "Red Coy HQ", "squads": ["Osmont West Squad", "Osmont North Squad", "Osmont South Squad"],
+      "traits": { "aggression": 2, "caution": 4, "initiative": 3, "competence": 3, "composure": 3 } }
+  ],
+  "orders": [
+    { "time": 5, "group": "1st Squad", "order": "Advance", "objective": [2600, 3140], "objectiveRadius": 20 },
+    { "time": 5, "group": "2nd Squad", "order": "Advance", "objective": [2600, 3220], "objectiveRadius": 20 },
+    { "time": 5, "group": "3rd Squad", "order": "Advance", "objective": [2540, 3290], "objectiveRadius": 20 },
+    { "time": 1500, "group": "1st Squad", "order": "Attack", "objective": [3330, 3180], "objectiveRadius": 30 },
+    { "time": 1500, "group": "2nd Squad", "order": "Attack", "objective": [3300, 3255], "objectiveRadius": 30 },
+    { "time": 1500, "group": "3rd Squad", "order": "Attack", "objective": [3320, 3330], "objectiveRadius": 30 }
+  ]
+}

@@ -13,7 +13,7 @@ public static class Timeline
     /// <summary>The state of one squad at one moment.</summary>
     public readonly record struct SquadState(string Name, Side Side, int Fit, int Strength, int InDeepHoles,
         int InHoles, float Stores, float Rations, float Ammo, bool Supplied, bool HeadingHome, float Wire, int WireGaps,
-        int Trenches);
+        int Trenches, bool OnTrain = false);
 
     public static List<SquadState> Squads(Battle b)
     {
@@ -34,7 +34,7 @@ public static class Timeline
             }
             list.Add(new SquadState(g.Name, g.Side, fit, g.StartStrength, deep, holes, g.Stores, g.Rations,
                 Battle.SquadAmmo(g), g.Supplied, g.HeadingHome, g.Wire?.Integrity ?? 0f, g.Wire?.Gaps.Count ?? 0,
-                g.TrenchesDug));
+                g.TrenchesDug, g.OnTrain));
         }
         return list;
     }
@@ -79,7 +79,7 @@ public static class Timeline
         sb.Append($", shots so far {b.Soldiers.Sum(s => s.ShotsFired)}, men hit {b.Soldiers.Count(s => s.Status is SoldierStatus.Dead or SoldierStatus.Wounded)}\n");
         foreach (var q in Squads(b))
         {
-            string state = q.Fit == 0 ? "gone" : q.HeadingHome ? "HEADING HOME" : q.Supplied ? "supplied" : "CUT OFF";
+            string state = q.OnTrain ? "on the train" : q.Fit == 0 ? "gone" : q.HeadingHome ? "HEADING HOME" : q.Supplied ? "supplied" : "CUT OFF";
             string wire = q.Wire > 0f ? $" wire {100 * q.Wire:0}%{(q.WireGaps > 0 ? $" ({q.WireGaps} gaps)" : "")}" : "";
             string trench = q.Trenches > 0 ? $" trenches {q.Trenches}" : "";
             sb.Append($"    {q.Side,-4} {q.Name,-16} {q.Fit,2}/{q.Strength,-2} holes {q.InHoles,2} ({q.InDeepHoles,2} deep)  stores {100 * q.Stores,3:0}%  rations {100 * q.Rations,3:0}%  ammo {100 * q.Ammo,3:0}%  {state}{wire}{trench}\n");
