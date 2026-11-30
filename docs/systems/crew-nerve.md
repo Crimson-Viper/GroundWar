@@ -24,9 +24,11 @@ units give ground, and they come back when it eases.
 ## How it works
 
 ### The crew's nerve
-A tank's **bravery** is the average bravery of its five crewmen (drawn like any soldier's, on the same bell curve;
-spec open question 14, working answer: crews are as brave as infantry). The platoon leader's tank gets the same
-+10 a sergeant does. **Nerve** starts at bravery and drops:
+A tank's **bravery** is the average bravery of its five crewmen (drawn like any soldier's, on the same bell curve)
+**plus 12 for being inside the armour** (`insideArmour`). Core AI Spec, Agreed 30 Nov 2026 (open question 14): "in
+a tank, yes. out of a tank, no." Crews are braver than infantry while inside their tank. Each crewman keeps his own
+infantry bravery, and that is what he has once he bails out or abandons the tank: no armour bonus on foot. The
+platoon leader's tank gets the same +10 a sergeant does, on top. **Nerve** starts at bravery and drops:
 
 | What happens | Nerve lost |
 |---|---|
@@ -90,6 +92,17 @@ Most back-offs follow a round through the armour or a friendly tank brewing up n
 coming doesn't by itself shake them. The runner's tank summary now counts the back-offs. Battles without tanks are
 unchanged (the realism suite has no tanks: still 51 of 60; the 1,000-a-side stress test still runs about 10 times
 real time).
+
+**Braver inside the tank (30 November 2026).** Adding `insideArmour` (+12) on main at the time, 60 battles each:
+
+| Scenario | Result | Tanks knocked out | Crews backed out of sight |
+|---|---|---|---|
+| Tank platoons | Blue 37 / Red 23 → Blue 39 / Red 20 / 1 draw | 231 → 231 of 360 | 69 → 60 |
+| Tank support | Blue 51 / Red 9 → Blue 52 / Red 8 | 9 → 8 of 60 | 5 → 5 |
+
+Crews hold on a little longer before backing off; nothing else moves much. In the long-hold drill (seeds 1 to 8) one
+seed changes: Red's braver tanks push its 3:00 attack onto the objective in seed 5 (Blue held on in 3 of 8 before, 2
+of 8 after). The realism suite has no tanks and is unchanged.
 
 ## How to test it
 - `dotnet test sim/GroundWar.Sim.Tests --filter CrewNerve`: a tank's nerve is its crew's; a round through the armour

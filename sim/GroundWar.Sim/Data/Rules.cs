@@ -893,6 +893,9 @@ public sealed class SupplyRules
     public float AmmoPerCarrier { get; set; } = 4f;
     public float StoresPerCarrier { get; set; } = 0.5f;
     public float RationsPerCarrier { get; set; } = 0.5f;
+    /// <summary>Fuel cans each carrier takes to a tank stranded out of fuel, in metres of driving (two 20-litre cans
+    /// take a medium tank about 5 km). docs/systems/vehicle-supply.md.</summary>
+    public float FuelPerCarrier { get; set; } = 5000f;
     /// <summary>A squad is sent a party when its men's ammunition falls below this share of a full load...</summary>
     public float SendWhenAmmoBelow { get; set; } = 0.6f;
     /// <summary>...or its building supplies or rations below this.</summary>
@@ -972,6 +975,9 @@ public sealed class CrewRiskRules
 {
     public bool Enabled { get; set; } = true;
     // Tolerance = crew nerve + platoon leader near - crew losses.
+    /// <summary>Inside the tank the crew are this much braver than the same men on foot (Agreed 30 Nov 2026, open
+    /// question 14). Added to the crew's average bravery for the tank's nerve; the men keep their own once out.</summary>
+    public float InsideArmour { get; set; } = 12f;
     public float LeaderNearby { get; set; } = 8f;
     public float LeaderRadius { get; set; } = 80f;
     /// <summary>Taken off for the whole crew gone (scaled by the share of the crew killed or wounded inside).</summary>
@@ -1056,6 +1062,8 @@ public sealed class VehicleSupplyRules
     /// <summary>At the depot (within DepotRadius) it takes this long to fill up and rearm.</summary>
     public float DepotRadius { get; set; } = 20f;
     public float ResupplyTime { get; set; } = 120f;
+    /// <summary>Seconds to pour delivered fuel into a stranded tank before the party or truck leaves it.</summary>
+    public float RefuelTime { get; set; } = 90f;
 }
 
 /// <summary>Tanks and infantry together (docs/systems/vehicle-support.md): attached tanks don't race ahead of the

@@ -43,10 +43,12 @@ public sealed partial class Battle
         group.Members.Add(s);
         AddCrew(s, v);
         s.Fuel = v.FuelRange; // made infinite again at the start if its side has no depot (vehicle-supply.md)
-        // The crew's nerve is the tank's (crew-nerve.md): the average bravery of the men inside.
+        // The crew's nerve is the tank's (crew-nerve.md): the average bravery of the men inside, plus the confidence
+        // the armour round them gives (Core AI Spec, Agreed 30 Nov 2026: braver in a tank, not out of it). The men
+        // keep their own infantry bravery, which is what they have once they get out.
         if (s.Crew.Count > 0 && Rules.CrewRisk.Enabled)
         {
-            s.Bravery = s.Crew.Average(m => m.Bravery);
+            s.Bravery = MathF.Min(100f, s.Crew.Average(m => m.Bravery) + Rules.CrewRisk.InsideArmour);
             s.Nerve = s.Bravery;
         }
     }

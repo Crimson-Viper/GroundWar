@@ -28,6 +28,10 @@
 > Updated again 29 November 2026: Jimmy asked for the same rules to apply to vehicles. Added a Vehicles section:
 > the crew's survival is the vehicle's baseline drive, danger is judged from what can actually hurt it, hull-down
 > and reverse-out-of-sight as its cover, fuel and ammunition, vehicles and infantry together, and soft vehicles.
+>
+> Updated 30 November 2026: Jimmy answered open questions 14 to 17. Crews are braver inside a tank and ordinary
+> infantry once out of it; a tank out of fuel is immobilised but recovered when fuel is brought to it; infantry do not
+> ride on tanks; trucks are the first soft vehicle.
 
 ## Purpose and status
 
@@ -361,6 +365,10 @@ bravery like any soldier; the vehicle's nerve starts at the crew's average and i
 things: men hit inside, hits on the hull, friendly vehicles brewing up nearby, being alone. A crew that loses its
 commander fights on under the next man, buttoned up and more nervous.
 
+**Agreed (30 Nov 2026, open question 14).** Jimmy: "in a tank, yes. out of a tank, no." A crew is braver than
+infantry while it is inside its tank: the armour around them steadies them. The moment they are out of it (bailed out
+or abandoned), each crewman has his own ordinary infantry nerve again, with no armour bonus.
+
 ### What a crew decides from
 
 **Agreed (carried over).** The same inputs as a soldier, translated:
@@ -440,6 +448,11 @@ ammunition, the crew save rounds for clear targets, as men do; out of armour-pie
 fuel, it stops making long moves. Out of either, it reports and drives back to a depot to fill up, then returns to its
 order. A vehicle that runs dry of fuel where it stands is stuck until fuel is brought up.
 
+**Agreed (30 Nov 2026, open question 15).** Jimmy: "it is immobilized, but can be recovered if fuel can be delivered
+to it." A tank that runs out of fuel in the field is immobilised: it can't move, but it still fights where it stands
+if it can. It is recovered when fuel is delivered to it, by a fuel truck or a carrying party with fuel cans; then it
+drives on (back to a depot to fill up properly if it is low). Its crew may still abandon it under the stuck-tank rule.
+
 ### Tiredness
 
 **Default.** Crews tire like men, but slower when riding than marching. A tired crew is slower to load and to spot.
@@ -454,12 +467,19 @@ going to the same objective arrive together.
 own (already built), and infantry with tanks nearby feel safer against enemy tanks and machine guns. Attached tanks
 keep near the infantry they support rather than racing ahead.
 
+**Agreed (30 Nov 2026, open question 16).** Infantry do not ride on tanks. There are no tank riders.
+
 ### Soft vehicles
 
 **Default.** Trucks, carriers and half-tracks follow the same brain with a far lower tolerance: anything that can
 hurt them (machine guns, rifles at close range, shells) is a threat, and they never go looking for a fight. They
 keep behind the front, back off at the first fire and unload men out of reach of the enemy. They come with
 logistics (they carry supplies), not as fighting vehicles.
+
+**Agreed (30 Nov 2026, open question 17).** Trucks come first. A truck hauls supplies (ammunition, building
+supplies, rations) and fuel between depots and the squads and vehicles that need them. It is soft: rifles, machine
+guns and shells can wreck it, its load is lost with it, and its driver keeps it away from the enemy. Armoured carriers
+and towed guns come later.
 
 ## Scale: R.U.S.E.-sized maps
 
@@ -554,15 +574,10 @@ These are not settled. Answer by commenting on the Claude Doc or in the project 
 13. **Rules of engagement.** Should the player be able to set hold fire, return fire only or fire at will on an
     order, or only the AI commanders?
 
-14. **Vehicle nerve.** Should a tank crew be braver than infantry (an armoured box gives confidence), the same, or
-    shakier (they know what a bazooka does)? Default: the same range of bravery as infantry, but only real threats
-    count as danger.
-15. **Vehicles running dry.** Should a tank that runs out of fuel in the field be stuck until a fuel truck reaches it,
-    or should its crew abandon it after a while?
-16. **Riding infantry.** Should infantry ride on tanks (tank riders) and jump off when fired on? It is fast, but men
-    on a tank die quickly under fire.
-17. **Soft vehicles.** Which come first: supply trucks (with logistics), armoured carriers that take squads forward,
-    or towed anti-tank guns?
+14. ~~**Vehicle nerve.**~~ Answered 30 Nov 2026: braver inside a tank, ordinary infantry nerve out of it (see Vehicles).
+15. ~~**Vehicles running dry.**~~ Answered 30 Nov 2026: immobilised, recovered when fuel is delivered (see Vehicles).
+16. ~~**Riding infantry.**~~ Answered 30 Nov 2026: no tank riders (see Vehicles).
+17. ~~**Soft vehicles.**~~ Answered 30 Nov 2026: trucks first, for logistics (see Vehicles).
 
 **Working answers in the prototype** (simplest reasonable choice, written down and easy to change until Jimmy
 decides):
@@ -573,8 +588,6 @@ decides):
   clearly brave and one in twenty clearly shaky.
 - **Q5, leaders:** his own squad sergeant or his company officer counts as a leader nearby. No veterans yet.
 - **Q9, sounds:** a rough position whose error grows with distance (about 5 m plus 8% of the range), never a sighting.
-- **Q14, vehicle nerve:** crewmen get the same bravery as infantry; only threats that can hurt the vehicle count.
-- **Q15, running dry:** a tank out of fuel is stuck and fights where it stands (as if immobilised) until it is refuelled; its crew may abandon it under the existing stuck-tank rule.
 
 ## Gap list: prototype vs this spec
 
@@ -618,9 +631,9 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Point-blank threat first | An enemy within 8 m is a tier of his own, ahead of men firing right now ([Close quarters](../systems/close-quarters.md)) | Built |
 | Attacks run out of steam, supply caps readiness | Companies report readiness and a spent company is not sent in ([Readiness](../systems/readiness.md)). Every man tires marching, more running and assaulting, more again taking ground, and rests slowly; tired men march slower (up to 25%), shoot worse and give up sooner; a squad worn out stops its attack where it is ([Tiredness](../systems/tiredness.md)) | Rations cap readiness: a company short of them can't get back to full ([Supply](../systems/supply.md)). A squad holding ground cut off from supply for ten minutes makes for friendly lines: behind the nearest squad of its side still supplied ([Supply](../systems/supply.md)) |
 | Positions deepen while held | Foxholes are dug during the battle, and a man holding quiet ground keeps deepening his, from 0.75 to 0.9 protection over an hour ([Positions](../systems/positions.md)) | Built: once most of a squad's holes are deep it lays a wire belt in front and joins its holes with trenches; works need building supplies, shells cut wire, and left alone they decay ([Trenches and wire](../systems/trenches-and-wire.md)). Attackers at the enemy's wire stop and cut a gap (20 s) that anyone can then pass. Men lay wire from their holes; attackers don't yet look for a gap already cut |
-| Vehicles: crew survival and danger | A tank's nerve is its crew's average bravery; danger counts only hits and known weapons that can get through the armour it shows them, plus tank-hunters close and being alone; past tolerance it reverses out of the threat's sight, front first, then carries on with its order ([Crew nerve](../systems/crew-nerve.md)). It holds back from enemy infantry without its own, and the crew abandon a tank too badly hurt ([Tanks](../systems/tanks.md)). Hull-down to a gun, the crew fear it less | No report to the commander |
+| Vehicles: crew survival and danger | A tank's nerve is its crew's average bravery plus 12 for the armour round them; out of the tank each man has his own infantry nerve again ([Crew nerve](../systems/crew-nerve.md)); danger counts only hits and known weapons that can get through the armour it shows them, plus tank-hunters close and being alone; past tolerance it reverses out of the threat's sight, front first, then carries on with its order ([Crew nerve](../systems/crew-nerve.md)). It holds back from enemy infantry without its own, and the crew abandon a tank too badly hurt ([Tanks](../systems/tanks.md)). Hull-down to a gun, the crew fear it less | No report to the commander |
 | Vehicles: hull-down and cover | Tanks keep their front armour towards anti-tank threats when halted. A halted tank looks within 30 m for a spot where a crest hides its hull from the main threat and its turret sees over; there it is half as easy to spot, 0.4 as easy to hit, shows only its turret front, and its crew fear that gun less ([Hull-down](../systems/hull-down.md)). Backing off, a tank reverses to a spot the threats can't see ([Crew nerve](../systems/crew-nerve.md)) | Buildings, walls and woods' edges don't hide a tank yet; approaches aren't planned to reach hull-down ground |
-| Vehicles: fuel and ammunition | HE and AP rounds counted; tanks burn fuel driving and idling, and out of fuel can't move. Low on HE they fire only at clear targets; out of rounds, or low on fuel, they drive back to the nearest depot they can reach, refuel and rearm in 2 minutes and return to their order ([Vehicle supply](../systems/vehicle-supply.md)) | No fuel or ammunition trucks; out of AP a tank doesn't avoid enemy tanks; depots never run dry |
+| Vehicles: fuel and ammunition | HE and AP rounds counted; tanks burn fuel driving and idling, and out of fuel can't move. Low on HE they fire only at clear targets; out of rounds, or low on fuel, they drive back to the nearest depot they can reach, refuel and rearm in 2 minutes and return to their order. A tank out of fuel in the field is immobilised but fights, and is recovered when a carrying party brings it fuel cans ([Vehicle supply](../systems/vehicle-supply.md)) | No fuel or ammunition trucks; out of AP a tank doesn't avoid enemy tanks; depots never run dry |
 | Vehicles and infantry | Attached tanks get a part in the company plan and hold back from infantry alone. An attached tank more than 60 m ahead of its company's advancing infantry waits for them; with our own tank within 40 m, men fear an enemy tank half as much ([Tanks and infantry](../systems/vehicle-support.md)) | Vehicles don't join the march block; no moving cover or tank riders; infantry not steadier against MGs near tanks |
 | Soft vehicles | None | Not built (no truck model or logistics vehicles yet) |
 | Time and distance: fast-forward through quiet hours | Real distances and speeds. The game runs at ¼× to 8×, and 30× or 120× fast-forward (keys 7, 8). A four-hour long-hold drill on a 3 km map runs in the runner at 100 to 300 times real time, with a timeline of supply, works, cut-off squads and tanks ([Long hold](../systems/long-hold.md)) | No automatic jump over quiet spells; no day and night |
