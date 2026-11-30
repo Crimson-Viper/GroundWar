@@ -97,7 +97,7 @@ public sealed partial class BattalionCommander
                     if (other != c && bn.Tasks.TryGetValue(other, out var ot) && ot.Kind == BattalionTaskKind.Attack && ot.Point == p)
                         bn.Tasks[other] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
             }
-            else if (news.FailedAt >= t.Issued || Time - t.Issued > R.AttackTimeLimit + t.MarchAllowance)
+            else if (news.FailedAt >= t.Issued || TimedOut(c, t, p))
             {
                 CountFailure(bn, p);
                 bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
@@ -235,6 +235,17 @@ public sealed partial class BattalionCommander
     /// <summary>How settled (0 to 1) a company is, as he sees it: time since he last gave it an order.</summary>
     private float Prepared(Battalion bn, Company c) =>
         _b.Rules.Readiness.Enabled && bn.Tasks.TryGetValue(c, out var t) ? Math.Clamp((Time - t.Issued) / MathF.Max(1f, _b.Rules.Readiness.PrepTime), 0f, 1f) : 0f;
+
+    /// <summary>An attack taking too long. After a short march, the time limit counts from the order. After a long one
+    /// it counts from when the company came within battalion.attackArriveRange of the place (its own men are always on
+    /// his map), so the march and the forming up for the attack don't eat into it; a company that never gets there is
+    /// given the time limit plus twice the march allowance.</summary>
+    private bool TimedOut(Company c, BattalionTask t, KeyPoint p)
+    {
+        if (t.MarchAllowance <= 0f) return Time - t.Issued > R.AttackTimeLimit;
+        if (t.ArrivedAt < 0f && Vector2.Distance(c.Centroid, p.Position) <= R.AttackArriveRange) t.ArrivedAt = Time;
+        return t.ArrivedAt >= 0f ? Time - t.ArrivedAt > R.AttackTimeLimit : Time - t.Issued > R.AttackTimeLimit + 2f * t.MarchAllowance;
+    }
 
     /// <summary>Extra time for a long march to the place: on a big map a company can be half an hour on the road
     /// before its attack even starts, and that is not an attack getting nowhere.</summary>

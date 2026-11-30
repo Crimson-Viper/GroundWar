@@ -601,6 +601,8 @@ public sealed class BattalionRules
     public float AttackMarchBeyond { get; set; } = 1000f;
     /// <summary>...at this many seconds per metre (1 s/m: a company marching in bounds, halting, keeping together).</summary>
     public float AttackMarchSecondsPerMetre { get; set; } = 1f;
+    /// <summary>After a long march, the attack's time limit starts when the company is this close (m) to the place.</summary>
+    public float AttackArriveRange { get; set; } = 500f;
     /// <summary>Enemy known this close to a key point count as being at it (on top of its radius).</summary>
     public float KeyPointRange { get; set; } = 40f;
     /// <summary>Enemy known this close to his HQ make a defender send his reserve to guard it.</summary>

@@ -75,11 +75,14 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
   job, and the next place is attacked;
 - when an attack **fails** (the company reports it, or 15 minutes pass, `battalion.attackTimeLimit`), the company
   holds where it is and he waits 3 minutes (`battalion.retryDelay`) before trying that place again. On a big map the
-  march to the place can take longer than that: a company with more than 1 km to go (`battalion.attackMarchBeyond`,
-  by his reckoning of the march, roads included) gets 1 second more for every metre beyond it
-  (`battalion.attackMarchSecondsPerMetre`), so a 2.5 km march gets 25 minutes more. Without it, on the rail battalion
-  map, companies were told their attack had "got nowhere" while they were still on the road, took the town anyway, and
-  were then sent off to the next town, so nobody held anything ([The rail battalion battle](rail-battalion.md));
+  march to the place can take longer than that. When a company has more than 1 km to march
+  (`battalion.attackMarchBeyond`, by his reckoning of the march, roads included), the 15 minutes only start once it
+  is within 500 m of the place (`battalion.attackArriveRange`; he always knows where his own men are). A company that
+  never gets there fails after the 15 minutes plus twice 1 second per metre beyond the first kilometre
+  (`battalion.attackMarchSecondsPerMetre`). On the rail battalion map, without this, companies were told their attack
+  had "got nowhere" while they were still on the road, or forming up at the town after a 2 km march; they took the
+  town anyway and were then sent off to the next one, so nobody held anything. (A first fix, which only added the
+  march time to the limit, wasn't enough: forming up and going in took longer than the march allowance left.) See [The rail battalion battle](rail-battalion.md);
 - when a company **refuses** ("a death trap"), he calls the artillery on the place at once. After 2 minutes
   (`battalion.refusalWait`), if the company hasn't changed its mind, a man of aggression 3 or more **insists** (sends the
   same order again, which the company commander obeys); a more careful man calls the attack off;
