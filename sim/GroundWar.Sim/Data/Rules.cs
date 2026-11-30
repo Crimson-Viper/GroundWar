@@ -12,6 +12,7 @@ public sealed class Rules
     public RiskRules Risk { get; set; } = new();
     public CrewRiskRules CrewRisk { get; set; } = new();
     public HullDownRules HullDown { get; set; } = new();
+    public VehicleSupplyRules VehicleSupply { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
@@ -1002,5 +1003,24 @@ public sealed class HullDownRules
     public float SearchRadius { get; set; } = 30f;
     public float OverwatchRadius { get; set; } = 12f;
     public float LookInterval { get; set; } = 8f;
+}
+
+/// <summary>Fuel and main-gun rounds for vehicles (docs/systems/vehicle-supply.md, Core AI Spec "Vehicles: fuel and
+/// ammunition"). Fuel is only used up on a side that has a depot to fill up at.</summary>
+public sealed class VehicleSupplyRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Fuel an idling engine burns, as metres of driving per second.</summary>
+    public float IdleBurn { get; set; } = 0.3f;
+    /// <summary>Under this share of its high-explosive rounds, the crew only fire at clear targets.</summary>
+    public float LowAmmoShare { get; set; } = 0.25f;
+    /// <summary>A target must score at least this (a bunch of men, an MG or anti-tank weapon) for a low tank to fire.</summary>
+    public float LowAmmoMinScore { get; set; } = 3f;
+    /// <summary>It heads back to fill up when its fuel won't take it to the depot this many times over plus Reserve.</summary>
+    public float FuelMargin { get; set; } = 1.5f;
+    public float FuelReserve { get; set; } = 3000f;
+    /// <summary>At the depot (within DepotRadius) it takes this long to fill up and rearm.</summary>
+    public float DepotRadius { get; set; } = 20f;
+    public float ResupplyTime { get; set; } = 120f;
 }
 

@@ -35,4 +35,6 @@ public sealed class VehicleDef
     public float SizeHitMultiplier { get; set; } = 3f;
     /// <summary>The crew won't close to less than this from enemy infantry unless their own infantry is near.</summary>
     public float StandOff { get; set; } = 45f;
+    /// <summary>How far a full tank of fuel takes it, in metres of driving (docs/systems/vehicle-supply.md).</summary>
+    public float FuelRange { get; set; } = 160000f;
 }

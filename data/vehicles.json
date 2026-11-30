@@ -18,6 +18,7 @@
     "trackHitChance": 0.1,    // when a hit bounces off: a broken track
     "spotMultiplier": 4,      // easier to spot than a man in the open
     "sizeHitMultiplier": 3,   // easier to hit
-    "standOff": 45            // won't close to less than this from enemy infantry without its own infantry near
+    "standOff": 45,           // won't close to less than this from enemy infantry without its own infantry near
+    "fuelRange": 160000       // metres of driving on a full tank (docs/systems/vehicle-supply.md)
   }
 }
