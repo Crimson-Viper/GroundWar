@@ -62,5 +62,5 @@ side has a hub.
 ## Not done yet
 
 - The game view doesn't draw bases yet, so the HQ marker is the only sign of the hub on screen.
-- Open questions still waiting in the Logistics doc: are trains seen on the map and can they be hit; can the railway
-  line be cut.
+- (Settled 30 Nov 2026: trains are never seen or hit, and the railway line can't be cut. Trains are only the
+  explanation for how men and supplies arrive; see [Main bases, towns and roads](rail-hubs-and-towns.md).)

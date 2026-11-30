@@ -203,8 +203,10 @@ What that shows against the list above:
    the enemy's half go unsupplied (beyond the 4 km reach): in seed 3, Blue took Red's towns Marmere and Normere
    and by 4:00 only 3 of its 48 squads had supply. **Trucks get hit**: in seed 1 Red's truck was caught on the road
    and wrecked at 2:33. Trucks also turn back when the road ahead is blocked or under fire (3 to 7 times a run).
-4. **The hubs matter**: in seed 3 a Red party slipped round the north and reached Blue's base by 3:15, and Blue
-   cut off nearly all of Blue's supply for a while.
+4. **The hubs matter**: in seed 3 a Red party slipped round the north and reached Blue's base by 3:15, and
+   cut off nearly all of Blue's supply for a while. It did that by standing across the ground between Blue's
+   railhead and its squads (a supply line is cut when an enemy is across it), not by touching the railway, which
+   can't be cut (trains are backstory only, Jimmy 30 Nov 2026).
 5. **No stuck companies.** One squad in seed 3 stood 45 minutes on the embankment line itself, 50 m from a gap
    (still open, see below).
 6. **An even fight**: one win each way would be the ideal; over three seeds Red won one, and the two draws ended

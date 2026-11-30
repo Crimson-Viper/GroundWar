@@ -37,7 +37,8 @@ public sealed class TownDef
     public float Radius { get; set; } = 150f;
 }
 
-/// <summary>A railway line through points. It is drawn on the map; trains are not driven along it yet.</summary>
+/// <summary>A railway line through points: scenery only. It is drawn on the map, and the battle never reads it: trains
+/// are never seen and the line can't be cut (Jimmy, 30 Nov 2026; docs/systems/rail-hubs-and-towns.md).</summary>
 public sealed class RailwayDef
 {
     public List<float[]> Points { get; set; } = new();
