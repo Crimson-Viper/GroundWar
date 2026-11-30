@@ -52,6 +52,16 @@ from where he stands: men don't walk out to the wire.
 slowed to 15% of his pace in an intact belt (`wireSlowest`), less slowed in a damaged one. It holds up anyone, the
 squad's own men too. Tanks drive over it.
 
+**Cutting a way through** (`Battle.InTheWire`, used in `Battle.Move`). A man of the other side who reaches a belt
+while his squad is attacking or advancing doesn't try to push through it. He kneels at the wire with his cutters for
+20 seconds (`wireCutTime`), not moving, his thought reading "Cutting a way through the wire (60%)", and then there is
+a gap 3 m wide (`wireGapWidth`) where he is, and he goes on through it. A gap holds nobody up, either side's men, so
+the men behind him can follow through it. Others of his squad who reach the wire somewhere else cut their own gaps.
+Cutting is done under the enemy's guns, standing still at a known obstacle, so it is a dangerous 20 seconds: wire in
+front of a position that is still firing costs the attacker time and men, which is what it is for. A man running away,
+or one whose squad is holding, isn't cutting anything: he struggles through slowly, as do the squad's own men in their
+own wire. The log notes each gap and the first time a squad gets through a belt; the map leaves the gaps open.
+
 **What a trench does.** Each cell is a deep foxhole (protection 0.9, the same as a deep hole, fading up close like any
 foxhole; see [Close quarters](close-quarters.md)), so a man anywhere along a dug trench is covered, and moving along it
 he is covered all the way. Unlike a shell crater, men are not slowed walking through a trench.
@@ -73,15 +83,15 @@ where it has been cut. Trench cells are drawn like foxholes, so a finished trenc
 holes. The log says when a squad starts and finishes its wire and each trench.
 
 ## Where in the code
-- `sim/GroundWar.Sim/Combat/Battle.Works.cs`: `UpdateWorks`, `PlanWorks`, `WorkOnWorks`, `CutWire`, `WorksUpkeep`,
+- `sim/GroundWar.Sim/Combat/Battle.Works.cs`: `UpdateWorks`, `PlanWorks`, `WorkOnWorks`, `CutWire`, `InTheWire`, `WorksUpkeep`,
   `MannedTrench`, `HasWorks`, `WorksThought`.
-- `sim/GroundWar.Sim/Map/Obstacles.cs`: `TrenchLink`, `WireBelt`, `Crater.Trench`.
-- `sim/GroundWar.Sim/Map/BattleMap.cs`: `AddTrenchCell`, `AddWire`, `Wire`, `WireFactor`; `InCrater` leaves trench
+- `sim/GroundWar.Sim/Map/Obstacles.cs`: `TrenchLink`, `WireBelt` (with its `Gaps`), `Crater.Trench`.
+- `sim/GroundWar.Sim/Map/BattleMap.cs`: `AddTrenchCell`, `AddWire`, `Wire`, `WireFactor`, `WireAt` (both skip cut gaps); `InCrater` leaves trench
   cells out.
 - `sim/GroundWar.Sim/Combat/Battle.Positions.cs`: a deep hole's man goes on to the works; trench cells kept up while
   anyone is in that stretch.
 - `sim/GroundWar.Sim/AI/SoldierBrain.cs`: the works option and its thought.
-- `sim/GroundWar.Sim/Combat/Battle.Movement.cs`: the wire slowdown. `Battle.Support.cs`: shells cut wire.
+- `sim/GroundWar.Sim/Combat/Battle.Movement.cs`: the wire slowdown (or a stop to cut it). `Soldier.WireCutting`. `Battle.Support.cs`: shells cut wire.
 - `Group.Wire`, `Group.Digging`, `Group.TrenchesDug` (`Units/Group.cs`); `WorksRules` in `Data/Rules.cs`.
 - `game/MapView.cs`: `RebuildWire` draws the belts.
 
@@ -98,6 +108,8 @@ holes. The log says when a squad starts and finishes its wire and each trench.
 | `wireHalfWidth` | 1.5 m | how close to the belt a man is caught in it |
 | `wireHoldsFrom`, `wireSlowest` | 0.25, 0.15 | a belt holds men up from a quarter done; an intact one slows them to 15% |
 | `wireCutRadius`, `wireCutPerHit` | 5 m, 0.3 | a burst this close cuts this much of a belt |
+| `wireCutTime` | 20 s | an attacker at the enemy's wire cuts a gap in this long (0: attackers don't cut) |
+| `wireGapWidth` | 3 m | how wide a cut gap is; anyone goes through it unslowed |
 | `wireDecayTime`, `wireKeptWithin` | 7200 s, 80 m | a belt left alone or unsupplied falls apart over this long; its squad's men this close keep it up |
 | `trenchLink` | 12 m | two of the squad's deep holes this close are joined by a trench |
 | `trenchCell`, `trenchWorkPerMetre` | 1.5 m, 1200 man-s | trench cell length; work per metre |
@@ -112,6 +124,9 @@ here happens in them. The numbers are set for long holds. Lower `positions.deepe
 - a squad dug in deep lays wire in front of it, then starts a trench between two of its holes;
 - wire slows men crossing it to a crawl, and only once a quarter is laid;
 - shellfire cuts wire, its squad's men keep it up, and with them gone it falls apart;
+- an attacker at the enemy's wire stops, cuts a gap in 20 s and goes on; the gap lets anyone through, the wire beside
+  it still holds;
+- the squad's own men, an enemy not attacking, or cutting turned off: nobody cuts, they struggle through;
 - a trench is dug a cell at a time and protects like a deep hole all along, with no slowdown;
 - an empty trench decays and a manned one doesn't;
 - turned off, there are no works; a fight stops the work;
@@ -128,10 +143,15 @@ Nothing changed in today's battles, shot for shot: even the hour-long battalion 
 dug deep (an hour of work), so no squad gets on to wire or trenches. A test with the digging sped up shows defenders
 laying wire and digging trenches in a few minutes. The wire check in movement costs nothing while there is no wire.
 
+**Cutting through wire** changed nothing in today's battles either, for the same reason: no belt is up before the
+battles end. Realism suite 51 of 60 with the same results, battalion seeds 1 to 6 the same six battles, stress test
+the same at 11x real time. It matters once positions have been held long enough to be wired, on the big maps.
+
 ## Not done yet
 - **Walking out to the wire.** Men lay wire from their holes. They should go out to it, in the open, and come back.
-- **Cutting a way through.** Attackers don't yet cut gaps or look for the gap; they push through slowly. Squad routes
-  don't avoid wire, and commanders don't plan for it or ask for it to be shelled on purpose.
+- **Looking for the gap.** Attackers cut gaps where they meet the wire, but don't yet head for a gap already cut a
+  few metres along, and defenders don't mend gaps or aim at them. Squad routes don't avoid wire, and commanders don't
+  plan for it or ask for it to be shelled on purpose.
 - **Seeing works.** The enemy's works are not yet spotted as works ("spotting one man of a dug-in position reveals
   its outline" in the spec).
 - **MG nests, bunkers, communication trenches.** Only wire and fire trenches between neighbouring holes. Planned works

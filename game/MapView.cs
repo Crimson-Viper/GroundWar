@@ -258,12 +258,12 @@ public partial class MapView : Node3D
     private int WireSignature()
     {
         int sig = _battle.Map.Wire.Count * 1000;
-        foreach (var w in _battle.Map.Wire) sig += (int)(w.Integrity * 10f) * (w.Id + 1);
+        foreach (var w in _battle.Map.Wire) sig += (int)(w.Integrity * 10f) * (w.Id + 1) + w.Gaps.Count * 7 * (w.Id + 1);
         return sig;
     }
 
     /// <summary>Each belt as a row of pickets with a low coil between them. A belt being laid shows as far as it has
-    /// got; a cut or decaying one loses pickets and coil along its length.</summary>
+    /// got; a cut or decaying one loses pickets and coil along its length, and gaps cut by attackers are left open.</summary>
     private void RebuildWire()
     {
         _wireDrawn = WireSignature();
@@ -282,6 +282,7 @@ public partial class MapView : Node3D
                 // Laying: the first part of the belt. Damaged: every so often a gap.
                 float t = i / (float)System.Math.Max(1, n);
                 if (w.Laying ? t > w.Integrity : (i * 7919 % 10) >= w.Integrity * 10f) continue;
+                if (w.InGap(i * 3f) || i < n && w.InGap(i * 3f + 1.5f)) continue; // a gap the attackers have cut
                 var p = w.A + dir * (i * 3f);
                 posts.Add(new Transform3D(Basis.Identity, Draw.To3(p, 0.6f)));
                 if (i < n)

@@ -65,6 +65,16 @@ public sealed class WireBelt
     public float Integrity { get; set; }
     /// <summary>Still being laid (its squad goes on working on it until it is complete).</summary>
     public bool Laying { get; set; } = true;
+    /// <summary>Gaps cut through it by attackers: (metres from A, width). Nobody is held up there.</summary>
+    public List<(float At, float Width)> Gaps { get; } = new();
+    public float Length => System.Numerics.Vector2.Distance(A, B);
+
+    /// <summary>Is the spot <paramref name="along"/> metres from A in a cut gap?</summary>
+    public bool InGap(float along)
+    {
+        foreach (var (at, width) in Gaps) if (MathF.Abs(along - at) <= width * 0.5f) return true;
+        return false;
+    }
 }
 
 public enum CoverKind { LowWall, HighWall, Crater, Foxhole, Hedge, Tree }

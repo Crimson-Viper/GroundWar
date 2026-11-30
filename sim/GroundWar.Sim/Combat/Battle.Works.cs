@@ -145,6 +145,27 @@ public sealed partial class Battle
         }
     }
 
+    /// <summary>A man on the move at a belt (docs/systems/trenches-and-wire.md). One of the enemy's men pressing an
+    /// attack or advance stops and cuts a gap with his wire cutters, then goes on through it; anyone else struggles
+    /// through slowly. Returns what his pace is multiplied by.</summary>
+    private float InTheWire(Soldier s)
+    {
+        var wr = Rules.Works;
+        var w = Map.WireAt(s.Position, wr.WireHalfWidth, wr.WireHoldsFrom, out float along);
+        if (w == null) { s.WireCutting = 0f; return 1f; }
+        bool cutter = wr.WireCutTime > 0f && w.Side != s.Side && !s.IsTank && s.IsActive && s.Action != SoldierAction.Flee
+                      && s.Group.Order is GroupOrder.Attack or GroupOrder.Advance;
+        if (!cutter) { s.WireCutting = 0f; return 1f - (1f - wr.WireSlowest) * w.Integrity; }
+        s.WireCutting += Dt;
+        s.Thought = $"Cutting a way through the wire ({100f * MathF.Min(1f, s.WireCutting / wr.WireCutTime):0}%)";
+        if (s.WireCutting < wr.WireCutTime) return 0f; // kneeling at the wire with his cutters
+        s.WireCutting = 0f;
+        w.Gaps.Add((along, wr.WireGapWidth));
+        Note(s, $"cut a gap in the wire", LogKind.Thought);
+        if (w.Gaps.Count == 1) Note(s.Group, $"{s.Group.Name} has cut a way through the enemy's wire");
+        return 1f;
+    }
+
     /// <summary>Extra upkeep for a squad's finished works, on top of its holes.</summary>
     private float WorksUpkeep(Group g)
     {
@@ -177,5 +198,14 @@ public sealed partial class Battle
     {
         int n = (int)(seconds / Dt);
         for (int i = 0; i < n; i++) WorkOnWorks(s);
+    }
+
+    /// <summary>For tests: a man at the wire for <paramref name="seconds"/>; returns his pace factor at the last tick.</summary>
+    internal float InTheWireForTest(Soldier s, float seconds)
+    {
+        float f = 1f;
+        int n = (int)MathF.Round(seconds / Dt);
+        for (int i = 0; i < n; i++) f = InTheWire(s);
+        return f;
     }
 }
