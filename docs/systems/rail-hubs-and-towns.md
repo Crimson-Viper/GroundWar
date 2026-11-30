@@ -18,6 +18,13 @@ What is built so far:
 - **Trains.** A scenario can give a side trains: at a set time a train brings groups (reinforcements, tanks) to the
   side's rail hub. Until then the men wait at the hub, out of the battle. If the hub has been lost, the train never
   comes. A broken man within 400 m of his hub runs for it and leaves the battlefield there by train.
+- **Trains and the railway are backstory, not part of the battle** (Jimmy, 30 November 2026: "They are just the
+  explanation for how soldiers, supplies, etc get to the battlefield"). A train is never seen on the map and can't
+  be shot, shelled or bombed: men aboard are `SoldierStatus.OnTrain`, which keeps them out of the spatial hash, so
+  no eye, bullet, blast or commander ever finds them. The railway line can't be cut: the battle never reads
+  `railways` at all, they are drawn on the map and nothing more. Cutting a side off is done by taking its hub
+  (which ends the battle) or by getting across the roads and paths its supply walks and drives along from the
+  railhead, never by touching the line.
 - **Battle maps of any size, up to 20 km**, can be made with towns, a joined-up road net, both bases and their
   railways (`TestMapGenerator.Generate(size, seed, withBases: true)`, or the runner's `--write-map`), and drawn
   top-down with `tools/render_map.py`.
@@ -137,7 +144,9 @@ about 700x real time.
 - trains: groups wait at the hub out of the battle until the train is in, then go to their posts (a tank arrives
   with its crew inside); a train for a lost hub never comes; trains need a hub and groups not in a company; a broken
   man near his hub leaves the battlefield there; in the rail hubs scenario both HQs are in their bases and the tank
-  comes up the road by train (`TrainTests`);
+  comes up the road by train; men on the train can't be seen or hit even by an enemy beside the hub
+  (`MenOnTheTrainCantBeSeenOrHit`); the same battle with the railway taken off the map plays out exactly the same,
+  so the line is scenery only (`TheRailwayLineIsSceneryAndChangesNothing`) (`TrainTests`);
 - a generated battle map has two bases near their own edges, railways in from each edge, uniquely named towns, one
   road net joining every town and both bases, and a commander route from base to base that runs mostly on roads.
 
@@ -157,11 +166,10 @@ Nothing changes in today's older battles: only the rail hubs scenario's map has 
 - **Vehicles on roads**: see [Roads for vehicles](roads-for-vehicles.md).
 - **More through the hub.** Trains bring groups. Fuel and supplies don't arrive by train (the railhead never runs
   dry), and the wounded, wrecks and units relieved don't leave by train yet; only broken men do.
-- **Trains on the map.** No train is seen on the railway, and the line can't be cut (open questions in the design doc).
 - **Trains in companies.** A train brings groups under battalion; they can't join a company yet.
 - **Forward depots fed from the hub.** Depots never run dry, so nothing is carried from the railhead to them yet;
   that needs depot stock and trucks.
 - **In the game.** Roads, railways, towns and bases are not drawn in the Godot view yet (towns show as key points
   when they are used as such); `tools/render_map.py` draws them top-down.
-- **Open questions** in the Logistics and Fortification design doc: trains seen on the map, cutting the railway.
-  (Moving the HQ, losing the hub and using a taken hub were settled on 30 Nov 2026: the hub is the HQ.)
+- The hub's open questions are all settled (30 Nov 2026): the hub is the HQ (moving the HQ, losing the hub, using a
+  taken hub), trains are never seen or hit, and the railway can't be cut.

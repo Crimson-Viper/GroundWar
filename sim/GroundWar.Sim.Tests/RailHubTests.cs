@@ -239,6 +239,53 @@ public class TrainTests
         Assert.Contains(b.Log.Entries, e => e.Text.Contains(man.Label) && e.Text.Contains("rail hub"));
     }
 
+    /// <summary>Trains are only the explanation for how men and supplies reach the battlefield (Jimmy, 30 Nov 2026):
+    /// men still on the train can't be seen, shot or shelled, even by an enemy standing right beside the hub.</summary>
+    [Fact]
+    public void MenOnTheTrainCantBeSeenOrHit()
+    {
+        var b = WithTrain(due: 10_000f);
+        var hub = new Vector2(HubAt[0], HubAt[1]);
+        var aboard = b.Soldiers.Where(s => s.Status == SoldierStatus.OnTrain).ToList();
+        Assert.NotEmpty(aboard);
+        // An enemy rifleman 20 m from the hub (outside the HQ overrun radius), looking straight at it.
+        var red = b.Soldiers.First(s => s.Side == Side.Red && s.IsActive && !s.IsTank && s.Vehicle == null);
+        red.Position = hub + new Vector2(20f, 35f);
+        red.Facing = Vector2.Normalize(hub - red.Position);
+        b.Hash.Rebuild(b.Soldiers);
+        Assert.DoesNotContain(b.Hash.Near(Side.Blue, hub, 60f), s => s.Status == SoldierStatus.OnTrain);
+        for (int k = 0; k < 10; k++)
+        {
+            Run(b, 0.5f);
+            Assert.DoesNotContain(red.VisibleEnemies, e => e.Status == SoldierStatus.OnTrain);
+        }
+        Assert.All(aboard, m => Assert.Equal(SoldierStatus.OnTrain, m.Status));
+    }
+
+    /// <summary>The railway line is scenery (Jimmy, 30 Nov 2026): it can't be cut and the battle doesn't read it, so
+    /// the same battle with the line taken off the map plays out exactly the same, trains and all.</summary>
+    [Fact]
+    public void TheRailwayLineIsSceneryAndChangesNothing()
+    {
+        Battle Make(bool rails)
+        {
+            var data = GameData.Load(TestData.Source);
+            var sc = GameData.LoadScenario(TestData.Source, "scenarios/rail_hubs.json");
+            var map = GameData.LoadMap(TestData.Source, sc.Map);
+            Assert.NotEmpty(map.Railways);
+            if (!rails) map.Railways.Clear();
+            var b = new Battle(data, sc, map, 1);
+            b.PlayerHandOver(true);
+            return b;
+        }
+        var with = Make(true);
+        var without = Make(false);
+        Run(with, 1260f);
+        Run(without, 1260f);
+        Assert.True(with.Trains.All(t => t.Arrived) && without.Trains.All(t => t.Arrived));
+        Assert.Equal(with.Soldiers.Select(s => (s.Position, s.Status)), without.Soldiers.Select(s => (s.Position, s.Status)));
+    }
+
     [Fact]
     public void TheRailHubsScenarioHasEachHqInItsBaseAndItsTankComesUpTheRoadByTrain()
     {
