@@ -74,7 +74,12 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
 - when a company reports the place **taken**, it holds there, the company that went in with it is free for the next
   job, and the next place is attacked;
 - when an attack **fails** (the company reports it, or 15 minutes pass, `battalion.attackTimeLimit`), the company
-  holds where it is and he waits 3 minutes (`battalion.retryDelay`) before trying that place again;
+  holds where it is and he waits 3 minutes (`battalion.retryDelay`) before trying that place again. On a big map the
+  march to the place can take longer than that: a company with more than 1 km to go (`battalion.attackMarchBeyond`,
+  by his reckoning of the march, roads included) gets 1 second more for every metre beyond it
+  (`battalion.attackMarchSecondsPerMetre`), so a 2.5 km march gets 25 minutes more. Without it, on the rail battalion
+  map, companies were told their attack had "got nowhere" while they were still on the road, took the town anyway, and
+  were then sent off to the next town, so nobody held anything ([The rail battalion battle](rail-battalion.md));
 - when a company **refuses** ("a death trap"), he calls the artillery on the place at once. After 2 minutes
   (`battalion.refusalWait`), if the company hasn't changed its mind, a man of aggression 3 or more **insists** (sends the
   same order again, which the company commander obeys); a more careful man calls the attack off;

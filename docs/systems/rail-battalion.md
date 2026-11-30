@@ -136,6 +136,8 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   attack was called off as "got nowhere" while the companies were still on the road. They took the town anyway, but
   the commander no longer counted them as holding it, so he sent them on to the next town, and the next. Towns were
   taken and left behind, and in seed 1 neither side had lost a man at 1:30.
+  **Fixed:** an attack is now given extra time for a long march (1 s per metre beyond 1 km, see
+  [Battalion commander](battalion-commander.md)); with it, a company that takes a town holds it.
 - **Red's squads started "unsupplied"** for the first 10 seconds (the first supply check ran before each squad's
   position had been worked out, so every squad was taken to be at the map's top-left corner, which is in reach of
   Blue's railhead but not Red's).

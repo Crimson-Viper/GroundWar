@@ -36,6 +36,8 @@ public sealed class BattalionTask
     public KeyPoint? Point { get; init; }
     /// <summary>When the order was sent.</summary>
     public float Issued { get; init; }
+    /// <summary>Extra seconds an attack is given for a long march to the place (on top of battalion.attackTimeLimit).</summary>
+    public float MarchAllowance { get; init; }
     /// <summary>The company has said it refused this order, and when.</summary>
     public float RefusedAt { get; set; } = -1f;
     public bool Insisted { get; set; }
