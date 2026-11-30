@@ -13,6 +13,7 @@ public partial class BattleView : Node3D
     private readonly Battle _battle;
     private SoldierCrowd _crowd = null!;
     private readonly List<TankView> _tanks = new();
+    private readonly List<TruckView> _trucks = new();
     /// <summary>Follows the selected soldier around, so the camera can follow him.</summary>
     public Node3D SelectedAnchor { get; } = new() { Name = "SelectedAnchor" };
     private System.Numerics.Vector2[] _prev = System.Array.Empty<System.Numerics.Vector2>();
@@ -68,6 +69,13 @@ public partial class BattleView : Node3D
         AddChild(SelectedAnchor);
         foreach (var s in _battle.Soldiers)
         {
+            if (s.IsTruck)
+            {
+                var kv = new TruckView(s) { Name = $"Truck {s.Label}" };
+                AddChild(kv);
+                _trucks.Add(kv);
+                continue;
+            }
             if (!s.IsTank) continue;
             var tv = new TankView(s) { Name = $"Tank {s.Label}" };
             AddChild(tv);
@@ -217,6 +225,7 @@ public partial class BattleView : Node3D
         _crowd.UpdateAll(KnownToPlayer, _prev, _curr, alpha, ShowBars, ShowAllLabels, Selected);
         if (Selected != null) SelectedAnchor.Position = _crowd.Positions[Selected.Id];
         foreach (var tv in _tanks) tv.UpdateVisual(_crowd.Positions[tv.Tank.Id], _crowd.Shown[tv.Tank.Id]);
+        foreach (var kv in _trucks) kv.UpdateVisual(_crowd.Positions[kv.Truck.Id], _crowd.Shown[kv.Truck.Id]);
 
         float dt = paused ? 0f : realDelta * gameSpeed;
         UpdateTracers(dt);

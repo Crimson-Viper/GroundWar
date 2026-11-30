@@ -10,6 +10,7 @@ come from, how the game uses them, and how to replace them with your own.
 | File | What it is | Made by |
 |---|---|---|
 | `models/soldier.glb` | A WW2-style rifleman in four poses: **Standing**, **Crouched** (kneeling), **Prone** (lying, rifle forward), **Dead** (on his back, rifle dropped). About 440 triangles each. | `tools/make_models.py` |
+| `models/truck.glb` | The supply truck ([Supply trucks](systems/trucks.md)): a 3-ton lorry with bonnet, open cab with a soft top, canvas tilt over the load bed, jerrycans and a crate at the back, single front and double rear wheels. About 800 triangles. Nothing on it moves on its own. | `tools/make_models.py` |
 | `models/tank.glb` | A medium tank: hull with tracks and five road wheels a side, bow machine gun, a **Turret** that turns (cupola, hatches, aerial, stowage bin) and a **Gun** with a muzzle brake and coaxial machine gun. About 1,900 triangles. | `tools/make_models.py` |
 
 They are placeholders: simple, low-poly, flat-shaded and built entirely from boxes and cylinders by a script, so
@@ -35,6 +36,8 @@ stops the turrets turning. Use it whenever you change a model.
 - **Tanks** (`game/TankView.cs`): there are only a few, so each tank is a normal copy of the model. The node called
   **Turret** is turned to where the tank commander is aiming, separately from the hull. Team materials are painted in
   the side's colour. A knocked-out tank turns dark and its turret is left skewed.
+- **Trucks** (`game/TruckView.cs`): like tanks, each truck is a copy of the model, team materials in the side's
+  colour; a wrecked truck turns dark. Without the file it is grey boxes (cab, canvas load bed, four wheels).
 - **Loading** (`game/UnitModels.cs`): finds the files, the poses and the Turret node, and swaps in the team colour.
 - **Fallback:** if a model file is missing or broken, the game draws the old grey boxes and carries on, so a bad
   export never stops you playing.

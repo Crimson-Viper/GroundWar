@@ -89,6 +89,16 @@ public sealed partial class Battle
             pt *= 1f - cr.SuppressionAccuracyLoss * Math.Clamp(shooter.Suppression / 100f, 0f, 1f);
             return Math.Clamp(pt, 0f, 0.95f);
         }
+        if (target.IsTruck)
+        {
+            // A big soft target (trucks.md): a wall or a wood between hides part of it.
+            float pt = shooter.Weapon.HitChanceAt(d) * shooter.Skill * target.Vehicle!.SizeHitMultiplier;
+            if (target.IsMoving) pt *= cr.MovingTargetFactor;
+            if (shooter.MoraleState != MoraleState.Steady) pt *= cr.ShakenAccuracy;
+            pt *= 1f - cr.SuppressionAccuracyLoss * Math.Clamp(shooter.Suppression / 100f, 0f, 1f);
+            pt *= 1f - 0.5f * Map.FireProtectionAt(target.Position, shooter.Position);
+            return Math.Clamp(pt, 0f, 0.95f);
+        }
         float prot = Map.FireProtectionAt(target.Position, shooter.Position);
         if (prot >= 1f) return 0f;
         float p = shooter.Weapon.HitChanceAt(d) * shooter.Skill;
@@ -189,6 +199,7 @@ public sealed partial class Battle
     internal void AddSuppression(Soldier u, float amount, Soldier shooter)
     {
         if (amount <= 0f || u.IsTank) return; // a tank crew isn't pinned by rifle fire
+        if (u.IsTruck) { u.LastShotAtTime = Time; u.LastShotFrom = shooter.Position; return; } // the driver turns back (trucks.md)
         var mr = Rules.Morale;
         u.Suppression = MathF.Min(mr.SuppressionMax, u.Suppression + amount);
         u.LastSuppressedTime = Time;
@@ -200,6 +211,7 @@ public sealed partial class Battle
 
     private void ApplyHit(Soldier t, Soldier shooter, bool grenade = false)
     {
+        if (t.IsTruck) { TruckHit(t, shooter, grenade || shooter.IsTank || shooter.Weapon.IsShell || shooter.Weapon.CanHurtArmour); return; }
         var mr = Rules.Morale;
         bool killed = Rng.Chance(Rules.Soldier.KillChanceOnHit);
         Note(t, $"{(killed ? "killed" : "wounded")} by {(grenade ? "a grenade from " : "")}{shooter.Label} at {Vector2.Distance(t.Position, shooter.Position):0} m ({t.Action}, {(t.IsMoving ? "moving" : t.Stance.ToString().ToLowerInvariant())}, cover {Map.FireProtectionAt(t.Position, shooter.Position) * 100:0}%)", LogKind.Casualty);

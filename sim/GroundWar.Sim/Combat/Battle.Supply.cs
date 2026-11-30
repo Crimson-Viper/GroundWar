@@ -47,6 +47,7 @@ public sealed partial class Battle
         }
         foreach (var d in _depots) _sideHasSupply[(int)d.Side] = true;
         SetUpParties();
+        SetUpTrucks();
     }
 
     /// <summary>Every few seconds: depots taken, then each squad's supply worked out and its stocks moved on.</summary>

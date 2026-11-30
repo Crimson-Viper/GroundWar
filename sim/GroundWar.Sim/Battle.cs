@@ -266,6 +266,7 @@ public sealed partial class Battle
         {
             if (Time < g.NextThink) continue;
             // Each tank thinks for itself; a platoon leader places his tanks every 2 s (milestone 8).
+            if (g.IsTrucks) { g.NextThink = float.MaxValue; continue; } // driven by its job (Battle.Trucks.cs)
             if (g.IsVehicles) { _tankBrain.ThinkPlatoon(g); g.NextThink = Time + 2f; continue; }
             _squadBrain.Think(g);
             UpdateFireDiscipline(g); // so his men know at once whether they are lying in wait
@@ -289,6 +290,7 @@ public sealed partial class Battle
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
         UpdatePositions();
         UpdateSupply();
+        if (_trucks.Count > 0) UpdateTrucks();
         UpdateWorks();
         t0 = Profile.Lap("weapons", t0);
         foreach (var s in _soldiers)
@@ -299,7 +301,7 @@ public sealed partial class Battle
                 if (s.Status == SoldierStatus.Wounded && s.Path != null && !s.IsTank) Move(s); // crawling into cover
                 continue;
             }
-            if (s.IsTank) MoveTank(s);
+            if (s.IsTank || s.IsTruck) MoveTank(s);
             else { if (s.InBlock) MoveInBlock(s); else Move(s); UpdateFatigue(s); }
         }
         if (Tick % 5 == 0) CarryCrews();
@@ -314,7 +316,7 @@ public sealed partial class Battle
             UpdateFireDiscipline(g);
             g.LossShare = g.StartStrength > 0 ? Math.Clamp(1f - fit / (float)g.StartStrength, 0f, 1f) : 0f;
         }
-        foreach (var s in _soldiers) if (s.IsActive && !s.IsTank) UpdateMorale(s);
+        foreach (var s in _soldiers) if (s.IsActive && !s.IsTank && !s.IsTruck) UpdateMorale(s);
         t0 = Profile.Lap("morale", t0);
         UpdateGroups();
         UpdateComms();

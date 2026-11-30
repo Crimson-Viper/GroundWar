@@ -270,6 +270,8 @@ public sealed class Group
     /// <summary>A depot's carrying party (docs/systems/supply.md): it carries supplies to the squads, and doesn't fight
     /// as a squad, report, or count as attacking.</summary>
     public bool IsCarriers { get; set; }
+    /// <summary>A depot's supply truck (docs/systems/trucks.md). Also IsCarriers: not a fighting force.</summary>
+    public bool IsTrucks { get; set; }
     /// <summary>A tank platoon: which half is bounding forward (the other watches over it), and since when.</summary>
     public int BoundingSection { get; set; }
     public float BoundStarted { get; set; }

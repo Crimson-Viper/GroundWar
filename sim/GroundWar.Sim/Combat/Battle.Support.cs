@@ -314,7 +314,7 @@ public sealed partial class Battle
         {
             foreach (var u in Hash.Near(side, at, radius))
             {
-                if (!u.IsActive || u.IsTank) continue;
+                if (!u.IsActive || u.Vehicle != null) continue; // a truck doesn't throw itself flat
                 if (Vector2.DistanceSquared(u.Position, at) >= radius * radius) continue;
                 u.Suppression = MathF.Min(mr.SuppressionMax, u.Suppression + Sr.WarningFear);
                 u.LastSuppressedTime = Time;

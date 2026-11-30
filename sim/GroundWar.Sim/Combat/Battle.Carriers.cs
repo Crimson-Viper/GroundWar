@@ -158,7 +158,7 @@ public sealed partial class Battle
             {
                 if (p.Depot.Lost) { p.Doing = "Its depot has been taken"; return; }
                 // A tank stranded out of fuel comes first: fuel cans for it (vehicle-supply.md).
-                if (StrandedTankFor(p.Depot, p) is { } dry)
+                if (StrandedTankFor(p.Depot, p) is { } dry && !TruckCanTake(p.Depot, dry)) // a truck goes if it can (trucks.md)
                 {
                     p.TargetTank = dry;
                     p.Target = dry.Group;
@@ -257,6 +257,8 @@ public sealed partial class Battle
             float need = Need(g);
             if (need <= 0f) continue;
             if (_parties.Any(o => o != p && o.Target == g && o.State is PartyState.Loading or PartyState.Out or PartyState.HandingOver)) continue;
+            if (TruckServing(g)) continue;
+            if (TruckCanTake(p.Depot, g)) continue; // far out: the depot's truck takes it (trucks.md)
             float d = Vector2.Distance(g.Center, p.Depot.Position);
             if (need > bestNeed + 0.05f || MathF.Abs(need - bestNeed) <= 0.05f && d < bestD) { best = g; bestNeed = need; bestD = d; }
         }
@@ -300,36 +302,47 @@ public sealed partial class Battle
     /// first, until it is all gone. Machine gunners get their belts first.</summary>
     private void HandOver(CarryingParty p)
     {
+        float ammo = p.Ammo, stores = p.Stores, rations = p.Rations;
+        var (mags, fed) = HandOverLoad(p.Target!, p.Group.Center, p.Group.Side, ref ammo, ref stores, ref rations);
+        p.Ammo = ammo; p.Stores = stores; p.Rations = rations;
+        p.Trips++;
+        Note(p.Group, fed.Count == 0 ? $"{p.Group.Name} reaches {p.Target!.Name}, which needs nothing now"
+            : $"{p.Group.Name} hands over {(mags > 0 ? $"{mags} magazines and belts, " : "")}stores and rations to {string.Join(", ", fed)}");
+    }
+
+    /// <summary>Share a load out at a drop (carrying parties and trucks): <paramref name="target"/> first, then other
+    /// squads of the side within the drop radius, nearest first, until it runs out. Returns the magazines handed over
+    /// and the squads that got something.</summary>
+    internal (int Mags, List<string> Fed) HandOverLoad(Group target, Vector2 at, Side side, ref float ammo, ref float stores, ref float rations)
+    {
         var sr = Rules.Supply;
-        var at = p.Group.Center;
-        var squads = new List<Group> { p.Target! };
-        squads.AddRange(_groups.Where(o => o != p.Target && o.Side == p.Group.Side && Supplyable(o) && o.CountEffective > 0
+        var squads = new List<Group> { target };
+        squads.AddRange(_groups.Where(o => o != target && o.Side == side && Supplyable(o) && o.CountEffective > 0
                                            && Vector2.Distance(o.Center, at) <= sr.DropRadius)
                                .OrderBy(o => Vector2.Distance(o.Center, at)));
         int mags = 0;
         var fed = new List<string>();
         foreach (var g in squads)
         {
+            if (!Supplyable(g)) continue;
             int before = mags;
             foreach (var m in g.Members.Where(m => m.IsEffective && Resuppliable(m)).OrderByDescending(m => m.Weapon.IsMachineGun).ThenBy(AmmoShare))
             {
                 float perMag = 1f / (m.Weapon.Magazines + 1);
-                while (m.SpareMagazines < m.Weapon.Magazines && p.Ammo >= perMag - 1e-4f)
+                while (m.SpareMagazines < m.Weapon.Magazines && ammo >= perMag - 1e-4f)
                 {
                     m.SpareMagazines++;
-                    p.Ammo -= perMag;
+                    ammo -= perMag;
                     mags++;
                 }
             }
-            float s = MathF.Min(1f - g.Stores, p.Stores), r = MathF.Min(1f - g.Rations, p.Rations);
-            g.Stores += s; p.Stores -= s;
-            g.Rations += r; p.Rations -= r;
+            float s = MathF.Min(1f - g.Stores, stores), r = MathF.Min(1f - g.Rations, rations);
+            g.Stores += s; stores -= s;
+            g.Rations += r; rations -= r;
             if (mags > before || s > 0.01f || r > 0.01f) fed.Add(g.Name);
         }
-        p.Ammo = MathF.Max(0f, p.Ammo);
-        p.Trips++;
-        Note(p.Group, fed.Count == 0 ? $"{p.Group.Name} reaches {p.Target!.Name}, which needs nothing now"
-            : $"{p.Group.Name} hands over {(mags > 0 ? $"{mags} magazines and belts, " : "")}stores and rations to {string.Join(", ", fed)}");
+        ammo = MathF.Max(0f, ammo);
+        return (mags, fed);
     }
 
     private void GoHome(CarryingParty p, string? why)

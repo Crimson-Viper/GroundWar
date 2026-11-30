@@ -97,11 +97,13 @@ public sealed partial class Battle
         return best;
     }
 
-    /// <summary>Is somebody (other than <paramref name="by"/>) already loading or carrying fuel to this tank?</summary>
+    /// <summary>Is somebody (a party or truck other than <paramref name="by"/>) already loading or carrying fuel to this tank?</summary>
     private bool FuelOnTheWay(Soldier t, object? by)
     {
         foreach (var p in _parties)
             if (p != by && p.TargetTank == t && p.State is PartyState.Loading or PartyState.Out) return true;
+        foreach (var k in _trucks)
+            if (k != by && k.TargetTank == t && k.State is TruckState.Loading or TruckState.Out) return true;
         return false;
     }
 

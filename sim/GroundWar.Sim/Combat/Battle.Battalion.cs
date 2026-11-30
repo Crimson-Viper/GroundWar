@@ -108,8 +108,8 @@ public sealed partial class Battle
         foreach (var hq in _hq)
         {
             if (hq == null || hq.Destroyed) continue;
-            bool enemy = Hash.Near(Enemy(hq.Side), hq.Position, r).Any(s => s.IsEffective && Vector2.Distance(s.Position, hq.Position) <= r);
-            bool own = Hash.Near(hq.Side, hq.Position, r).Any(s => s.IsEffective && Vector2.Distance(s.Position, hq.Position) <= r);
+            bool enemy = Hash.Near(Enemy(hq.Side), hq.Position, r).Any(s => s.IsEffective && !s.IsTruck && Vector2.Distance(s.Position, hq.Position) <= r);
+            bool own = Hash.Near(hq.Side, hq.Position, r).Any(s => s.IsEffective && !s.IsTruck && Vector2.Distance(s.Position, hq.Position) <= r);
             if (!enemy || own) { hq.OverrunSince = -1f; continue; }
             if (hq.OverrunSince < 0f) hq.OverrunSince = Time;
             else if (Time - hq.OverrunSince >= Bn.HqCaptureTime)

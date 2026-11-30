@@ -45,6 +45,7 @@ public class VehicleSupplyTests
         // Core AI Spec, Agreed 30 Nov 2026 (open question 15): immobilised, recovered if fuel can be delivered to it.
         var b = Platoons();
         b.Rules.Supply.LoadTime = 1f;
+        foreach (var k in b.Trucks) k.Vehicle.Status = SoldierStatus.Dead; // no truck to send: it goes on foot
         var t = BlueTank(b);
         Run(b, 5f);
         t.Fuel = 0.5f;

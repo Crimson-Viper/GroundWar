@@ -214,8 +214,9 @@ holds on big maps; to see it in a short battle, lower `headHomeAfter`.
 - **Medical and mechanical supplies, grenades, mortar bombs.** Carrying parties bring small-arms ammunition,
   building supplies and rations. Grenades, mortar bombs and anti-tank rounds are not resupplied yet, and there are no
   medics or stretcher parties.
-- **Trucks, convoys and the player's supply orders.** Supply moves only on foot. Trucks on roads, convoys that can be
-  ambushed or shelled, and the player choosing where supplies go are later logistics work.
+- **Convoys and the player's supply orders.** Squads more than 500 m from their depot are now sent a supply truck
+  ([Supply trucks](trucks.md)); nearer ones are walked to. Convoys, escorts and the player choosing where supplies go
+  are later logistics work.
 - **Depot stock.** A depot never runs dry; nothing feeds it from the rear yet.
 - **Sending parties on what HQ knows.** A party won't set out along a line the enemy actually stands across, and
   turns back from enemy actually across its way, whether or not anyone on its side has seen them. Basing that on

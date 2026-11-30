@@ -13,12 +13,14 @@ namespace GroundWar.Game;
 ///   Only Standing is required; a missing pose falls back to the closest one.
 /// - tank.glb holds the hull (any name) and a node named "Turret" that the game turns.
 ///   Anything under the Turret node turns with it (gun, cupola, hatches).
+/// - truck.glb is the supply truck: one model, nothing that moves on its own.
 /// If a file is missing the game draws the old grey boxes instead, so nothing breaks.
 /// </summary>
 public static class UnitModels
 {
     public const string SoldierPath = "res://models/soldier.glb";
     public const string TankPath = "res://models/tank.glb";
+    public const string TruckPath = "res://models/truck.glb";
 
     /// <summary>Models face +Z; the game treats -Z as forward. This turns one into the other.</summary>
     public static readonly Basis FaceForward = new(Vector3.Up, Mathf.Pi);
@@ -70,6 +72,9 @@ public static class UnitModels
         var scene = Load(TankPath);
         return scene?.Instantiate<Node3D>();
     }
+
+    /// <summary>A fresh copy of the supply truck model, or null if there is none. The caller owns it.</summary>
+    public static Node3D? LoadTruck() => Load(TruckPath)?.Instantiate<Node3D>();
 
     /// <summary>Give every mesh under a model its own copy of its materials, with the "Team" ones painted in the
     /// side's colour. Returns the copies, so the caller can change them later (a knocked-out tank goes dark).</summary>
