@@ -52,8 +52,12 @@ side has a hub.
   position); its staff stand there; taking the hub in the rail hubs scenario (not an HQ-victory scenario) ends the
   battle for the taker, loses the railhead, and the railhead does not fall before its HQ does.
 - `RailBattalionTests` and `TrainTests.TheRailHubsScenarioHasEachHqInItsBase...` check both HQs are in their bases.
-- Realism suite at 100 battles: unchanged (none of its scenarios has a base). The rail battalion battle was run on
-  seeds 1-3 for 4 h each; see the PR.
+- Realism suite at 100 battles: identical to main line for line, 51 of 60 (none of its scenarios has a base).
+- Rail battalion battle, seeds 1-3, 4 h each (30 Nov 2026, on the code before the bolder commanders of PR #81): Red
+  win, Red win, draw, all at the time limit. Neither hub fell (raids reached a base's edge in each seed but never
+  cleared its middle), supply and trucks kept running, at most one stuck group per run. Moving each HQ 10 m to the
+  hub's middle changes the dice from the first minute, so a single seed's result differs from before (seed 1 was a
+  draw before, a Red win now); the shape of the battle is the same.
 
 ## Not done yet
 
