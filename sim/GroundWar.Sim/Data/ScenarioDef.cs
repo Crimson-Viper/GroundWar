@@ -7,6 +7,9 @@ public sealed class ScenarioDef
     public string Description { get; set; } = "";
     public string Map { get; set; } = "";
     public float TimeLimit { get; set; } = 600f;
+    /// <summary>Does the battle end once the shooting has died down and nobody is attacking? True for ordinary battles.
+    /// False runs it to the time limit: the long-hold drill, where quiet hours are the point (docs/systems/long-hold.md).</summary>
+    public bool EndWhenQuiet { get; set; } = true;
     public List<SideDef> Sides { get; set; } = new();
     /// <summary>Orders HQ sends during the battle (the enemy's plan, or a scripted test). They travel like any message.</summary>
     public List<ScheduledOrderDef> Orders { get; set; } = new();
@@ -151,6 +154,9 @@ public sealed class GroupDef
     public Dictionary<string, int> Weapons { get; set; } = new();
     /// <summary>Vehicle id to count, e.g. { "tank": 1 }. A group with vehicles is a vehicle section, not a squad.</summary>
     public Dictionary<string, int> Vehicles { get; set; } = new();
+    /// <summary>A vehicle section's fuel at the start, as a share of a full tank (1 = full). Only matters on a side
+    /// with a depot (docs/systems/vehicle-supply.md).</summary>
+    public float Fuel { get; set; } = 1f;
     public float MoraleBonus { get; set; }
     /// <summary>Rules of engagement: "FireAtWill" (default), "ReturnFire" or "HoldFire".</summary>
     public string Fire { get; set; } = "FireAtWill";

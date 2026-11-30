@@ -33,7 +33,7 @@ public partial class Hud : CanvasLayer
 
     public const string HelpText =
         "CAMERA   WASD / arrows pan · Q E rotate · wheel or + - zoom · right-drag orbit · middle-drag pan · Shift faster\n" +
-        "BATTLE   Space pause · . step · 1-6 speed · R restart · N new battle (new seed) · Tab next scenario\n" +
+        "BATTLE   Space pause · . step · 1-8 speed (7, 8 fast-forward) · R restart · N new battle (new seed) · Tab next scenario\n" +
         "SOLDIER  left-click select · F follow · Esc deselect · order panel (bottom right): press an order, then click the map\n" +
         "COMPANY  Enter approve the brief-back · Backspace reject it · selecting any man in a company orders the company\n" +
         "BATTALION  Y / U artillery HE / smoke, then click the target · K hand the battle to your second in command (or take it back)\n" +

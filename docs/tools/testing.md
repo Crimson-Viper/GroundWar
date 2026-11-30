@@ -66,6 +66,7 @@ dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/str
 | `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake, 200 random squad routes and 200 commander routes; `--seed` picks the map |
 | `--bench-paths [sizes]` | The huge-map path benchmark: bake, squad routes, commander routes and the route budget at each map size (default 2, 5, 10 and 20 km). Results in [Huge maps](../systems/map-bake.md#benchmark-does-it-hold-at-huge-sizes) |
 | `--realism-suite` | Play every scenario listed in `data/realism.json` (30 battles each, or `--battles n`) and print one realism table for all of them |
+| `--timeline n` | Print the first battle as a timeline: every n battle-seconds each squad's holes, supply and works, the carrying parties and the tanks, with the key log lines in between; and one summary line per battle. For the [long-hold drill](../systems/long-hold.md) |
 
 There is no player in the runner, so in a scenario with battalion commanders the player's battalion is handed over to
 his second in command at the start, and both sides are run by the computer. A battalion battle takes about a

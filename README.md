@@ -79,7 +79,7 @@ To try a pull request before it is merged: download its branch as a zip from
 | | |
 |---|---|
 | **Camera** | WASD or arrows pan · Q / E rotate · mouse wheel or + / − zoom · right-drag orbit · middle-drag pan · Shift faster |
-| **Battle** | Space pause · `.` step one tick · 1–6 speed (¼× to 8×) · R restart · N new battle (different dice) · Tab next scenario |
+| **Battle** | Space pause · `.` step one tick · 1–8 speed (¼× to 8×; 7 and 8 fast-forward at 30× and 120× for the quiet hours of a long hold) · R restart · N new battle (different dice) · Tab next scenario |
 | **Soldier** | Left-click a soldier to see what he's thinking · F follow him · Esc deselect |
 | **Orders** | With one of your soldiers selected (in a scenario with an HQ): press Advance, Attack, Suppress or Hold, then click the map; Halt and Fall back go at once. Esc cancels. A man in a company: the order goes to his company commander |
 | **Company** | Enter approve the brief-back · Backspace reject it |

@@ -13,6 +13,9 @@ using GroundWar.Sim.Units;
 //   --realism-suite plays every scenario listed in data/realism.json and prints one table of all of them.
 //   --bake bakes every map in data/maps; --bake-generated 20000 times the bake of a made-up 20 km map
 //     (docs/systems/map-bake.md).
+//   --timeline 600 prints the first battle as a timeline: every 600 battle-seconds, each squad's holes, supply and
+//     works, the carrying parties and the tanks, with the key log lines in between; and for every battle one line
+//     counting what the long-hold drill looks for (docs/systems/long-hold.md).
 //   --bench-paths [2000,5000,10000,20000] runs the huge-map path benchmark at those map sizes.
 
 string scenario = "scenarios/firefight.json";
@@ -24,6 +27,7 @@ string? mapOverride = null;
 bool realism = false, suite = false, battlesGiven = false, bakeAll = false;
 float bakeGenerated = 0f;
 string? benchPaths = null;
+float timeline = 0f;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -36,6 +40,7 @@ for (int i = 0; i < args.Length; i++)
         case "--log": log = true; break;
         case "--map": mapOverride = args[++i]; break;
         case "--report": report = true; break;
+        case "--timeline": timeline = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
         case "--bake": bakeAll = true; break;
         case "--bench-paths": benchPaths = i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[++i] : "2000,5000,10000,20000"; break;
@@ -74,8 +79,9 @@ for (int b = 0; b < battles; b++)
     // No player here: the player's battalion (if the scenario has one) is run by his staff, like the enemy's.
     battle.PlayerHandOver(true);
     if (realism) realismTotals.Add(RealismProbe.Run(battle));
-    var result = battle.RunToEnd();
+    var result = timeline > 0f && b == 0 ? Timeline.Run(battle, timeline, Console.Out) : battle.RunToEnd();
     ticks += battle.Tick;
+    if (timeline > 0f) Console.WriteLine($"  seed {seed + (ulong)b}: {Timeline.Summarise(battle)}");
     for (int i = 0; i < 3; i++) activityTicks[i] += battle.ActivityTicks[i];
     totalTime += result.Time;
     if (result.Winner == Side.Blue) blueWins++;
