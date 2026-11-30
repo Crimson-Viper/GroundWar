@@ -57,7 +57,7 @@ public static class Timeline
     public static readonly string[] KeyWords =
     {
         "cut off", "supply again", "making our way back", "carrying party", "handed over", "turned back", "wiped out",
-        "wire", "trench", "filling up", "fill up", "filled up", "out of fuel", "depot", "dump", "Battle over",
+        "wire", "trench", "filling up", "fill up", "filled up", "out of fuel", "refuelled by", "fuel cans", "depot", "dump", "Battle over",
         "taken", "attack", "Attack",
     };
 
@@ -101,12 +101,12 @@ public static class Timeline
     /// drill is there to show (docs/systems/long-hold.md).</summary>
     public readonly record struct Summary(int WireBelts, int TrenchMetres, int HolesCavedIn, int SquadsCutOff,
         int SquadsHeadedHome, int SquadsBroke, int HandOvers, int PartiesTurnedBack, int PartiesWipedOut, int WireGaps,
-        int SquadsThroughWire, int TankFillUps, int TanksOutOfFuel, int MenHit)
+        int SquadsThroughWire, int TankFillUps, int TanksOutOfFuel, int TanksRecovered, int MenHit)
     {
         public override string ToString() =>
             $"wire belts {WireBelts}, trench {TrenchMetres} m, holes caved in {HolesCavedIn}, squads cut off {SquadsCutOff}, headed home {SquadsHeadedHome}, " +
             $"broke {SquadsBroke}, hand-overs {HandOvers}, parties turned back {PartiesTurnedBack}, wiped out {PartiesWipedOut}, " +
-            $"wire gaps {WireGaps}, squads through wire {SquadsThroughWire}, tank fill-ups {TankFillUps}, out of fuel {TanksOutOfFuel}, men hit {MenHit}";
+            $"wire gaps {WireGaps}, squads through wire {SquadsThroughWire}, tank fill-ups {TankFillUps}, out of fuel {TanksOutOfFuel}, recovered {TanksRecovered}, men hit {MenHit}";
     }
 
     public static Summary Summarise(Battle b)
@@ -127,7 +127,8 @@ public static class Timeline
             WireGaps: b.Map.Wire.Sum(w => w.Gaps.Count),
             SquadsThroughWire: Squads(" has cut a way through the enemy's wire"),
             TankFillUps: Count("filled up and rearmed"),
-            TanksOutOfFuel: Count("out of fuel: can't move"),
+            TanksOutOfFuel: Count("out of fuel: immobilised"),
+            TanksRecovered: b.Soldiers.Where(s => s.IsTank).Sum(s => s.Recovered),
             MenHit: b.Soldiers.Count(s => s.Status is SoldierStatus.Dead or SoldierStatus.Wounded));
     }
 

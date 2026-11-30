@@ -89,6 +89,9 @@ public sealed class Soldier
     public bool Resupplying { get; set; }
     public Depot? ResupplyDepot { get; set; }
     public float ResupplyStarted { get; set; } = -1f;
+    /// <summary>When it last ran out of fuel, and how many times fuel brought out to it has got it moving again.</summary>
+    public float RanDryAt { get; set; }
+    public int Recovered { get; set; }
     /// <summary>For a man: one of our tanks is close by (vehicle-support.md).</summary>
     public bool FriendlyTankNear { get; set; }
     /// <summary>For a tank: halted to let its company's infantry catch up (vehicle-support.md).</summary>

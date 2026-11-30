@@ -20,6 +20,10 @@ public sealed class CarryingParty
     public PartyState State { get; internal set; }
     /// <summary>The squad it is taking its load to.</summary>
     public Group? Target { get; internal set; }
+    /// <summary>A tank stranded out of fuel that it is taking fuel cans to (then Target is the tank's platoon).</summary>
+    public Soldier? TargetTank { get; internal set; }
+    /// <summary>Fuel it is carrying, in metres of driving (docs/systems/vehicle-supply.md).</summary>
+    public float Fuel { get; internal set; }
     /// <summary>What it is carrying: ammunition in men's loads (one man's full load of magazines), building supplies
     /// and rations in squad loads.</summary>
     public float Ammo { get; internal set; }
@@ -134,7 +138,8 @@ public sealed partial class Battle
         {
             p.State = PartyState.Gone;
             p.Doing = "Lost";
-            p.Ammo = p.Stores = p.Rations = 0f;
+            p.Ammo = p.Stores = p.Rations = p.Fuel = 0f;
+            p.TargetTank = null;
             Note(g, $"{g.Name} has been wiped out{(p.Target != null ? $" on its way to {p.Target.Name}" : "")}", LogKind.Key);
             p.Target = null;
             return;
@@ -143,7 +148,7 @@ public sealed partial class Battle
         if (p.State is PartyState.Out && fit < p.LoadedBy)
         {
             float keep = fit / (float)p.LoadedBy;
-            p.Ammo *= keep; p.Stores *= keep; p.Rations *= keep;
+            p.Ammo *= keep; p.Stores *= keep; p.Rations *= keep; p.Fuel *= keep;
             p.LoadedBy = fit;
         }
 
@@ -152,6 +157,16 @@ public sealed partial class Battle
             case PartyState.AtDepot:
             {
                 if (p.Depot.Lost) { p.Doing = "Its depot has been taken"; return; }
+                // A tank stranded out of fuel comes first: fuel cans for it (vehicle-supply.md).
+                if (StrandedTankFor(p.Depot, p) is { } dry)
+                {
+                    p.TargetTank = dry;
+                    p.Target = dry.Group;
+                    p.State = PartyState.Loading;
+                    p.Until = Time + sr.LoadTime;
+                    p.Doing = $"Loading fuel cans for {dry.Label}";
+                    return;
+                }
                 var target = NeediestSquad(p);
                 if (target == null) { p.Doing = "Waiting at the depot"; return; }
                 p.Target = target;
@@ -162,9 +177,34 @@ public sealed partial class Battle
             }
             case PartyState.Loading:
                 if (Time < p.Until) return;
+                if (p.TargetTank is { } fuelFor)
+                {
+                    if (!StillStranded(fuelFor, p.Depot)) { GoHome(p, null); return; }
+                    SetOutWithFuel(p, fuelFor, fit);
+                    return;
+                }
                 if (p.Target is not { } t || !StillWorthGoing(p, t)) { GoHome(p, null); return; }
                 SetOut(p, t, fit);
                 return;
+            case PartyState.Out when p.TargetTank is { } tank:
+            {
+                if (!tank.IsActive) { GoHome(p, $"{tank.Label} is lost"); return; }
+                if (fit * 2 <= p.LoadedAt) { GoHome(p, "too many of its men hit"); return; }
+                if (Vector2.Distance(g.Center, tank.Position) <= sr.HandOverRadius)
+                {
+                    Refuel(tank, p.Fuel, g.Name);
+                    p.Fuel = 0f;
+                    p.Trips++;
+                    p.State = PartyState.HandingOver;
+                    p.Until = Time + Rules.VehicleSupply.RefuelTime;
+                    p.Doing = $"Pouring fuel into {tank.Label}";
+                    StopWhereItIs(g);
+                    return;
+                }
+                if (LineCut(g.Center, tank.Position, g.Side)) { GoHome(p, "enemy across the way ahead"); return; }
+                if (g.Order == GroupOrder.Hold || Vector2.Distance(g.Objective, tank.Position) > 15f) SendTo(g, tank.Position, sr.HandOverRadius * 0.5f);
+                return;
+            }
             case PartyState.Out:
             {
                 var tgt = p.Target!;
@@ -194,7 +234,8 @@ public sealed partial class Battle
                 {
                     p.State = PartyState.AtDepot;
                     p.Target = null;
-                    p.Ammo = p.Stores = p.Rations = 0f;
+                    p.TargetTank = null;
+                    p.Ammo = p.Stores = p.Rations = p.Fuel = 0f;
                     p.Doing = "Waiting at the depot";
                     StopWhereItIs(g);
                     g.HoldPosition = p.Home; g.Post = p.Home;
@@ -236,6 +277,20 @@ public sealed partial class Battle
         SendTo(g, t.Center, sr.HandOverRadius * 0.5f);
         p.Doing = $"Carrying supplies to {t.Name}";
         Note(g, $"{g.Name} sets out for {t.Name} ({Vector2.Distance(g.Center, t.Center):0} m) with ammunition, stores and rations");
+    }
+
+    /// <summary>Loaded with fuel cans: the party sets out for the stranded tank.</summary>
+    private void SetOutWithFuel(CarryingParty p, Soldier tank, int fit)
+    {
+        var g = p.Group;
+        p.Target = tank.Group;
+        p.Ammo = p.Stores = p.Rations = 0f;
+        p.Fuel = fit * Rules.Supply.FuelPerCarrier;
+        p.LoadedBy = p.LoadedAt = fit;
+        p.State = PartyState.Out;
+        SendTo(g, tank.Position, Rules.Supply.HandOverRadius * 0.5f);
+        p.Doing = $"Carrying fuel to {tank.Label}";
+        Note(g, $"{g.Name} sets out for {tank.Label} ({Vector2.Distance(g.Center, tank.Position):0} m) with fuel cans");
     }
 
     private bool StillWorthGoing(CarryingParty p, Group t) =>

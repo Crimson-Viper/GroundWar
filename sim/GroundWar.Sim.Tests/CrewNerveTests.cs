@@ -18,11 +18,32 @@ public class CrewNerveTests
         var b = Platoons();
         foreach (var t in b.Soldiers.Where(s => s.IsTank))
         {
-            // The crew's average bravery (the platoon leader's tank gets the leader's bonus on top, like a sergeant).
-            float extra = t.IsLeader ? b.Data.Rules.Soldier.LeaderBraveryBonus : 0f;
-            Assert.Equal(t.Crew.Average(m => m.Bravery) + extra, t.Bravery, 3);
-            Assert.True(t.Bravery < 100f, "no longer a fixed 100");
+            // The crew's average bravery plus the armour's confidence (the platoon leader's tank gets the leader's
+            // bonus on top, like a sergeant).
+            float inside = MathF.Min(100f, t.Crew.Average(m => m.Bravery) + b.Data.Rules.CrewRisk.InsideArmour);
+            float expected = t.IsLeader ? MathF.Min(100f, inside + b.Data.Rules.Soldier.LeaderBraveryBonus) : inside;
+            Assert.Equal(expected, t.Bravery, 3);
+            Assert.True(t.Bravery < 100f || t.IsLeader, "no longer a fixed 100");
         }
+    }
+
+    [Fact]
+    public void CrewsAreBraverInsideTheTankAndOrdinaryInfantryOnceOut()
+    {
+        // Core AI Spec, Agreed 30 Nov 2026 (open question 14): "in a tank, yes. out of a tank, no."
+        var b = Platoons();
+        var t = BlueTanks(b).First(x => !x.IsLeader);
+        float onFoot = t.Crew.Average(m => m.Bravery);
+        Assert.True(t.Bravery >= onFoot + b.Data.Rules.CrewRisk.InsideArmour - 0.01f || t.Bravery >= 99.99f);
+        var bravery = t.Crew.ToDictionary(m => m, m => m.Bravery);
+        b.Abandon(t, "test");
+        foreach (var m in t.Crew.Where(m => m.IsActive))
+        {
+            // Out of the tank each man has his own infantry bravery again, nothing from the armour.
+            Assert.Equal(bravery[m], m.Bravery, 3);
+            Assert.True(m.Nerve <= m.Bravery);
+        }
+        Assert.Contains(t.Crew, m => m.IsActive);
     }
 
     [Fact]

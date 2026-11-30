@@ -34,8 +34,9 @@ public sealed partial class Battle
         t.Fuel = MathF.Max(0f, t.Fuel - metres);
         if (had && t.Fuel <= 0f)
         {
-            Note(t, "out of fuel: can't move", LogKind.Key);
+            Note(t, "out of fuel: immobilised, fighting where it stands until fuel is brought up", LogKind.Key);
             StopMoving(t);
+            t.RanDryAt = Time;
         }
     }
 
@@ -70,6 +71,49 @@ public sealed partial class Battle
             best = d;
         }
         return best;
+    }
+
+    /// <summary>A tank out of fuel where it stands (Core AI Spec, Agreed 30 Nov 2026: immobilised, recovered when fuel
+    /// is delivered to it). Still in the fight, on a side that tracks fuel.</summary>
+    internal static bool Stranded(Soldier t) => t.IsTank && t.IsActive && t.Fuel <= 0f;
+
+    /// <summary>Is this tank still waiting for fuel from this depot, with the way to it open?</summary>
+    internal bool StillStranded(Soldier t, Depot d) => Stranded(t) && !d.Lost && !LineCut(d.Position, t.Position, t.Side);
+
+    /// <summary>A tank stranded out of fuel that this depot should send fuel to: the nearest of its side whose nearest
+    /// open depot is this one, and that nobody is already bringing fuel to.</summary>
+    internal Soldier? StrandedTankFor(Depot d, object? by)
+    {
+        if (!Rules.VehicleSupply.Enabled || d.Lost) return null;
+        Soldier? best = null;
+        float bd = float.MaxValue;
+        foreach (var t in _soldiers)
+        {
+            if (t.Side != d.Side || !Stranded(t) || FuelOnTheWay(t, by)) continue;
+            if (DepotFor(t) != d) continue;
+            float dist = Vector2.Distance(t.Position, d.Position);
+            if (dist < bd) { bd = dist; best = t; }
+        }
+        return best;
+    }
+
+    /// <summary>Is somebody (other than <paramref name="by"/>) already loading or carrying fuel to this tank?</summary>
+    private bool FuelOnTheWay(Soldier t, object? by)
+    {
+        foreach (var p in _parties)
+            if (p != by && p.TargetTank == t && p.State is PartyState.Loading or PartyState.Out) return true;
+        return false;
+    }
+
+    /// <summary>Fuel poured into a tank in the field. A stranded tank can move again; it is recovered.</summary>
+    internal void Refuel(Soldier t, float fuel, string from)
+    {
+        if (float.IsPositiveInfinity(t.Fuel) || fuel <= 0f) return;
+        bool wasDry = t.Fuel <= 0f;
+        t.Fuel = MathF.Min(t.Vehicle!.FuelRange, t.Fuel + fuel);
+        if (wasDry) t.Recovered++;
+        Note(t, wasDry ? $"refuelled by {from}: recovered after {Time - t.RanDryAt:0} s stranded ({t.Fuel / 1000f:0} km of fuel)"
+                       : $"topped up by {from} ({t.Fuel / 1000f:0} km of fuel)", LogKind.Key);
     }
 
     /// <summary>At the depot long enough: full of fuel and rounds again.</summary>

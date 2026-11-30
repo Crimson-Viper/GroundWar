@@ -40,6 +40,46 @@ public class VehicleSupplyTests
     }
 
     [Fact]
+    public void AStrandedTankIsSentFuelCansAndRecovered()
+    {
+        // Core AI Spec, Agreed 30 Nov 2026 (open question 15): immobilised, recovered if fuel can be delivered to it.
+        var b = Platoons();
+        b.Rules.Supply.LoadTime = 1f;
+        var t = BlueTank(b);
+        Run(b, 5f);
+        t.Fuel = 0.5f;
+        Run(b, 2f);
+        Assert.True(Battle.Stranded(t));
+        Assert.Contains(b.Log.Entries, e => e.Text.Contains("out of fuel: immobilised"));
+        // At the next supply check a party at the depot loads fuel cans for it, then sets out.
+        Run(b, b.Rules.Supply.CheckInterval * 2 + 2f);
+        var p = b.Parties.First(x => x.TargetTank == t);
+        Assert.Equal(PartyState.Out, p.State);
+        Assert.Equal(p.Group.CountEffective * b.Rules.Supply.FuelPerCarrier, p.Fuel, 1);
+        Assert.Single(b.Parties, x => x.TargetTank == t); // only one party goes
+        // Walk them the rest of the way, then the next check pours the fuel in.
+        foreach (var m in p.Group.Members) m.Position = t.Position + new Vector2(4f, 4f);
+        Run(b, b.Rules.Supply.CheckInterval + 1f);
+        Assert.False(Battle.Stranded(t));
+        Assert.True(t.Fuel > 0f);
+        Assert.Equal(1, t.Recovered);
+        Assert.True(Battle.DriveFactor(t) > 0f, "it can drive again");
+        Assert.Contains(b.Log.Entries, e => e.Text.Contains("refuelled by") && e.Text.Contains("recovered"));
+    }
+
+    [Fact]
+    public void NoFuelIsSentAlongALineTheEnemyStandsAcross()
+    {
+        var b = Platoons();
+        var t = BlueTank(b);
+        var depot = b.Depots.First(d => d.Side == Side.Blue);
+        t.Fuel = 0f;
+        Assert.True(b.StillStranded(t, depot) == !b.LineCut(depot.Position, t.Position, t.Side));
+        t.Fuel = 100f;
+        Assert.False(b.StillStranded(t, depot), "it has fuel again");
+    }
+
+    [Fact]
     public void OutOfRoundsItGoesBackToTheDepotRearmsAndReturns()
     {
         var b = Platoons();

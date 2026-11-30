@@ -68,6 +68,7 @@
   // (docs/systems/crew-nerve.md). Past tolerance the tank backs out of sight, front kept to the threat.
   "crewRisk": {
     "enabled": true,
+    "insideArmour": 12,          // crews are this much braver inside the tank than on foot (spec Q14)
     "leaderNearby": 8, "leaderRadius": 80, // platoon leader's tank this close
     "crewLosses": 30,            // tolerance down by this times the share of the crew hit
     "penetratedDanger": 45, "penetratedTime": 25, // a round came through: fades over 25 s
@@ -104,7 +105,8 @@
     "lowAmmoMinScore": 3,        // what counts as a clear target (a bunch of men, an MG, an anti-tank weapon)
     "fuelMargin": 1.5, "fuelReserve": 3000, // heads back when fuel < 1.5 x the way to the depot + 3 km
     "depotRadius": 20,           // this close to the depot it can fill up
-    "resupplyTime": 120          // seconds to refuel and rearm
+    "resupplyTime": 120,         // seconds to refuel and rearm
+    "refuelTime": 90             // seconds pouring fuel brought out to a stranded tank
   },
   // Tanks and infantry together (docs/systems/vehicle-support.md).
   "vehicleSupport": {
@@ -380,6 +382,7 @@
     "ammoPerCarrier": 4,         // ammunition each carrier brings, in men's full loads
     "storesPerCarrier": 0.5,     // building supplies each carrier brings, in squad loads
     "rationsPerCarrier": 0.5,    // rations each carrier brings, in squad loads
+    "fuelPerCarrier": 5000,      // fuel cans each carrier takes to a tank stranded out of fuel (metres of driving)
     "sendWhenAmmoBelow": 0.6,    // a squad is sent a party when its ammunition falls below this share...
     "sendWhenBelow": 0.5,        // ...or its building supplies or rations below this
     "handOverRadius": 30,        // a party this close (m) to its squad hands over...
