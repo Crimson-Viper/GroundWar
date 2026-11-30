@@ -126,4 +126,28 @@ public class RailBattalionTests
         Assert.All(valley.BattalionOf(Side.Blue)!.Tasks.Values.Where(t => t.Kind == BattalionTaskKind.Attack),
             t => Assert.Equal(0f, t.MarchAllowance));
     }
+
+    /// <summary>On the rail battalion map a tank section's place in its formation can fall in a wood it can't enter;
+    /// it then drives for the section's goal instead of sitting there "can't find a way through" (seed 3: Red B Company's
+    /// tanks reach Dunby) and never runs off towards the enemy's rear (docs/systems/tanks.md).</summary>
+    [Fact]
+    public void TankSectionsReachTheTownAndDoNotRunOff()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 3);
+        b.PlayerHandOver(true);
+        var g = b.Groups.Single(g => g.Name == "Red B Tank Section");
+        float westmost = float.MaxValue, nearest = float.MaxValue;
+        var dunby = b.Towns.Single(t => t.Name == "Dunby").Position;
+        for (int i = 0; i < (int)(2700f / Battle.Dt); i++)
+        {
+            b.Step();
+            foreach (var t in g.Members.Where(m => m.IsTank && m.IsActive))
+            {
+                westmost = MathF.Min(westmost, t.Position.X);
+                nearest = MathF.Min(nearest, Vector2.Distance(t.Position, dunby));
+            }
+        }
+        Assert.True(westmost > 4000f, $"a tank went as far west as {westmost:0}");
+        Assert.True(nearest < 80f, $"the tanks got no nearer Dunby than {nearest:0} m");
+    }
 }

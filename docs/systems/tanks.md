@@ -93,7 +93,14 @@ gunner, or its commander's eyes, is a weaker tank, and crews running from a burn
 ## The platoon (`TankBrain.ThinkPlatoon`)
 A vehicle group with two or more tanks is a platoon. Every 2 s its leader (the first tank; if it's lost, the next
 tank commander takes over) decides where each tank should be (`Soldier.PlatoonGoal`):
-- **Travelling** with no enemy known: a **wedge** behind the leader, 30 m between tanks.
+- **Travelling** with no enemy known: a **wedge** behind the leader, 30 m between tanks, heading for the goal. That
+  includes a **hold position** more than 60 m away: the platoon drives towards it and only turns its line to face the
+  enemy once it is there. (Until 30 November 2026 a platoon on its way to a hold position headed the way it faced,
+  towards the enemy: on the 8 km rail battalion map tank sections told to hold at a town drove straight past it and
+  on for kilometres into the enemy's rear, cutting his supply lines. See [The rail battalion battle](rail-battalion.md).)
+- A tank whose place in the wedge falls somewhere it can't get to (a wood, a walled yard) **drives for the platoon's
+  goal itself** (by road or round the obstacle) instead of sitting there with "Can't find a way through". Before,
+  the place, always 60 m ahead of the platoon, stayed in the wood and the tanks sat 350 m short of their town for good.
 - **Enemy known**: **bounding overwatch**. Half the platoon (the leader's half first) drives a 45 m bound while the
   other half halts and watches over it (`Soldier.Overwatch`), then they swap. A bound that takes over 40 s is
   given up and the halves swap anyway.
@@ -182,6 +189,9 @@ man lost makes the tank worse (loader, gunner, driver, commander); with three me
 the rest bail out, shaken, under a new leader; AP gets through a front that HE can't; attached tanks get a part in
 the company's attack plan; tanks that arrive after the plan is made are fitted into it; the platoon bounds half at a
 time with the rest on overwatch; a stuck tank with enemy infantry close (and none of its own) may be abandoned.
+
+`RailBattalionTests.TankSectionsReachTheTownAndDoNotRunOff`: on the rail battalion map (seed 3) Red B Company's tank
+section reaches Dunby and never goes west of x = 4,000 (before the fix it ended up at x = 222, in Blue's base).
 
 ## Not done yet
 - Escorting infantry riding on the tanks, and infantry tank hunting (grenade bundles, satchel charges, mines).
