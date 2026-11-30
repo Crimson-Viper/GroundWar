@@ -58,16 +58,16 @@ What a believable four hours looks like, and how to see each in the timeline:
 
 | When | What should happen | Look for |
 |---|---|---|
-| 0:00–1:00 | Every squad digs in; its holes get deeper | `holes N (M deep)` rises; deep at about 1:00 |
+| 0:00–2:00 | Every squad digs in; its holes get deeper. Men work in shifts, resting when tired | `holes N (M deep)` rises; deep at about 2:00 |
 | 0:20–0:45 | The low-fuel tanks drive back to their dump, fill up and come back | "low on fuel, going back ...", "filled up and rearmed" |
-| 1:00–1:30 | Squads dug in deep lay a wire belt, then join neighbouring holes with trenches | "starts laying wire", "has finished its wire", trench metres rise |
+| 2:00–3:00 | Squads dug in deep lay a wire belt, then join neighbouring holes with trenches | "starts laying wire", "has finished its wire", trench metres rise |
 | from about 1:05 | Carrying parties walk building supplies and rations out to the squads using them; the further out, the longer the trip (about 15 minutes each way to the line) | party lines, "hands over ... stores and rations" |
 | all along | Building supplies run down where squads keep up holes and works, and come back up when a party arrives; no squad that is supplied runs dry for long | `stores N%` |
 | 1:30–1:45 | The Raiders reach the copse: the Outpost's supply line is cut | "Outpost is cut off from supply" |
 | after that | The Outpost either falls back or breaks under fire from behind (a squad with the enemy at its back), or, if left alone for ten minutes, makes for friendly lines | "the enemy is behind us", "is breaking", or "has been cut off for 10 min: making for friendly lines" |
 | once it is gone | Its empty holes lose their depth and cave in; its wire falls apart over two hours | `holes caved in`, its `wire N%` falling |
 | 3:00 | Red's company is given the attack. Its commander may judge it too costly and refuse (that is his right), or go in | "Capt. Brandt plans ..." or "the attack has stalled" |
-| if it goes in | Attackers reach the wire, cut gaps and go through under fire; the wired, dug-in line holds | "has cut a way through the enemy's wire", `wire gaps` |
+| if it goes in | Attackers reach the wire, cut gaps and go through under fire; the wired, dug-in line holds. The attackers are not worn out before they start (men rest between shifts) | "has cut a way through the enemy's wire", `wire gaps` |
 | 4:00 | Time up: Blue held on. Few men hit overall (a quiet front, one failed attack) | `Result:` and `men hit` |
 
 These are working expectations, not pass marks. Like the realism report, the drill shows where we are.
@@ -129,6 +129,11 @@ updated with each one.
    and nothing stops him once he is dug in deep: he goes straight on to wire and trenches. After three hours of works
    every man of Red's company was at tiredness 100, and in several seeds the attack stopped "the men are spent" a few
    minutes after it started, without a shot fired.
+   **Fixed:** men work in shifts. A man in a hole stops deepening it or working on the works at tiredness 50 and
+   rests until he is down to 25 ([Tiredness: working in shifts](tiredness.md)). No attack stops "spent" now, and Red's
+   attack reaches the wire and cuts gaps in 6 of 8 seeds (was 4). Holes take about two hours by the clock to get deep,
+   so there is less wire and trench at the end (6 to 8 belts and 18 to 96 m of trench, against 9 belts and 230 to
+   330 m), and the 1:00 to 1:30 rows of the expected outcomes now happen at about 2:00 to 2:30.
 3. **Trench upkeep grows out of all proportion.** Each finished trench adds a quarter to a squad's upkeep of building
    supplies, but a squad of ten joins its holes with 10 to 17 short trenches of 2 to 5 m. That made a full load last
    half an hour instead of two hours: squads ran out between carrying-party trips again and again, and their deep

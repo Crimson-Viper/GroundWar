@@ -27,7 +27,8 @@ The front is never drawn. Nobody plans a trench line: works grow wherever squads
 - its nerve is steady;
 - it has building supplies (a side with no supply system never runs short);
 - at least half its fit men are in fully deep holes (`startWhenDeep`). Holes take an hour of work to get deep (see
-  [Positions](positions.md)), so works start after that.
+  [Positions](positions.md)), about two hours by the clock as men work in shifts ([Tiredness](tiredness.md)), so works
+  start after that.
 
 It does one job at a time.
 

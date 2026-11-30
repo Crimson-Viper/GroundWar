@@ -144,6 +144,9 @@ public sealed class SoldierBrain
             var hole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole ? s.Cover.Hole : null;
             bool inHole = s.InCover && s.Cover!.Kind == CoverKind.Foxhole && hole is not { CavedIn: true };
             if (!inHole) Consider(Option.Dig, 40f, SoldierAction.Dig);
+            // In a hole already, he works in shifts: worn out by the spade, he rests until he has his breath back
+            // (docs/systems/tiredness.md, "Working in shifts"). A man with no hole digs one whatever.
+            else if (s.RestingFromWork) { }
             else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth < 1f && (s.Group == null || _b.HasStores(s.Group))) Consider(Option.Dig, 36f, SoldierAction.Dig);
             // Dug in deep: help with the squad's wire and trenches (docs/systems/trenches-and-wire.md).
             else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth >= 1f && _b.HasWorks(s.Group)) Consider(Option.Dig, 34f, SoldierAction.Dig);

@@ -815,6 +815,10 @@ public sealed class FatigueRules
     /// <summary>Running in at the enemy in a close assault.</summary>
     public float AssaultPerSecond { get; set; } = 0.22f;
     public float DigPerSecond { get; set; } = 0.03f;
+    /// <summary>Working in shifts: a man in a hole stops deepening it or working on the squad's works at this fatigue,
+    /// and starts again once rested down to <see cref="WorkBackBelow"/>. 0 turns it off (he digs until he drops).</summary>
+    public float WorkRestAbove { get; set; } = 50f;
+    public float WorkBackBelow { get; set; } = 25f;
     /// <summary>Added to every fit man of a squad when it takes its objective: taking ground tires men more.</summary>
     public float TakingGround { get; set; } = 12f;
     /// <summary>Rest: standing still, nobody shooting at him.</summary>

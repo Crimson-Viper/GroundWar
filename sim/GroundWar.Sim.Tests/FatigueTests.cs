@@ -97,4 +97,36 @@ public class FatigueTests
         Assert.Equal(GroupOrder.Hold, g.Order);
         Assert.True(g.AttackFailed);
     }
+
+    [Fact]
+    public void MenWorkInShiftsRestingWhenTheSpadeHasWornThemOut()
+    {
+        // The long hold: quiet ground, every man digging in (docs/systems/tiredness.md, "Working in shifts").
+        var b = Load("long_hold");
+        Run(b, 300f);
+        var man = b.Groups.First(g => g.Name == "1st Squad").Members
+            .First(m => m.InCover && m.Cover!.Hole is { Depth: < 1f } && m.Action == SoldierAction.Dig);
+        man.Fatigue = 55f;
+        Run(b, 30f);
+        Assert.True(man.RestingFromWork);
+        Assert.NotEqual(SoldierAction.Dig, man.Action);
+        Assert.True(man.Fatigue < 55f, "he gets his breath back");
+        man.Fatigue = 35f; // rested a little, not enough
+        Run(b, 10f);
+        Assert.NotEqual(SoldierAction.Dig, man.Action);
+        man.Fatigue = 24f; // rested
+        Run(b, 20f);
+        Assert.False(man.RestingFromWork);
+        Assert.Equal(SoldierAction.Dig, man.Action);
+
+        // Turned off, he digs on however tired he is.
+        var off = Load("long_hold");
+        off.Rules.Fatigue.WorkRestAbove = 0f;
+        Run(off, 300f);
+        var tired = off.Groups.First(g => g.Name == "1st Squad").Members
+            .First(m => m.InCover && m.Cover!.Hole is { Depth: < 1f } && m.Action == SoldierAction.Dig);
+        tired.Fatigue = 90f;
+        Run(off, 30f);
+        Assert.Equal(SoldierAction.Dig, tired.Action);
+    }
 }

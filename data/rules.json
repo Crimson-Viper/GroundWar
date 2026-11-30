@@ -344,6 +344,7 @@
     "walkPerSecond": 0.012, "runPerSecond": 0.10, "crawlPerSecond": 0.06, "assaultPerSecond": 0.22, "digPerSecond": 0.03,
     "takingGround": 12,          // every fit man of a squad that takes its objective
     "restPerSecond": 0.025,      // standing still with nobody shooting at him
+    "workRestAbove": 50, "workBackBelow": 25, // working in shifts: a man in a hole stops deepening it / working on works at 50, starts again at 25 (0: never rests)
     "slowdown": 0.0, "accuracyLoss": 0.2, "toleranceLoss": 12, // effects at 100 fatigue (grow with the square of it); slowdown is on running only
     "marchSlowdown": 0.25,       // at 100 fatigue a man walks this much slower (marching; not running or crawling)
     "spentAt": 65                // a squad this tired on average stops its attack where it is
