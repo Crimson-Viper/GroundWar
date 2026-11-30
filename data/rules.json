@@ -95,6 +95,16 @@
     "searchRadius": 30, "overwatchRadius": 12, // how far a halted tank looks for a hull-down spot
     "lookInterval": 8            // seconds between looks
   },
+  // Vehicle fuel and main-gun rounds (docs/systems/vehicle-supply.md). Fuel is used only on a side with a depot.
+  "vehicleSupply": {
+    "enabled": true,
+    "idleBurn": 0.3,             // metres of driving an idling engine burns each second
+    "lowAmmoShare": 0.25,        // under a quarter of its HE: only clear targets
+    "lowAmmoMinScore": 3,        // what counts as a clear target (a bunch of men, an MG, an anti-tank weapon)
+    "fuelMargin": 1.5, "fuelReserve": 3000, // heads back when fuel < 1.5 x the way to the depot + 3 km
+    "depotRadius": 20,           // this close to the depot it can fill up
+    "resupplyTime": 120          // seconds to refuel and rearm
+  },
   // Hearing: gunfire and movement give a rough position (docs/systems/hearing-and-holding-fire.md).
   "hearing": {
     "rifleRange": 500, "machineGunRange": 800, "heavyRange": 900, // how far a squad hears each

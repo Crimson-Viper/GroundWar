@@ -42,6 +42,7 @@ public sealed partial class Battle
         _soldiers.Add(s);
         group.Members.Add(s);
         AddCrew(s, v);
+        s.Fuel = v.FuelRange; // made infinite again at the start if its side has no depot (vehicle-supply.md)
         // The crew's nerve is the tank's (crew-nerve.md): the average bravery of the men inside.
         if (s.Crew.Count > 0 && Rules.CrewRisk.Enabled)
         {
@@ -75,6 +76,7 @@ public sealed partial class Battle
     private void MoveTank(Soldier t)
     {
         var v = t.Vehicle!;
+        BurnFuel(t, Rules.VehicleSupply.IdleBurn * Dt); // the engine runs whether it moves or not
         if (t.Path == null || t.MoveMode == MoveMode.None) return;
         if (t.Immobilised || Time < t.HaltUntil) return;
         var target = t.Path[t.PathIndex];
@@ -98,6 +100,7 @@ public sealed partial class Battle
                       * (t.Reversing ? Rules.CrewRisk.ReverseSpeed : 1f);
         float step = MathF.Min(speed * Dt, dist);
         t.Position += want * step;
+        BurnFuel(t, step);
     }
 
     internal static Vector2 TurnTowards(Vector2 from, Vector2 to, float maxDegrees)

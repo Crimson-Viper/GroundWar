@@ -55,7 +55,9 @@ public sealed partial class TankBrain
 
         if (t.Immobilised || Battle.DriveFactor(t) <= 0f)
         {
-            g.Status = t.Immobilised ? "Immobilised: fighting where it stands" : "Nobody left to drive it: fighting where it stands";
+            g.Status = t.Immobilised ? "Immobilised: fighting where it stands"
+                : t.Fuel <= 0f ? "Out of fuel: fighting where it stands"
+                : "Nobody left to drive it: fighting where it stands";
             _b.MaybeAbandonStuck(t, nearestInfantry, support);
             if (!t.IsActive) return;
         }
@@ -63,6 +65,10 @@ public sealed partial class TankBrain
         {
             // Staying alive beats the order (crew-nerve.md); the order is still there when they steady.
             BackOff(t);
+        }
+        else if (Resupply(t))
+        {
+            // Going back to the depot to fill up and rearm (vehicle-supply.md); the order waits.
         }
         else if (tooClose && g.Order != GroupOrder.Hold)
         {
@@ -138,6 +144,7 @@ public sealed partial class TankBrain
     private void PickGunTarget(Soldier t)
     {
         var gun = t.MainGun!;
+        bool lowRounds = _b.LowOnRounds(t);
         Soldier? best = null;
         float bestScore = 0f;
         foreach (var e in t.VisibleEnemies)
@@ -152,6 +159,8 @@ public sealed partial class TankBrain
                 int bunch = 0;
                 foreach (var o in _b.Hash.Near(e.Side, e.Position, gun.BlastRadius)) if (o.IsActive) bunch++;
                 score = bunch * (e.Weapon.CanHurtArmour ? 4f : e.Weapon.IsMachineGun ? 2f : 1f) * (e.MoraleState == MoraleState.Broken ? 0.3f : 1f);
+                // Low on rounds: save them for clear targets (vehicle-supply.md).
+                if (lowRounds && score < _b.Rules.VehicleSupply.LowAmmoMinScore) continue;
             }
             score *= 1f + 50f / MathF.Max(d, 20f);
             if (e == t.GunTarget) score *= 1.3f;
@@ -164,7 +173,7 @@ public sealed partial class TankBrain
         }
         t.GunTarget = best;
         t.GunAim = null;
-        if (best == null && t.Group.Order is GroupOrder.Suppress or GroupOrder.Attack)
+        if (best == null && !lowRounds && t.Group.Order is GroupOrder.Suppress or GroupOrder.Attack)
         {
             // Nobody in sight: shell where the enemy was last seen near the objective.
             Contact? c = null;
