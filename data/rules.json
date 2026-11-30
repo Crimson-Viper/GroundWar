@@ -442,6 +442,9 @@
     "cropsProneViewRange": 12,   // a man flat in the wheat sees no further than this
     "highGroundBonus": 0.15,     // per metre: how much a commander likes higher ground for covering fire and defence
     "roadSpeedFactor": 1.4, "trackSpeedFactor": 1.15,  // marching along a road / track vs open grass (men and commander routes)
+    "vehicleRoadSpeedFactor": 2.0, "vehicleTrackSpeedFactor": 1.4, // a vehicle driving along a road / track vs open grass
+    "vehicleRoadsBeyond": 600,                         // drives this long (m) go by road when it is quicker
+    "vehicleRoadReach": 1500,                          // how far from start and goal a vehicle looks for a road to join (m)
     "roadWidth": 6, "trackWidth": 4                    // a man within half this of the line is on it
   }
 }

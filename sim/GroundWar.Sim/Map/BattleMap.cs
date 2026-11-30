@@ -94,13 +94,15 @@ public sealed class BattleMap
             AddToBuckets(_craterBuckets, c, c.Center.X - c.Radius, c.Center.Y - c.Radius, c.Center.X + c.Radius, c.Center.Y + c.Radius);
         // Roads and tracks: a man walking along one goes faster (see SpeedFactor).
         _roadBuckets = NewBuckets<RoadPiece>();
+        _hasRoads = def.Roads.Count > 0;
         foreach (var r in def.Roads)
         {
             bool road = r.Kind != "track";
             float half = (road ? _tr.RoadWidth : _tr.TrackWidth) * 0.5f;
             for (int i = 0; i + 1 < r.Points.Count; i++)
             {
-                var piece = new RoadPiece(V(r.Points[i]), V(r.Points[i + 1]), half, road ? _tr.RoadSpeedFactor : _tr.TrackSpeedFactor);
+                var piece = new RoadPiece(V(r.Points[i]), V(r.Points[i + 1]), half, road ? _tr.RoadSpeedFactor : _tr.TrackSpeedFactor,
+                    road ? _tr.VehicleRoadSpeedFactor : _tr.VehicleTrackSpeedFactor);
                 AddToBuckets(_roadBuckets, piece, MathF.Min(piece.A.X, piece.B.X) - half, MathF.Min(piece.A.Y, piece.B.Y) - half,
                     MathF.Max(piece.A.X, piece.B.X) + half, MathF.Max(piece.A.Y, piece.B.Y) + half);
             }
@@ -303,10 +305,15 @@ public sealed class BattleMap
 
     /// <summary>How fast a man gets over this bit of ground heading this way (1 = open level going):
     /// slower pushing through a hedge, among trees, in crops and uphill.</summary>
-    public float SpeedFactor(Vector2 pos, Vector2 dir)
+    public float SpeedFactor(Vector2 pos, Vector2 dir) => Speed(pos, dir, RoadFactor(pos));
+
+    /// <summary>As <see cref="SpeedFactor"/>, for a vehicle: off the road the same, but a road or track speeds a
+    /// vehicle up more than a man (docs/systems/roads-for-vehicles.md).</summary>
+    public float VehicleSpeedFactor(Vector2 pos, Vector2 dir) => Speed(pos, dir, RoadFactor(pos, vehicle: true));
+
+    private float Speed(Vector2 pos, Vector2 dir, float road)
     {
         float f = 1f;
-        float road = RoadFactor(pos);
         if (road > 1f) f = road; // a road through a wood or a field is clear going
         else
         {
@@ -320,17 +327,21 @@ public sealed class BattleMap
         return f;
     }
 
-    private readonly record struct RoadPiece(Vector2 A, Vector2 B, float HalfWidth, float Speed);
+    private readonly record struct RoadPiece(Vector2 A, Vector2 B, float HalfWidth, float Speed, float VehicleSpeed);
     private SparseBuckets<RoadPiece> _roadBuckets = null!;
+    private bool _hasRoads;
 
-    /// <summary>On a road or track: how much faster a man goes along it (1 = not on one).</summary>
-    public float RoadFactor(Vector2 pos)
+    /// <summary>On a road or track: how much faster a man (or a vehicle) goes along it (1 = not on one).</summary>
+    public float RoadFactor(Vector2 pos, bool vehicle = false)
     {
         var rb = BucketAt(_roadBuckets, pos);
         if (rb == null) return 1f;
         float best = 1f;
         foreach (var r in rb)
-            if (r.Speed > best && Geo.PointSegmentDistSq(pos, r.A, r.B, out _) <= r.HalfWidth * r.HalfWidth) best = r.Speed;
+        {
+            float speed = vehicle ? r.VehicleSpeed : r.Speed;
+            if (speed > best && Geo.PointSegmentDistSq(pos, r.A, r.B, out _) <= r.HalfWidth * r.HalfWidth) best = speed;
+        }
         return best;
     }
 
@@ -357,10 +368,16 @@ public sealed class BattleMap
             int k = (int)(Terrain.CellSize / NavGrid.CellSize);
             for (int y = 0; y < Terrain.Height; y++)
             for (int x = 0; x < Terrain.Width; x++)
-                if (Terrain.KindAtCell(x, y) == GroundKind.Woods) nav.BlockRect(x * k, y * k, x * k + k - 1, y * k + k - 1);
+                if (Terrain.KindAtCell(x, y) == GroundKind.Woods && !OnRoadCell(x, y))
+                    nav.BlockRect(x * k, y * k, x * k + k - 1, y * k + k - 1);
         }
         return nav;
     }
+
+    /// <summary>A road or track through a wood is a way through it for a tank or truck (docs/systems/roads-for-vehicles.md):
+    /// is the middle of this 4 m terrain square on one?</summary>
+    private bool OnRoadCell(int x, int y) =>
+        _hasRoads && RoadFactor(new Vector2((x + 0.5f) * Terrain.CellSize, (y + 0.5f) * Terrain.CellSize)) > 1f;
 
     /// <summary>A soldier has finished digging a foxhole here: a small hole that protects all round,
     /// better than a shell crater. Returns its cover point.</summary>

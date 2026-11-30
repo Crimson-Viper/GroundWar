@@ -74,4 +74,5 @@ Code:
 - The march route isn't redone if the enemy turns up on it. The squad level still steers each leg round enemy it
   knows about.
 - No repo map has roads yet, so the road speed is only seen in the tests and on generated maps.
-- Vehicles don't get march routes yet. Tanks keep to their own movement.
+- Vehicles don't get march routes from their commander; they plan long drives along the roads themselves (see
+  [Roads for vehicles](roads-for-vehicles.md)).
