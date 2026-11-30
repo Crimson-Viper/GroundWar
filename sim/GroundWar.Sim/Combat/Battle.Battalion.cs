@@ -27,7 +27,8 @@ public sealed partial class Battle
 
     private void SetUpBattalions()
     {
-        foreach (var kd in Scenario.KeyPoints)
+        // A scenario with no key points of its own fights over the map's towns (rail-hubs-and-towns.md).
+        foreach (var kd in Scenario.KeyPoints.Count > 0 ? Scenario.KeyPoints : TownKeyPoints())
             _keyPoints.Add(new KeyPoint { Id = _keyPoints.Count, Name = kd.Name, Position = BattleMap.V(kd.Position), Radius = kd.Radius });
         foreach (var sideDef in Scenario.Sides)
         {

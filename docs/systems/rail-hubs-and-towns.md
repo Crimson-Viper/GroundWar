@@ -1,0 +1,118 @@
+# Main bases, towns and roads
+
+## What it is
+Jimmy's decision (30 November 2026, in the Logistics and Fortification design doc): **each side has one main base,
+and it is a rail hub.** Everything comes into the battlefield through it (supplies, fuel, reinforcements, vehicles)
+and everything that leaves the battlefield leaves through it. **The map between the two bases has towns joined by
+roads.**
+
+What is built so far:
+
+- **Map data.** A map can list `towns` (named places), `railways` (lines) and `bases` (each side's main base). The
+  houses and streets of a town are ordinary walls and roads.
+- **The rail hub is the top of the supply chain.** A side whose map gives it a main base gets a depot at the base,
+  the **railhead** (`Depot.IsRailHub`), instead of the old dump at its HQ. It has carrying parties like any depot.
+  Forward depots a scenario lists are kept beside it.
+- **Towns are the places to fight over.** A battalion scenario that lists no key points of its own has its
+  battalion commanders fight over the map's towns.
+- **Battle maps of any size, up to 20 km**, can be made with towns, a joined-up road net, both bases and their
+  railways (`TestMapGenerator.Generate(size, seed, withBases: true)`, or the runner's `--write-map`), and drawn
+  top-down with `tools/render_map.py`.
+
+![A generated 20 km battle map](../screenshots/rail-country-20km.png)
+
+*A generated 20 x 20 km battle map (seed 1): Blue's main base on the west edge, Red's on the east, each with its
+railway in from its own edge (black line with sleepers), 48 named towns (red circles) and the roads joining them
+(white). Woods are dark green, fields yellow, the thin black lines are hedges, and the two long straight lines are
+barriers (an embankment and a canal) crossed only at gaps.*
+
+## Why
+Supply until now came out of thin air at a depot beside the HQ. On a R.U.S.E.-sized map that is not enough: the
+question of where supplies come from, how far they have to travel and along which roads is a big part of the
+battle. A rail hub gives each side one place where everything starts, at its own rear. Everything else (forward
+depots, trucks, carrying parties) is about getting things from there to the front, and the enemy can fight over
+any step of it. Roads make that travel fast for vehicles, which ties supply to the road net and the towns that sit
+on it, and so gives the battle its natural places to fight over, without anyone drawing a front.
+
+## How it works
+
+**Map data** (`sim/GroundWar.Sim/Data/MapDef.cs`):
+
+```json
+"towns":    [ { "name": "Dunstead", "position": [4419.7, 15280.6], "radius": 150 } ],
+"railways": [ { "points": [[0, 8165.7], [150, 8178.6], [300, 8183.9], [450, 8187.9], [600, 8191.4]] } ],
+"bases":    [ { "side": "Blue", "name": "Blue main base", "position": [600, 8191.4], "radius": 120 } ]
+```
+
+A side has at most one base (a second is an error). A base for a side that isn't in the scenario is ignored.
+
+**In the battle** (`sim/GroundWar.Sim/Combat/Battle.RailHubs.cs`): `SetUpRailHubs` reads the towns and bases
+before supply is set up. `Battle.Hub(side)` is the side's `RailHub` (or null), `Battle.Towns` the towns.
+
+**Supply** (`Battle.SetUpSupply`, see [Supply](supply.md)): each side gets its listed depots, then the railhead if it
+has a base. Only a side with no base and no listed depots gets a dump at its HQ, as before. The railhead never runs
+dry (no depot does yet). It is taken like any depot, when enemy fighting men stand on it and none of its own side
+do, and then `RailHub.Lost` is true and it supplies nobody.
+
+**Key points** (`Battle.SetUpBattalions`): if the scenario lists none, each town becomes one, named after the town,
+at its middle, with a radius of the town's own radius but at most 60 m (the middle of a town is what is held, not
+its whole spread).
+
+**The HQ and the base.** The battalion HQ is meant to start inside the main base (design doc default). Nothing
+forces it: a scenario places its HQ, so put it in the base. Winning is still destroying the enemy HQ; losing the
+rail hub does not lose the battle on its own.
+
+**Generated battle maps** (`sim/GroundWar.Sim/Map/Bake/TestMapGenerator.cs`, `withBases: true`). On top of the usual
+made-up country (hills, woods, fields, hedges, villages of walled houses joined by roads to their two nearest
+neighbours, barriers with gaps):
+1. Each village becomes a named town (made-up names from two halves, no repeats).
+2. The road net is joined up: villages' roads only reach their neighbours and leave islands, so the nearest towns
+   of two islands are joined by a road until every town is on one net.
+3. Each side's base is 600 m in from its own edge (Blue west, Red east), somewhere in the middle third of the
+   height, with a railway curving in from the edge, three big sheds, and a road to each of its two nearest towns.
+
+These use their own random numbers and are made before the houses (which keep off them), so everything else is
+placed as it would be without them. Without `withBases` the map is exactly what it always was: the route tests
+and the huge-map benchmark are measured on those.
+
+## How to tune
+- A map file: `towns`, `railways`, `bases` as above. `radius` on a base is how far the base reaches (for drawing);
+  on a town, how far the built-up area reaches.
+- Supply numbers (reach, carrying parties) are in `"supply"` in `data/rules.json` and apply to the railhead as to
+  any depot. Note `maxReach` (4 km): on a big map the railhead can't supply squads further out than that; they need
+  a forward depot.
+
+## How to test
+`dotnet test sim/GroundWar.Sim.Tests --filter RailHubTests`:
+- a side with a main base is supplied from its railhead, not an HQ dump, and a side without one keeps its HQ dump;
+- forward depots a scenario lists are kept beside the railhead;
+- a taken railhead means the hub is lost;
+- a side can't have two main bases;
+- a battalion with no key points of its own fights over the towns, and a scenario's own key points win;
+- maps without bases are unchanged (no repo map has any yet);
+- a generated battle map has two bases near their own edges, railways in from each edge, uniquely named towns, one
+  road net joining every town and both bases, and a commander route from base to base that runs mostly on roads.
+
+To look at a map:
+```
+dotnet run -c Release --project sim/GroundWar.Runner -- --write-map 20000 rail_country.json --seed 1
+python3 tools/render_map.py rail_country.json rail_country.png --px 2400            # whole map
+python3 tools/render_map.py rail_country.json base.png --crop 0,7200,2000,9200      # 2 km round Blue's base
+```
+
+## Results
+Nothing changes in today's battles: no repo map has bases or towns, so no scenario has a railhead.
+- Realism suite (100 battles each): 51 of 60, the same battles.
+- 1,000-a-side stress test: 11x real time, the same battle.
+
+## Not done yet
+- **Trains.** Reinforcements, vehicles and fuel arriving at the hub on a timetable, and units, wounded and wrecks
+  leaving from it, are the next step.
+- **Vehicles on roads.** Vehicles get the same 1.4x road speed as men; a faster vehicle road speed and road routes
+  for long drives (for the trucks) are the step after.
+- **Forward depots fed from the hub.** Depots never run dry, so nothing is carried from the railhead to them yet;
+  that needs depot stock and trucks.
+- **In the game.** Roads, railways, towns and bases are not drawn in the Godot view yet (towns show as key points
+  when they are used as such); `tools/render_map.py` draws them top-down.
+- **Open questions** in the Logistics and Fortification design doc: moving the HQ forward out of the base, whether
+  losing the hub should lose the battle, trains seen on the map, cutting the railway, using a taken hub.
