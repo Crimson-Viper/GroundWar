@@ -60,7 +60,7 @@ where the enemy really is: a truck can drive into an ambush nobody had spotted.
 | Step | Time | Setting |
 |---|---|---|
 | Loading at the depot | 4 minutes | `loadTime` |
-| Driving out | on the vehicle grid at 9 m/s, faster on roads | `speed` in vehicles.json |
+| Driving out | at 9 m/s, twice that on a road; a drive of 600 m or more goes along the road net when that is quicker ([Roads for vehicles](roads-for-vehicles.md)) | `speed` in vehicles.json |
 | Stops within 40 m of the squad (its middle) or the tank, and unloads | 2 minutes | `dropRadius`, `unloadTime` |
 | Drives back and parks; whatever is left goes back into the depot | | |
 
@@ -91,8 +91,11 @@ Measured with the runner on the finished build, against main just before it:
   maps is big enough for a truck, so this checks that nothing else moved.
 - **Long-hold drill** (3 km, 4 hours, seeds 1-8): Blue 3, Red 3, draws 2 (main: Blue 3 of 8). The truck runs out to
   the line squads 1.1 km away all through the hold, and the tanks it reaches are recovered on the spot.
-- **Battalion valley** and **stress field** (1,000 a side): no change worth noting; the stress field still runs at
-  9x real time.
+- **Battalion valley** (1 km, seeds 11-40): Blue 15, Red 15 (main: Blue 9, Red 21). Only a few truck trips happen
+  in an hour's battle there (one delivery tops up five of Blue's squads at once late in a long fight), and battalion
+  results swing a lot with the seed (seeds 1-10 went the other way, Blue 6 on main and 3 with trucks), so read this as
+  "no harm done" more than as trucks winning battles.
+- **Stress field** (1,000 a side): still 9x real time.
 - **Tests**: all 308 pass.
 
 ## How to test it
@@ -106,8 +109,6 @@ To watch one: the long-hold drill (`scenarios/long_hold.json`, last in the game'
 its line. Fast-forward (key 7) to about 1:00 and the trucks start running supplies out to the line.
 
 ## Not done yet
-- **Driving on roads on purpose.** Trucks take the quickest way on the vehicle grid; roads are faster to drive on,
-  but there is no road-following route yet (the rail hub and roads work will add one).
 - **Convoys, escorts and trucks bringing men forward.** One truck, one job; no troops ride in it.
 - **The driver as a man.** The driver isn't modelled: a wrecked truck has no driver to bail out.
 - **Depot stock.** A depot never runs dry, and nothing brings supplies to it from the rear yet (that will be the rail
