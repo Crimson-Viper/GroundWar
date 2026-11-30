@@ -377,6 +377,9 @@
     "handOverRadius": 30,        // a party this close (m) to its squad hands over...
     "dropRadius": 120,           // ...to it, then to other squads this close to the drop
     "handOverTime": 60,          // seconds handing over before it walks back
+    "headHomeAfter": 600,        // a squad holding ground cut off this long (s) makes for friendly lines (0: never)...
+    "headHomeNotWithin": 60,     // ...but not while it has just seen enemy this close (m)
+    "homeBehind": 30,            // it makes for a spot this far behind the nearest squad of its side still supplied
     "storesLastFor": 7200,       // seconds a full load of building supplies lasts a squad keeping its holes up
     "rationsLastFor": 14400,     // seconds a squad's full rations last with none coming in
     "unsuppliedDecayTime": 7200, // a manned hole of a squad out of building supplies wears back to a scrape over this long

@@ -104,6 +104,10 @@ public sealed class Group
     public int TrenchesDug { get; set; }
     /// <summary>Supply is reaching it: a depot in reach and no enemy across the line to it.</summary>
     public bool Supplied { get; set; } = true;
+    /// <summary>When its supply was cut (-1 while supplied).</summary>
+    public float CutSince { get; set; } = -1f;
+    /// <summary>Cut off too long, it has left its post and is making for friendly lines.</summary>
+    public bool HeadingHome { get; set; }
     /// <summary>The depot supplying it (the nearest with an open line), or null.</summary>
     public Depot? SupplyDepot { get; set; }
     /// <summary>Why it is or isn't supplied, in plain words, for the details panel.</summary>

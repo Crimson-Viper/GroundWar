@@ -102,6 +102,7 @@ public sealed partial class Battle
         g.SupplyNote = best != null ? $"from {best.Name}, {bestD:0} m" : anyInReach ? "cut off: enemy across the line to the depot" : "no depot in reach";
         if (was && !g.Supplied) Note(g, $"{g.Name} is cut off from supply ({g.SupplyNote})");
         else if (!was && g.Supplied) Note(g, $"{g.Name} has supply again ({g.SupplyNote})");
+        MaybeHeadHome(g);
 
         // Use: building supplies only while keeping holes up, rations all the time.
         float works = Rules.Works.Enabled ? WorksUpkeep(g) : 0f;

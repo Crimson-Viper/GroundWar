@@ -82,6 +82,22 @@ So **the further from the depot, the longer a squad waits**, and a depot with ma
 all of them: two parties of six can only be in two places at once. Losing carriers on the way thins the supply
 further.
 
+**Cut-off squads head home** (`Battle.MaybeHeadHome`, `sim/GroundWar.Sim/Combat/Battle.HeadingHome.cs`). The spec
+says squads cut off from their side try to get back to friendly lines. After each supply check, a squad that is
+cut off (a depot in reach, but enemy across every line to it) starts a clock. Once it has been cut off for ten minutes
+without a break (`headHomeAfter`), its sergeant gives up the post and makes for friendly lines, if:
+- it is holding ground (a squad on the attack carries on; its company commander decides about that);
+- it is a squad of men that hasn't broken or started to waver (one that has is already running its own way);
+- it hasn't seen enemy within 60 m in the last ten seconds (`headHomeNotWithin`): getting up and leaving under the
+  enemy's nose is worse than staying put.
+
+**Friendly lines** are never drawn. Home is simply 30 m behind the nearest squad of its side that still has supply
+(`homeBehind`), or its nearest depot if none has. It goes there on a move order by the squad routes, which keep out
+of the enemy's sight where they can. It tells its commander ("cut off, making our way back to our lines"), and the log
+says so. When it gets there the sergeant settles it, and once it has supply again it is an ordinary squad, free to be
+given a new post. Ten minutes means a patrol slipping across the line for a moment doesn't empty a position, but a
+squad really surrounded doesn't sit until it starves.
+
 **Upkeep** (`Battle.UpdatePositions`, see [Positions](positions.md)). A foxhole someone is in is kept up as long as his
 squad has building supplies. Once his squad has none:
 - he can't deepen his hole any more (the dig option is not offered, and work stops);
@@ -96,7 +112,7 @@ An empty hole decays as before, supplied or not. Wire belts and trenches add to 
 (`hungryBelow`), falling in a straight line to 0.5 (`starvedReadiness`) when they are gone. A hungry company is
 refused for attacks by its own commander and by battalion, as a tired or shaken one is.
 
-**In the game**, the details panel (I) for a selected man shows his squad's supply: "Supply: CUT OFF stores 40%,
+**In the game**, the details panel (I) for a selected man shows his squad's supply: "Supply: CUT OFF HEADING HOME stores 40%,
 rations 70%, ammo 35% (cut off: enemy across the line to the depot)". For a carrier it shows what his party is doing:
 "Carrying party: Carrying supplies to 2nd Squad (loads handed over: 3)". The log says when a party sets out, hands
 over, turns back or is wiped out.
@@ -104,12 +120,13 @@ over, turns back or is wiped out.
 ## Where in the code
 - `sim/GroundWar.Sim/Combat/Battle.Supply.cs`: `Depot`, `SetUpSupply`, `UpdateSupply`, `SupplyGroup`, `LineCut`,
   `RationCap`, `HasStores`.
+- `sim/GroundWar.Sim/Combat/Battle.HeadingHome.cs`: `MaybeHeadHome`, `HomeFor`.
 - `sim/GroundWar.Sim/Combat/Battle.Carriers.cs`: `CarryingParty`, `SetUpParties`, `UpdateParty` (the jobs above),
   `NeediestSquad`, `HandOver`, `SquadAmmo`.
 - `sim/GroundWar.Sim/Combat/Battle.Positions.cs`: manned holes wear down without stores; no deepening without stores.
 - `sim/GroundWar.Sim/AI/SoldierBrain.cs`: the "deepen his foxhole" option needs stores.
 - `sim/GroundWar.Sim/Combat/Battle.Readiness.cs`: the ration cap.
-- `Group.Stores`, `Group.Rations`, `Group.Supplied`, `Group.SupplyDepot`, `Group.SupplyNote`, `Group.IsCarriers`
+- `Group.Stores`, `Group.Rations`, `Group.Supplied`, `Group.SupplyDepot`, `Group.SupplyNote`, `Group.IsCarriers`, `Group.CutSince`, `Group.HeadingHome`
   (`Units/Group.cs`); `SupplyRules` in
   `Data/Rules.cs`; `DepotDef` and `SideDef.Depots` in `Data/ScenarioDef.cs`.
 - `game/Hud.cs`: the supply line (and a carrier's party line) in the details panel.
@@ -135,6 +152,9 @@ over, turns back or is wiped out.
 | `handOverRadius` | 30 m | a party this close to its squad hands over |
 | `dropRadius` | 120 m | what is left goes to other squads this close to the drop |
 | `handOverTime` | 60 s | handing over before walking back |
+| `headHomeAfter` | 600 s | a squad holding ground cut off this long makes for friendly lines (0: never) |
+| `headHomeNotWithin` | 60 m | ...but not while it has just seen enemy this close |
+| `homeBehind` | 30 m | it makes for a spot this far behind the nearest squad of its side still supplied |
 | `storesLastFor` | 7200 s | a full load of building supplies, keeping holes up |
 | `rationsLastFor` | 14400 s | a full load of rations |
 | `unsuppliedDecayTime` | 7200 s | a manned hole of a squad with no stores wears back to a scrape over this long |
@@ -152,6 +172,9 @@ To add depots to a scenario, give a side `"depots": [ { "name": "Forward dump", 
 - a hand-over tops up other squads near the drop with what is left;
 - a carrier hit loses his share, and a party turns back when the enemy turns up across the way ahead;
 - a party wiped out is gone with its load;
+- a squad cut off for ten minutes makes for a spot behind the nearest supplied squad of its side, but not sooner;
+- a cut-off squad in a close fight, on the attack, or with heading home turned off stays put;
+- a squad that gets back and has supply again is an ordinary squad again;
 - an enemy man half way to the depot cuts the line, but one 40 m in front of the squad doesn't;
 - a cut-off squad uses up its building supplies, then its manned hole wears back to a scrape without caving in;
 - a company short of rations can't reach full readiness;
@@ -182,6 +205,11 @@ these six seeds.
 
 The other realism scenarios have no HQ, so they have no supply and are fought exactly as before.
 
+**Cut-off squads heading home** changed nothing in today's battles, shot for shot: realism suite 51 of 60 with the
+same results, battalion seeds 1 to 6 the same six battles (Blue 3, Red 3), stress test the same. In battles of an
+hour or less no squad holding ground stays cut off for ten minutes. Like the rest of supply, it is meant for the long
+holds on big maps; to see it in a short battle, lower `headHomeAfter`.
+
 ## Not done yet
 - **Medical and mechanical supplies, grenades, mortar bombs.** Carrying parties bring small-arms ammunition,
   building supplies and rations. Grenades, mortar bombs and anti-tank rounds are not resupplied yet, and there are no
@@ -192,7 +220,8 @@ The other realism scenarios have no HQ, so they have no supply and are fought ex
 - **Sending parties on what HQ knows.** A party won't set out along a line the enemy actually stands across, and
   turns back from enemy actually across its way, whether or not anyone on its side has seen them. Basing that on
   sightings instead, so a party can walk into an ambush nobody knew about, is a later step.
-- **Cut-off squads heading home.** The spec wants squads cut off from their side to try to get back to friendly
-  lines. Not yet: they stay and live on what they have.
+- **Heading home on what the squad knows.** A squad counts as cut off when enemy actually stand across its line,
+  as for the carrying parties; it doesn't yet have to see them. Squads that have no depot in reach (and the older
+  scenarios with no depots at all) never head home.
 - **Commanders weighing supply.** Supply is not in the strength map yet, and commanders don't yet aim to cut the
   enemy's supply on purpose.
