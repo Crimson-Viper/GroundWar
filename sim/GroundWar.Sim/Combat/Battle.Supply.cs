@@ -64,6 +64,8 @@ public sealed partial class Battle
         foreach (var d in _depots)
         {
             if (d.Lost) continue;
+            // A railhead whose hub is the HQ falls only when the HQ is overrun (UpdateHqs), so the two can't part.
+            if (d.IsRailHub && _hq[(int)d.Side]?.Hub != null) continue;
             var enemy = Enemy(d.Side);
             if (AnyEffectiveNear(enemy, d.Position, sr.DepotTakenRadius) && !AnyEffectiveNear(d.Side, d.Position, sr.DepotTakenRadius))
             {

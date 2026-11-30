@@ -18,7 +18,7 @@
    "hq": {
     "name": "Blue Battalion HQ",
     "position": [
-     590,
+     600,
      3607.8
     ],
     "radio": true,
@@ -2828,7 +2828,7 @@
    "hq": {
     "name": "Red Battalion HQ",
     "position": [
-     7410,
+     7400,
      3607.8
     ],
     "radio": true,

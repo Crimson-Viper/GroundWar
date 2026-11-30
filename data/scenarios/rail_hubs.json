@@ -12,7 +12,7 @@
   "sides": [
     {
       "side": "Blue", "name": "Blue", "rear": [-1, 0],
-      "hq": { "name": "Blue Battalion HQ", "position": [470, 3000], "radio": true, "staff": { "rifle": 6 } },
+      "hq": { "name": "Blue Battalion HQ", "position": [480, 3001.6], "radio": true, "staff": { "rifle": 6 } },
       "groups": [
         { "name": "1st Squad", "order": "Hold", "objective": [660, 2910], "objectiveRadius": 12, "facing": [1, 0],
           "spawnCenter": [660, 2910], "spawnSize": [12, 12], "weapons": { "rifle": 9, "lmg": 1 }, "radio": true },
@@ -29,7 +29,7 @@
     },
     {
       "side": "Red", "name": "Red", "rear": [1, 0],
-      "hq": { "name": "Red Battalion HQ", "position": [5530, 2170], "radio": true, "staff": { "rifle": 6 } },
+      "hq": { "name": "Red Battalion HQ", "position": [5520, 2178.7], "radio": true, "staff": { "rifle": 6 } },
       "groups": [
         { "name": "Red Coy HQ", "order": "Hold", "objective": [3420, 3240], "objectiveRadius": 6, "facing": [-1, 0],
           "spawnCenter": [3420, 3240], "spawnSize": [4, 4], "weapons": { "rifle": 2 }, "radio": true, "moraleBonus": 15 },

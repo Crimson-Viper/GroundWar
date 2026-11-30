@@ -126,6 +126,9 @@ public sealed class Headquarters
     public string Name { get; init; } = "HQ";
     public Vector2 Position { get; init; }
     public bool HasRadio { get; init; }
+    /// <summary>The side's main base, when the map gives it one: then the HQ IS the rail hub (Jimmy, 30 Nov 2026).
+    /// It stands at the hub's middle, never moves, and its fall is the hub's fall. See docs/systems/hub-is-the-hq.md.</summary>
+    public RailHub? Hub { get; init; }
     /// <summary>What HQ knows about the enemy: only what reports have brought in.</summary>
     public SideKnowledge Knowledge { get; init; } = null!;
     /// <summary>The HQ's own men, who defend it (null = none: the HQ is just a place).</summary>

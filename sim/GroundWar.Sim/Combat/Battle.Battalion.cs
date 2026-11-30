@@ -101,14 +101,13 @@ public sealed partial class Battle
     }
 
     /// <summary>An HQ is overrun when enemy men are at it and none of its own are, for a while. Only in a battle
-    /// won by destroying the HQ.</summary>
+    /// won by destroying the HQ, or where the HQ is a rail hub: the hub is the HQ, and losing it always loses.</summary>
     private void UpdateHqs()
     {
-        if (!HqVictory) return;
         float r = Bn.HqCaptureRadius;
         foreach (var hq in _hq)
         {
-            if (hq == null || hq.Destroyed) continue;
+            if (hq == null || hq.Destroyed || (!HqVictory && hq.Hub == null)) continue;
             bool enemy = Hash.Near(Enemy(hq.Side), hq.Position, r).Any(s => s.IsEffective && !s.IsTruck && Vector2.Distance(s.Position, hq.Position) <= r);
             bool own = Hash.Near(hq.Side, hq.Position, r).Any(s => s.IsEffective && !s.IsTruck && Vector2.Distance(s.Position, hq.Position) <= r);
             if (!enemy || own) { hq.OverrunSince = -1f; continue; }
@@ -116,7 +115,13 @@ public sealed partial class Battle
             else if (Time - hq.OverrunSince >= Bn.HqCaptureTime)
             {
                 hq.Destroyed = true;
-                Log.Add(Time, -1, $"{hq.Name} has been overrun!", null, LogKind.Key);
+                if (hq.Hub is { } hub)
+                {
+                    // The hub falls with its HQ: the railhead's supplies are lost and no more trains come.
+                    if (hub.Depot is { Lost: false } d) d.Lost = true;
+                    Log.Add(Time, -1, $"{hub.Name}, the rail hub and {hq.Name}, has been overrun!", null, LogKind.Key);
+                }
+                else Log.Add(Time, -1, $"{hq.Name} has been overrun!", null, LogKind.Key);
             }
         }
     }
