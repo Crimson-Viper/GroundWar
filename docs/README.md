@@ -53,6 +53,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Crew nerve](systems/crew-nerve.md) | A tank crew's danger (only what can get through the armour) against their nerve; past it they reverse out of the threat's sight, front first, then carry on |
 | [Hull-down](systems/hull-down.md) | A halted tank moves to a spot where a crest hides its hull and its turret sees over: harder to see and hit, only the turret front shows |
 | [Vehicle supply](systems/vehicle-supply.md) | Tanks burn fuel and count rounds; low on rounds they save them, out of rounds or low on fuel they drive back to a depot to fill up |
+| [Tanks and infantry](systems/vehicle-support.md) | Attached tanks wait for their company's infantry instead of racing ahead; men fear enemy tanks less with their own tank close by |
 | [Models](models.md) | The soldier and tank models, and how to swap in your own from Blender |
 
 ## Tools

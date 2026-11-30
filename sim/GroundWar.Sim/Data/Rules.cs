@@ -13,6 +13,7 @@ public sealed class Rules
     public CrewRiskRules CrewRisk { get; set; } = new();
     public HullDownRules HullDown { get; set; } = new();
     public VehicleSupplyRules VehicleSupply { get; set; } = new();
+    public VehicleSupportRules VehicleSupport { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
@@ -335,6 +336,10 @@ public sealed class RiskRules
     public float AloneDanger { get; set; } = 8f;
     /// <summary>An enemy tank he can see inside morale.tankFearRange and has nothing to hurt it with.</summary>
     public float TankDanger { get; set; } = 25f;
+    /// <summary>One of our own tanks within FriendlyTankRadius: enemy-tank fear and danger times FriendlyTankEase
+    /// (tanks and infantry together, docs/systems/vehicle-support.md).</summary>
+    public float FriendlyTankRadius { get; set; } = 40f;
+    public float FriendlyTankEase { get; set; } = 0.5f;
 
     // When danger passes tolerance he is "pinned" (survival mode). He goes back to his orders once danger falls
     // below ResumeRatio x tolerance. Over ShakenRatio he is shaken; over HeadsDownRatio he won't even shoot back.
@@ -1037,5 +1042,16 @@ public sealed class VehicleSupplyRules
     /// <summary>At the depot (within DepotRadius) it takes this long to fill up and rearm.</summary>
     public float DepotRadius { get; set; } = 20f;
     public float ResupplyTime { get; set; } = 120f;
+}
+
+/// <summary>Tanks and infantry together (docs/systems/vehicle-support.md): attached tanks don't race ahead of the
+/// company's infantry going the same way.</summary>
+public sealed class VehicleSupportRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>A tank further than this ahead of the leading man of its company's advancing squads waits.</summary>
+    public float LeadLimit { get; set; } = 60f;
+    /// <summary>Only infantry within this distance of the tank count.</summary>
+    public float InfantryRadius { get; set; } = 400f;
 }
 

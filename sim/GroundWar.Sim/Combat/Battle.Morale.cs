@@ -29,11 +29,15 @@ public sealed partial class Battle
         if (alone) s.Nerve -= mr.AloneDrainPerSecond * Dt;
         // An enemy tank close by, and nothing in your hands that can stop it.
         bool tankFear = false;
+        // Our own tank close by steadies men, above all against enemy tanks (tanks and infantry, vehicle-support.md).
+        bool ownTank = FriendlyTankNear(s);
+        s.FriendlyTankNear = ownTank;
         if (!s.Weapon.CanHurtArmour)
             foreach (var e in s.VisibleEnemies)
                 if (e.IsTank && e.IsActive && Vector2.DistanceSquared(e.Position, s.Position) < mr.TankFearRange * mr.TankFearRange)
                 {
-                    s.Nerve -= mr.TankFearPerSecond * Dt * (s.LastProtection >= 0.5f ? 0.5f : 1f); // less so in good cover
+                    s.Nerve -= mr.TankFearPerSecond * Dt * (s.LastProtection >= 0.5f ? 0.5f : 1f) // less so in good cover
+                               * (ownTank ? Rules.Risk.FriendlyTankEase : 1f);                    // or with our tank here
                     tankFear = true;
                     break;
                 }
@@ -82,9 +86,19 @@ public sealed partial class Battle
         if (s.ThreatDistance < rr.CloseRange)
             d += rr.CloseDanger * (1f - s.ThreatDistance / rr.CloseRange) * (1f - 0.5f * cover);
         if (alone) d += rr.AloneDanger;
-        if (tankFear) d += rr.TankDanger * (cover >= 0.5f ? 0.5f : 1f);
+        if (tankFear) d += rr.TankDanger * (cover >= 0.5f ? 0.5f : 1f) * (s.FriendlyTankNear ? rr.FriendlyTankEase : 1f);
         return d;
     }
+
+    /// <summary>One of our tanks within risk.friendlyTankRadius (only looked for on a side that has tanks).</summary>
+    private bool FriendlyTankNear(Soldier s)
+    {
+        if (!_sideHasTanks[(int)s.Side] || s.CrewOf != null) return false;
+        foreach (var f in Hash.Near(s.Side, s.Position, Rules.Risk.FriendlyTankRadius))
+            if (f.IsTank && f.IsActive) return true;
+        return false;
+    }
+    private readonly bool[] _sideHasTanks = new bool[2];
 
     private bool HasFriendNear(Soldier s, float radius) => Hash.AnyNear(s.Side, s.Position, radius, s);
 

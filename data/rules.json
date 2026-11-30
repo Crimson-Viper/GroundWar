@@ -55,6 +55,7 @@
     "concealedFactor": 0.75,     // hidden in woods or crops, fire frightens him less
     "closeRange": 60, "closeDanger": 25,  // a known enemy this close adds up to this much danger
     "aloneDanger": 8, "tankDanger": 25,
+    "friendlyTankRadius": 40, "friendlyTankEase": 0.5, // with our own tank this close, an enemy tank frightens half as much
     "shakenRatio": 0.6,          // danger over 0.6 x tolerance: shaken
     "resumeRatio": 0.8,          // past tolerance he is pinned until danger falls under 0.8 x tolerance
     "headsDownRatio": 1.4,       // this far past tolerance he won't even shoot back
@@ -104,6 +105,12 @@
     "fuelMargin": 1.5, "fuelReserve": 3000, // heads back when fuel < 1.5 x the way to the depot + 3 km
     "depotRadius": 20,           // this close to the depot it can fill up
     "resupplyTime": 120          // seconds to refuel and rearm
+  },
+  // Tanks and infantry together (docs/systems/vehicle-support.md).
+  "vehicleSupport": {
+    "enabled": true,
+    "leadLimit": 60,             // a tank this far ahead of its company's leading advancing man waits for them
+    "infantryRadius": 400        // only infantry this close count
   },
   // Hearing: gunfire and movement give a rough position (docs/systems/hearing-and-holding-fire.md).
   "hearing": {
