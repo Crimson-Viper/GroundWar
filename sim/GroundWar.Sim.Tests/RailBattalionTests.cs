@@ -1,0 +1,104 @@
+using System.Numerics;
+using GroundWar.Sim.Data;
+using GroundWar.Sim.Units;
+using Xunit;
+
+namespace GroundWar.Sim.Tests;
+
+/// <summary>The rail battalion battle: a full battalion a side on a mirrored rail-hub map
+/// (docs/systems/rail-battalion.md).</summary>
+public class RailBattalionTests
+{
+    private const string Scenario = "scenarios/rail_battalion.json";
+
+    private static bool Near(float[] p, float x, float y) => MathF.Abs(p[0] - x) < 0.11f && MathF.Abs(p[1] - y) < 0.11f;
+
+    /// <summary>Both sides face the same ground: everything on the map has a twin mirrored across the middle line
+    /// (x -> width - x), so the battle compares the AI, not the map.</summary>
+    [Fact]
+    public void TheMapIsTheSameFromBothSides()
+    {
+        var map = GameData.LoadMap(TestData.Source, "maps/rail_battalion.json");
+        float w = map.Width;
+        foreach (var wl in map.Walls)
+            Assert.Contains(map.Walls, o => o.High == wl.High && o.Hedge == wl.Hedge &&
+                (Near(o.A, w - wl.A[0], wl.A[1]) && Near(o.B, w - wl.B[0], wl.B[1]) ||
+                 Near(o.B, w - wl.A[0], wl.A[1]) && Near(o.A, w - wl.B[0], wl.B[1])));
+        foreach (var a in map.Areas)
+            Assert.Contains(map.Areas, o => o.Kind == a.Kind && o.Points.Count == a.Points.Count &&
+                a.Points.All(p => o.Points.Any(q => Near(q, w - p[0], p[1]))));
+        foreach (var r in map.Roads)
+            Assert.Contains(map.Roads, o => o.Kind == r.Kind && o.Points.Count == r.Points.Count &&
+                r.Points.All(p => o.Points.Any(q => Near(q, w - p[0], p[1]))));
+        foreach (var t in map.Towns)
+            Assert.Contains(map.Towns, o => Near(o.Position, w - t.Position[0], t.Position[1]));
+        foreach (var h in map.Hills)
+            Assert.Contains(map.Hills, o => o.Radius == h.Radius && o.Height == h.Height && Near(o.Center, w - h.Center[0], h.Center[1]));
+        var blue = map.Bases.Single(b => b.Side == "Blue");
+        var red = map.Bases.Single(b => b.Side == "Red");
+        Assert.True(Near(red.Position, w - blue.Position[0], blue.Position[1]));
+        Assert.True(map.Towns.Count >= 8, $"only {map.Towns.Count} towns");
+    }
+
+    /// <summary>Two equal battalions of about 1,000 men, Red's the mirror image of Blue's, both attacking, each HQ
+    /// in its own main base.</summary>
+    [Fact]
+    public void BothBattalionsAreTheSameAndBothAttack()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        int Men(Side s) => b.Soldiers.Count(m => m.Side == s && !m.IsTruck && !m.Group.IsCarriers);
+        Assert.Equal(Men(Side.Blue), Men(Side.Red));
+        Assert.InRange(Men(Side.Blue), 900, 1100);
+        Assert.Equal(b.Soldiers.Count(m => m.Side == Side.Blue && m.IsTank), b.Soldiers.Count(m => m.Side == Side.Red && m.IsTank));
+        Assert.True(b.Soldiers.Count(m => m.Side == Side.Blue && m.IsTank) >= 10);
+        Assert.All(b.Battalions, bn => Assert.Equal(Posture.Attack, bn.Posture));
+        Assert.Equal(6, b.Battalions.Single(bn => bn.Side == Side.Blue).Companies.Count);
+        float w = b.Map.Width;
+        foreach (var g in b.Groups.Where(g => g.Side == Side.Blue && !g.IsCarriers && !g.IsTrucks && !g.IsHqStaff && !g.OnTrain))
+        {
+            var twin = b.Groups.SingleOrDefault(o => o.Side == Side.Red && o.Name == "Red " + g.Name);
+            Assert.True(twin != null, $"no Red twin for {g.Name}");
+            Assert.Equal(g.Members.Count, twin!.Members.Count);
+            Assert.True(Vector2.Distance(twin.Objective, new Vector2(w - g.Objective.X, g.Objective.Y)) < 0.2f, g.Name);
+        }
+        foreach (var side in new[] { Side.Blue, Side.Red })
+        {
+            var hub = b.Hub(side)!;
+            Assert.True(Vector2.Distance(b.Hq(side)!.Position, hub.Position) < hub.Radius, $"{side} HQ is not in its base");
+        }
+        // The trains bring each side four tanks and three squads.
+        Assert.Equal(2, b.Trains.Count);
+    }
+
+    /// <summary>The battalion watch (runner --watch) reads the battle: towns, the front and both sides' numbers.</summary>
+    [Fact]
+    public void TheWatchShowsTownsFrontAndBothSides()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        for (int i = 0; i < 20; i++) b.Step();
+        var st = new BattalionWatch.State();
+        var snap = BattalionWatch.Take(b, st);
+        Assert.Equal(b.Towns.Count, snap.Towns.Count);
+        Assert.Equal(snap.Blue.Fit, snap.Red.Fit);
+        Assert.Equal(snap.Blue.Squads, snap.Red.Squads);
+        Assert.Empty(snap.Stuck);
+        string block = BattalionWatch.Block(b, st);
+        Assert.Contains("towns:", block);
+        Assert.Contains("front:", block);
+    }
+
+    /// <summary>A group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.</summary>
+    [Fact]
+    public void TheWatchReportsAGroupThatDoesNotMove()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        var g = b.Groups.First(g => g.Side == Side.Blue && g.HasCohesion && !g.OnTrain);
+        var st = new BattalionWatch.State();
+        BattalionWatch.Stuck(b, st);
+        g.Order = GroupOrder.Advance;
+        g.Activity = Activity.Quiet;
+        g.Objective = g.Centroid + new Vector2(2000, 0);
+        st.Moved[g] = (g.Centroid, b.Time - BattalionWatch.StuckAfter - 1f);
+        Assert.Contains(BattalionWatch.Stuck(b, st), s => s.StartsWith(g.Name + " ("));
+    }
+}

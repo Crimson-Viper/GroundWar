@@ -32,6 +32,7 @@ string? benchPaths = null;
 float writeMapSize = 0f;
 string writeMapPath = "";
 float timeline = 0f;
+float watch = 0f;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -44,6 +45,7 @@ for (int i = 0; i < args.Length; i++)
         case "--log": log = true; break;
         case "--map": mapOverride = args[++i]; break;
         case "--report": report = true; break;
+        case "--watch": watch = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         case "--timeline": timeline = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
         case "--bake": bakeAll = true; break;
@@ -94,7 +96,8 @@ for (int b = 0; b < battles; b++)
     // No player here: the player's battalion (if the scenario has one) is run by his staff, like the enemy's.
     battle.PlayerHandOver(true);
     if (realism) realismTotals.Add(RealismProbe.Run(battle));
-    var result = timeline > 0f && b == 0 ? Timeline.Run(battle, timeline, Console.Out) : battle.RunToEnd();
+    var result = watch > 0f && b == 0 ? BattalionWatch.Run(battle, watch, Console.Out)
+        : timeline > 0f && b == 0 ? Timeline.Run(battle, timeline, Console.Out) : battle.RunToEnd();
     ticks += battle.Tick;
     if (timeline > 0f) Console.WriteLine($"  seed {seed + (ulong)b}: {Timeline.Summarise(battle)}");
     for (int i = 0; i < 3; i++) activityTicks[i] += battle.ActivityTicks[i];
