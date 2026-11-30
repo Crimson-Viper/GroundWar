@@ -45,6 +45,8 @@ public sealed partial class Battle
         }
         // A tank whose commander is gone is buttoned up: it sees much less (milestone 8).
         if (s.IsTank && chance < 1f) chance *= LookoutFactor(s);
+        // A hull-down tank shows only its turret over the crest (docs/systems/hull-down.md).
+        if (e.IsTank && chance < 1f && IsHullDown(e, s.Position)) chance *= Rules.HullDown.SpotFactor;
         if (chance < 1f && !Rng.Chance(chance)) return false;
         if (Map.SightBlocked(s.Position, e.Position)) return false;
         // A man behind cover is harder to pick out (only for a fresh sighting).

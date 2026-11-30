@@ -11,6 +11,7 @@ public sealed class Rules
     public MoraleRules Morale { get; set; } = new();
     public RiskRules Risk { get; set; } = new();
     public CrewRiskRules CrewRisk { get; set; } = new();
+    public HullDownRules HullDown { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
@@ -983,5 +984,23 @@ public sealed class CrewRiskRules
     public float ReverseSpeed { get; set; } = 0.5f;
     /// <summary>Having backed off, they stay at least this long before moving up again.</summary>
     public float MinBackOffTime { get; set; } = 12f;
+}
+
+/// <summary>Hull-down (docs/systems/hull-down.md): a tank behind a crest that hides its hull from a gun but lets its
+/// turret see over. Harder to see and to hit, and only the front of the turret can be hit.</summary>
+public sealed class HullDownRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>The hull counts as hidden when the ground hides a point this high above the ground at the tank.</summary>
+    public float HullHeight { get; set; } = 0.9f;
+    /// <summary>Hit chance against a hull-down tank, and spot chance, as shares of the normal.</summary>
+    public float HitFactor { get; set; } = 0.4f;
+    public float SpotFactor { get; set; } = 0.5f;
+    /// <summary>Threats that see only its turret frighten the crew this much (spec: being unseen eases danger).</summary>
+    public float DangerFactor { get; set; } = 0.6f;
+    /// <summary>How far a halted tank looks for a hull-down spot (less while on overwatch), and how often.</summary>
+    public float SearchRadius { get; set; } = 30f;
+    public float OverwatchRadius { get; set; } = 12f;
+    public float LookInterval { get; set; } = 8f;
 }
 

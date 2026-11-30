@@ -99,7 +99,7 @@ real time).
 - In the game, click a tank: its thought line shows "Backing off: danger X > nerve Y" while it does.
 
 ## Not done yet
-- Hull-down positions: the crew look for a hidden spot only when backing off, not when choosing where to halt.
-- Being unseen (hull-down, a wood's edge, smoke) doesn't yet lower how frightening threats are.
+- Being unseen in a wood's edge or smoke doesn't yet lower how frightening threats are (hull-down does: see
+  [Hull-down](hull-down.md)).
 - Crews don't report backing off to their company commander.
 - Crew tiredness.

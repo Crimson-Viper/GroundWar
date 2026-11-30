@@ -85,6 +85,16 @@
     "reverseSpeed": 0.5,         // reverses at half speed
     "minBackOffTime": 12         // stays backed off at least this long
   },
+  // Hull-down: a crest hides the hull, the turret sees over (docs/systems/hull-down.md).
+  "hullDown": {
+    "enabled": true,
+    "hullHeight": 0.9,           // hull hidden when the ground hides a point this high at the tank
+    "hitFactor": 0.4,            // hit chance against a hull-down tank
+    "spotFactor": 0.5,           // chance to spot it
+    "dangerFactor": 0.6,         // threats that only see the turret frighten the crew this much
+    "searchRadius": 30, "overwatchRadius": 12, // how far a halted tank looks for a hull-down spot
+    "lookInterval": 8            // seconds between looks
+  },
   // Hearing: gunfire and movement give a rough position (docs/systems/hearing-and-holding-fire.md).
   "hearing": {
     "rifleRange": 500, "machineGunRange": 800, "heavyRange": 900, // how far a squad hears each

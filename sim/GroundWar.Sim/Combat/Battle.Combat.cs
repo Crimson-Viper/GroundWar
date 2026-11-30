@@ -84,6 +84,7 @@ public sealed partial class Battle
             // A big target that walls don't hide; whether the hit does anything is up to the armour.
             float pt = shooter.Weapon.HitChanceAt(d) * shooter.Skill * target.Vehicle!.SizeHitMultiplier;
             if (target.IsMoving) pt *= cr.MovingTargetFactor;
+            if (IsHullDown(target, shooter.Position)) pt *= Rules.HullDown.HitFactor; // only the turret shows
             if (shooter.MoraleState != MoraleState.Steady) pt *= cr.ShakenAccuracy;
             pt *= 1f - cr.SuppressionAccuracyLoss * Math.Clamp(shooter.Suppression / 100f, 0f, 1f);
             return Math.Clamp(pt, 0f, 0.95f);

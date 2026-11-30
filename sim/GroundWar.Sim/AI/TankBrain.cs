@@ -79,9 +79,12 @@ public sealed partial class TankBrain
                 if (t.IsMoving && _b.Time >= t.HaltUntil) _b.StopMoving(t);
                 g.Status = g.PulledBack ? "Platoon pulling back" : "Platoon bounding: one half moves, the other watches over it";
             }
-            else if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, slot) > 5f)
+            else
             {
-                if (!_b.SetTankMove(t, slot)) g.Status = "Can't find a way through";
+                // A hull-down spot near its place in the platoon stands in for the place itself.
+                var place = t.HullDownSpot is { } hd && Vector2.Distance(hd, slot) <= _b.Rules.HullDown.SearchRadius + 5f ? hd : slot;
+                if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, place) > 5f && !_b.SetTankMove(t, place))
+                    g.Status = "Can't find a way through";
             }
         }
         else if (!atGoal && !t.IsMoving && _b.Time >= t.HaltUntil)
@@ -102,6 +105,15 @@ public sealed partial class TankBrain
             if (atGoal) g.Status = g.Order == GroupOrder.Suppress ? "In position, firing on the objective" : "Holding the position";
             else g.Status = "Halted to fire";
         }
+
+        // Halted with the enemy about: look for a crest to go hull-down behind (docs/systems/hull-down.md).
+        if (!t.IsMoving && !backingOff && !t.Immobilised && Battle.DriveFactor(t) > 0f && g.Knowledge.Count > 0)
+        {
+            bool settled = atGoal || g.Order is GroupOrder.Hold or GroupOrder.Suppress || t.PlatoonGoal != null && !t.Overwatch;
+            var anchor = t.PlatoonGoal ?? (atGoal ? goal : t.Position);
+            SeekHullDown(t, anchor, settled ? _b.Rules.HullDown.SearchRadius : _b.Rules.HullDown.OverwatchRadius);
+        }
+        if (backingOff) t.HullDownSpot = null;
 
         // After a bound, halt a moment if there is anyone to shoot at.
         if (!t.IsMoving && t.HaltUntil < _b.Time && g.Knowledge.Count > 0 && t.GunTarget != null)

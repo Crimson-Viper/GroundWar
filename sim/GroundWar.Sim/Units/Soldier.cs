@@ -80,6 +80,9 @@ public sealed class Soldier
     public float BackOffSince { get; set; }
     /// <summary>Driving backwards (front armour kept to the threat).</summary>
     public bool Reversing { get; set; }
+    /// <summary>Hull-down (docs/systems/hull-down.md): the spot behind a crest the commander picked, and when he looks again.</summary>
+    public Vector2? HullDownSpot { get; set; }
+    public float NextHullDownLook { get; set; }
     /// <summary>When a round last came through the armour, and when one last bounced off; whether by surprise.</summary>
     public float LastPenetrated { get; set; } = -1000f;
     public float LastStruck { get; set; } = -1000f;

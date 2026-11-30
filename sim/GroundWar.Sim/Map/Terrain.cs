@@ -264,6 +264,23 @@ public sealed class Terrain
     /// <summary>True if the ground or too much woodland stands between a and b.</summary>
     public bool SightBlocked(Vector2 a, Vector2 b) => (!Flat || HasWoods) && Blocks(a, b, true);
 
+    /// <summary>True if the ground stands between a point ha metres above the ground at a and one hb metres above
+    /// the ground at b (hull-down checks: does a crest hide a tank's hull from a gun?).</summary>
+    public bool GroundBlocksAt(Vector2 a, float ha, Vector2 b, float hb)
+    {
+        if (Flat) return false;
+        float dist = Vector2.Distance(a, b);
+        if (dist < CellSize) return false;
+        int n = (int)MathF.Ceiling(dist / CellSize);
+        float za = HeightAt(a) + ha, zb = HeightAt(b) + hb;
+        for (int i = 1; i < n; i++)
+        {
+            float t = i / (float)n;
+            if (HeightAt(Vector2.Lerp(a, b, t)) > za + (zb - za) * t) return true;
+        }
+        return false;
+    }
+
     private bool Blocks(Vector2 a, Vector2 b, bool woods)
     {
         float dist = Vector2.Distance(a, b);
