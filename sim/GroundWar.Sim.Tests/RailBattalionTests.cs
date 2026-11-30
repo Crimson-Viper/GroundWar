@@ -101,4 +101,29 @@ public class RailBattalionTests
         st.Moved[g] = (g.Centroid, b.Time - BattalionWatch.StuckAfter - 1f);
         Assert.Contains(BattalionWatch.Stuck(b, st), s => s.StartsWith(g.Name + " ("));
     }
+
+    /// <summary>On a big map a company can be half an hour on the road before its attack starts: an attack on a
+    /// town 2 km away is given time for the march, and isn't called off as "got nowhere" while still on the way
+    /// (docs/systems/battalion-commander.md). On the small valley map nothing changes.</summary>
+    [Fact]
+    public void ALongMarchToTheAttackGetsExtraTime()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        b.PlayerHandOver(true);
+        for (int i = 0; i < (int)(30f / Battle.Dt); i++) b.Step();
+        var bn = b.BattalionOf(Side.Blue)!;
+        var attacks = bn.Tasks.Where(kv => kv.Value.Kind == BattalionTaskKind.Attack).ToList();
+        Assert.NotEmpty(attacks);
+        Assert.All(attacks, kv => Assert.True(kv.Value.MarchAllowance > 300f, $"{kv.Key.Name}: {kv.Value.MarchAllowance:0} s"));
+        // 16 minutes in, past the plain 15-minute limit, the attacks still stand.
+        for (int i = 0; i < (int)(930f / Battle.Dt); i++) b.Step();
+        Assert.DoesNotContain(b.Log.Entries, e => e.Text.Contains("got nowhere"));
+        Assert.All(attacks, kv => Assert.Equal(BattalionTaskKind.Attack, bn.Tasks[kv.Key].Kind));
+
+        var valley = Battle.Load(TestData.Source, "scenarios/battalion.json", 1);
+        valley.PlayerHandOver(true);
+        for (int i = 0; i < (int)(30f / Battle.Dt); i++) valley.Step();
+        Assert.All(valley.BattalionOf(Side.Blue)!.Tasks.Values.Where(t => t.Kind == BattalionTaskKind.Attack),
+            t => Assert.Equal(0f, t.MarchAllowance));
+    }
 }

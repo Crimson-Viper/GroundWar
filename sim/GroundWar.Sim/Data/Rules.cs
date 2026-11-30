@@ -594,7 +594,13 @@ public sealed class BattalionRules
     /// <summary>An attack that hasn't taken its key point after this long is treated as having failed.</summary>
     /// <summary>Companies he sends against one key point together (concentration of force).</summary>
     public int CompaniesPerAttack { get; set; } = 2;
+    /// <summary>An attack not done this long after the order counts as failed (plus the march allowance below).</summary>
     public float AttackTimeLimit { get; set; } = 900f;
+    /// <summary>On a big map the march to the place can take longer than the attack itself: a company marching more
+    /// than this many metres (by the commander's reckoning, Battle.MarchCost) gets extra time for the rest of the way...</summary>
+    public float AttackMarchBeyond { get; set; } = 1000f;
+    /// <summary>...at this many seconds per metre (1 s/m: a company marching in bounds, halting, keeping together).</summary>
+    public float AttackMarchSecondsPerMetre { get; set; } = 1f;
     /// <summary>Enemy known this close to a key point count as being at it (on top of its radius).</summary>
     public float KeyPointRange { get; set; } = 40f;
     /// <summary>Enemy known this close to his HQ make a defender send his reserve to guard it.</summary>
