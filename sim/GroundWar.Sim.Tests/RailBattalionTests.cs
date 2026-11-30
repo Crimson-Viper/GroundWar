@@ -150,4 +150,21 @@ public class RailBattalionTests
         Assert.True(westmost > 4000f, $"a tank went as far west as {westmost:0}");
         Assert.True(nearest < 80f, $"the tanks got no nearer Dunby than {nearest:0} m");
     }
+
+    /// <summary>The first supply check comes before each squad's middle has been worked out; it must still use where
+    /// the squad stands, or every squad is taken to be at the map's top-left corner, in reach of the west side's
+    /// railhead only, and Red's whole battalion starts "cut off" (docs/systems/supply.md).</summary>
+    [Fact]
+    public void BothSidesAreSuppliedFromTheFirstCheck()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        b.Step();
+        foreach (var side in new[] { Side.Blue, Side.Red })
+        {
+            var squads = b.Groups.Where(g => g.Side == side && g.HasCohesion && !g.OnTrain).ToList();
+            Assert.NotEmpty(squads);
+            Assert.All(squads, g => Assert.True(g.Supplied, $"{g.Name}: {g.SupplyNote}"));
+        }
+        Assert.DoesNotContain(b.Log.Entries, e => e.Text.Contains("has supply again"));
+    }
 }

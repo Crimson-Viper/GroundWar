@@ -80,13 +80,18 @@ public sealed partial class Battle
         var sr = Rules.Supply;
         if (!_sideHasSupply[(int)g.Side] || g.IsVehicles || g.IsCarriers) return;
         int fit = 0, inHoles = 0;
+        var sum = Vector2.Zero;
         foreach (var m in g.Members)
         {
             if (!m.IsEffective) continue;
             fit++;
+            sum += m.Position;
             if (m.InCover && m.Cover!.Kind == GroundWar.Sim.Map.CoverKind.Foxhole) inHoles++;
         }
         if (fit == 0) return;
+        // Where the squad is now (not g.Center, which is only worked out after the first tick's supply check: at the
+        // start every squad would be taken to stand at the map's corner, in reach of the west side's depot only).
+        var centre = sum / fit;
 
         // Find the nearest depot in reach whose line to the squad is clear.
         Depot? best = null;
@@ -95,10 +100,10 @@ public sealed partial class Battle
         foreach (var d in _depots)
         {
             if (d.Side != g.Side || d.Lost) continue;
-            float dist = Vector2.Distance(d.Position, g.Center);
+            float dist = Vector2.Distance(d.Position, centre);
             if (dist > sr.MaxReach) continue;
             anyInReach = true;
-            if (dist >= bestD || LineCut(d.Position, g.Center, g.Side)) continue;
+            if (dist >= bestD || LineCut(d.Position, centre, g.Side)) continue;
             best = d; bestD = dist;
         }
         bool was = g.Supplied;

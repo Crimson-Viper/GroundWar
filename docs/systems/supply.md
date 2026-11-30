@@ -40,7 +40,10 @@ within 4 km (`maxReach`), nearest first, the straight line from the depot to the
 line is **cut** if any enemy fighting man is within 60 m of it (`cutRadius`). The last 80 m next to the squad is left
 out (`frontGap`): the enemy a squad is fighting in front of it doesn't cut its supply, enemy men behind it do. The
 squad is supplied from the nearest depot with an open line. If every depot in reach is cut off, it is "cut off"; if
-none is in reach, "no depot in reach". The log says when a squad is cut off and when it has supply again.
+none is in reach, "no depot in reach". The log says when a squad is cut off and when it has supply again. The middle
+of the squad is where its fit men stand at the check (worked out there and then, so the very first check, made
+before anything else has moved, is right too: it used to take every squad to be at the map's top-left corner, so on a
+map with the sides west and east the east side started "cut off" for 10 s).
 
 **What it holds.** Each squad has two stocks, from 0 to 1 of a full load (`Group.Stores`, `Group.Rations`). Both start
 full.
@@ -182,6 +185,9 @@ To add depots to a scenario, give a side `"depots": [ { "name": "Forward dump", 
 - a company short of rations can't reach full readiness;
 - a depot is taken when the enemy is on it and none of its own side;
 - turned off, nobody is ever short.
+
+`RailBattalionTests.BothSidesAreSuppliedFromTheFirstCheck`: on the rail battalion map every squad of both sides is
+supplied from the very first check, and nobody "has supply again" at the start.
 
 ## Results
 Before is the trenches-and-wire build (straight-line flow, no ammunition resupply); after is with carrying parties.
