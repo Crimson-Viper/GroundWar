@@ -142,7 +142,12 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   position had been worked out, so every squad was taken to be at the map's top-left corner, which is in reach of
   Blue's railhead but not Red's).
 
-Both are being fixed in their own changes; this page will be updated with the results after them.
+- **Tank sections ran off into the enemy's rear.** A section told to hold at a town drove the way it faced, past
+  the town and on for kilometres: Red tanks were seen at x = 222, inside Blue's base, cutting Blue's supply lines.
+  Once that was fixed, the same sections sat 350 m short of their town with "can't find a way through", because
+  their place in the formation was in a wood. **Fixed** (both, see [Tanks](tanks.md)).
+
+The rest are being fixed in their own changes; this page will be updated with the results after them.
 
 ## How to tune
 - The battalion: `tools/make_rail_battalion.py` (companies, squads per company, tanks, the train, traits), then run

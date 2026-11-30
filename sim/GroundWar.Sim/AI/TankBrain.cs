@@ -93,7 +93,10 @@ public sealed partial class TankBrain
             {
                 // A hull-down spot near its place in the platoon stands in for the place itself.
                 var place = t.HullDownSpot is { } hd && Vector2.Distance(hd, slot) <= _b.Rules.HullDown.SearchRadius + 5f ? hd : slot;
-                if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, place) > 5f && !_b.SetTankMove(t, place))
+                // Its place in the wedge can fall in a wood or a walled yard a tank can't get into; then it drives for
+                // the platoon's goal itself (by road or round the obstacle) rather than sitting there for good.
+                if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, place) > 5f && !_b.SetTankMove(t, place)
+                    && !(Vector2.Distance(place, goal) > 5f && Vector2.Distance(t.Position, goal) > 5f && _b.SetTankMove(t, goal)))
                     g.Status = "Can't find a way through";
             }
         }
@@ -303,7 +306,10 @@ public sealed partial class TankBrain
         };
         var center = Centroid(mobile.Count > 0 ? mobile : tanks);
         var dir = Geo.SafeNormalize(goal - center, g.Facing);
-        if (g.Order is GroupOrder.Hold or GroupOrder.Suppress || Vector2.Distance(center, goal) < 35f) dir = Geo.SafeNormalize(g.Facing, dir);
+        // At the place (or a hold position close by) the line faces the enemy. Still on the way to a hold position,
+        // the platoon heads for it: facing the enemy then would drive it off towards him and on past its place.
+        float toPlace = Vector2.Distance(center, goal);
+        if (toPlace < 35f || g.Order is GroupOrder.Hold or GroupOrder.Suppress && toPlace < 60f) dir = Geo.SafeNormalize(g.Facing, dir);
         var perp = new Vector2(-dir.Y, dir.X);
         Vector2 Slot(int i, Vector2 at, bool wedge) =>
             _b.Map.TankNav.NearestWalkable(_b.Map.Clamp(at + perp * Offset(i, tanks.Count) - dir * (wedge && i > 0 ? 15f : 0f), 6f), 15f);
