@@ -76,7 +76,10 @@ side, Red's the mirror image of Blue's:
 
 That is 956 infantry and 16 tanks (80 crew) a side, 1,016 men in all. Supply comes from each side's railhead (two
 carrying parties and a truck). Both battalion commanders (Maj. Ashford for Blue, Maj. Kessler for Red) have posture
-**Attack**, the same traits (all 3), and their companies' captains are all 3 too. `"victory": "Hq"`: overrunning the
+**Attack** and the same traits: aggression 4 (bold enough to attack two towns at once when he has companies to
+spare), everything else 3. Their companies' captains are all 3. With aggression 3 each commander took his own five
+towns one at a time and the first shots came only after about 2 hours 15 minutes of a 4-hour battle; at 4 the two
+battalions meet at about 1 hour 30. `"victory": "Hq"`: overrunning the
 enemy's HQ wins at once. Otherwise, at four hours (`"endWhenQuiet": false`, so a lull doesn't end it), the side
 left clearly stronger wins, or it is a draw (both attack, so there is no defender to "hold on").
 
@@ -107,13 +110,26 @@ Every 900 battle-seconds it prints a block (`sim/GroundWar.Sim/BattalionWatch.cs
 - **STUCK**: a group with an order to advance or attack, not there yet, that hasn't moved 25 m in 20 minutes while
   out of any fight (not under fire for 5 minutes, not in contact) and not immobilised. A healthy run has none.
 
-Between the blocks come the battalion commanders' log lines, trains, trucks wrecked, the hub and HQs.
+Between the blocks come the battalion commanders' log lines, trains, trucks wrecked, the hub and HQs. (The battle
+log keeps only its last 20,000 lines and a battalion fills that in well under an hour, so the watch counts lines by
+`BattleLog.Added`, not by index; before, it skipped the commanders' news once old lines were dropped.)
+
+### Pictures of the battle
+```
+dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/rail_battalion.json --battles 1 --seed 1 \
+    --watch 900 --snapshots 3600,7200,10800,14000 /tmp/rb
+python3 tools/render_map.py data/maps/rail_battalion.json /tmp/rb_7200.png --px 1600 --units /tmp/rb_7200.json
+```
+`--snapshots` (only with `--watch`) writes where every man, tank and truck stands at each of those battle-seconds
+(`BattalionWatch.WritePositions`: side, kind, fit/broken/down, x, y; men on the train or riding are left out).
+`render_map.py --units` draws them on the map: fit men as dots in their side's colour, broken men pale, men down
+grey, tanks as squares, trucks as diamonds, and the battle time in the corner.
 
 ## What to expect
 A healthy run of this battle shows:
 
 1. **Both battalions march out along the roads in the first half hour** and take the towns on their own side.
-2. **They meet in the middle belt** (x 3,000 to 5,000) somewhere between 45 minutes and an hour and a half, and a
+2. **They meet in the middle belt** (x 3,000 to 5,000) somewhere between an hour and an hour and three quarters, and a
    front forms there by itself: in the watch, the bands where both sides have men close together grow from one to
    several. Where it forms differs from seed to seed.
 3. **Supply keeps flowing**: nearly every squad supplied while the front holds; trucks making trips from the
@@ -125,8 +141,9 @@ A healthy run of this battle shows:
 6. **A roughly even fight**: over several seeds, neither side should win much more often than the other (the map
    and the battalions are mirror images), and most battles should still be going at four hours or end with one HQ
    overrun late.
-7. **Performance**: the runner manages the four hours at about 10 to 25 times real time with three battles running
-   at once on a 4-core machine (quiet marching is fastest, the big fights slowest).
+7. **Performance**: a battle on its own runs at about 16 times real time while the battalions march, slowing to 2
+   to 4 times when both are fighting. Three battles at once on a 4-core machine take about two hours for the four
+   hours.
 
 ## Results
 The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did not yet play like that:
@@ -157,7 +174,56 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   long leg. **Fixed:** a squad leader only skips ahead to a waypoint his men can walk to in a straight line (see
   [Squad routes](squad-routes.md)).
 
-The rest are being fixed in their own changes; this page will be updated with the results after them.
+- **The first shots came only after about 2 hours 15 minutes** of a 4-hour battle: each commander (aggression 3)
+  took the five towns on his own side one at a time before going further. **Tuned:** both commanders now have
+  aggression 4 and attack two towns at once when they have the companies, so the battalions meet at about 1:15 to
+  1:45.
+- **The watch skipped the commanders' news** once the battle log was full (it keeps the last 20,000 lines, and a
+  battalion fills that in well under an hour). "Has taken" lines were missing from whole 4-hour runs. **Fixed:** the
+  watch counts lines by `BattleLog.Added`.
+
+### After the fixes (30 Nov 2026)
+Seeds 1 to 3, four hours each, with every fix above:
+
+| | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| First losses | 1:15 to 1:30 | 1:00 to 1:15 | 1:30 to 1:45 |
+| Fit at 4:00 (Blue / Red, of 1,040) | 287 / 454 | 393 / 482 | 432 / 255 |
+| Tanks left (Blue / Red, of 12) | 4 / 7 | 2 / 6 | 3 / 3 |
+| Result | Red holds the objective | draw | draw |
+| Groups reported STUCK | none | none | one squad, once |
+
+What that shows against the list above:
+1. Both battalions march out along the roads and take their own nearest towns in the first half hour.
+2. **The front forms on its own** in the middle belt, around the four middle towns (Dunstead, Dunby, Ysstead, Elby),
+   and changes hands there: in seed 1 Dunstead is fought over from 1:30 to the end, held by Blue, then Red, then
+   Blue, then Red again, and small parties of both sides end up in each other's back towns. Nobody draws a line;
+   where the fighting is differs from seed to seed.
+3. **Supply flows**, by carrying parties and trucks from each railhead along the roads. Squads that push far into
+   the enemy's half go unsupplied (beyond the 4 km reach): in seed 3, Blue took Red's towns Marmere and Normere
+   and by 4:00 only 3 of its 48 squads had supply. **Trucks get hit**: in seed 1 Red's truck was caught on the road
+   and wrecked at 2:33. Trucks also turn back when the road ahead is blocked or under fire (3 to 7 times a run).
+4. **The hubs matter**: in seed 3 a Red party slipped round the north and reached Blue's base by 3:15, and Blue
+   cut off nearly all of Blue's supply for a while.
+5. **No stuck companies.** One squad in seed 3 stood 45 minutes on the embankment line itself, 50 m from a gap
+   (still open, see below).
+6. **An even fight**: one win each way would be the ideal; over three seeds Red won one, and the two draws ended
+   one with Red stronger and one with Blue much stronger. Both sides lose 55 to 75% of their fit men and most of
+   their tanks by four hours.
+7. **Speed**: a battle on its own runs about 16 times real time while the battalions march, and slows to 2 to 4
+   times once both are fighting; three battles at once on a 4-core machine take about two hours for the four hours.
+
+Still open:
+- the squad standing on the embankment line (seed 3, A 1st Squad at 1429, 2522 for 45 minutes);
+- a battalion commander strips the garrison of a town once it is quiet (a company holding a quiet town is free for
+  the next attack), so towns behind the front are often left empty and change hands to small raiding parties.
+
+Seed 1 at 1:30, 2:30 and 3:53 (Blue's base on the left, Red's on the right; dots are men, pale ones broken, grey
+ones down; squares are tanks):
+
+![Seed 1 at 1:30](../screenshots/rail-battalion-seed1-1h30.png)
+![Seed 1 at 2:30](../screenshots/rail-battalion-seed1-2h30.png)
+![Seed 1 at 3:53](../screenshots/rail-battalion-seed1-3h53.png)
 
 ## How to tune
 - The battalion: `tools/make_rail_battalion.py` (companies, squads per company, tanks, the train, traits), then run
@@ -176,4 +242,7 @@ The rest are being fixed in their own changes; this page will be updated with th
 - the watch reports every town, the same numbers for both sides at the start, and no stuck groups;
 - a group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.
 - a squad just south of the embankment, sent to a place north of it, follows its route to the gap and through
-  within 25 minutes (`ASquadFollowsItsRouteThroughTheEmbankmentGap`).
+  within 25 minutes (`ASquadFollowsItsRouteThroughTheEmbankmentGap`);
+- the positions file for the pictures has every man on the ground, and the same number for both sides at the start
+  (`ThePositionsFileHasEveryoneOnTheGround`);
+- the log counts every line even after dropping old ones (`TheLogCountsEveryLineAfterDroppingOldOnes`).
