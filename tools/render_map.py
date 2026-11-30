@@ -1,7 +1,11 @@
 """Draw a map file top-down as a PNG: ground, woods, fields, hedges, buildings, roads, railways, towns and each
 side's main base (rail hub). For looking at big maps without opening the game (docs/systems/rail-hubs-and-towns.md).
 
-    python tools/render_map.py data/maps/rail_country.json out.png [--px 2000] [--crop x0,y0,x1,y1]
+    python tools/render_map.py data/maps/rail_country.json out.png [--px 2000] [--crop x0,y0,x1,y1] [--units units.json]
+
+--units draws the men, tanks and trucks of a battle on top, from a file the runner writes with
+--watch n --snapshots t1,t2,... prefix (docs/systems/rail-battalion.md): fit men as small dots in their side's colour,
+broken men pale, men down grey, tanks as squares, trucks as diamonds, carrying parties as small rings.
 
 Needs Pillow (pip install pillow). Map coordinates are metres, x east, y south (as in the game's top-down view).
 """
@@ -101,6 +105,28 @@ def main():
         west = cx < W / 2
         d.text((cx + (r + 6 if west else -r - 6), cy), b.get("name", "Main base") + " (rail hub)", fill=colour, font=font,
                anchor="lm" if west else "rm")
+
+    if "--units" in args:
+        units = json.load(open(args[args.index("--units") + 1], encoding="utf-8"))
+        pale = {"Blue": (150, 175, 235), "Red": (235, 160, 150)}
+        r0 = max(1.5, 1.6 * scale)
+        order = {"down": 0, "broken": 1, "fit": 2}
+        for side, kind, state, x, y in sorted(units["units"], key=lambda u: order.get(u[2], 2)):
+            cx, cy = P((x, y))
+            colour = (120, 120, 120) if state == "down" else pale[side] if state == "broken" else SIDES[side]
+            if kind == "tank":
+                r = max(4.0, 4 * scale)
+                d.rectangle([cx - r, cy - r, cx + r, cy + r], fill=colour, outline=(0, 0, 0))
+            elif kind == "truck":
+                r = max(4.0, 4 * scale)
+                d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=colour, outline=(0, 0, 0))
+            elif kind == "carrier":
+                d.ellipse([cx - r0 - 1, cy - r0 - 1, cx + r0 + 1, cy + r0 + 1], outline=colour, width=1)
+            else:
+                d.ellipse([cx - r0, cy - r0, cx + r0, cy + r0], fill=colour)
+        t = int(units.get("time", 0)) // 60
+        d.rectangle([W - 150, 8, W - 8, 40], fill=(255, 255, 255))
+        d.text((W - 16, 24), f"{t // 60}:{t % 60:02d} battle time", fill=(0, 0, 0), font=small, anchor="rm")
 
     # Scale bar: 1 km (or 100 m on a small crop).
     bar = 1000 if (x1 - x0) > 2500 else 100

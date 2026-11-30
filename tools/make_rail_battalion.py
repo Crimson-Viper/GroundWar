@@ -139,9 +139,9 @@ scen = {
     "companies": blue_cos + red_cos,
     "battalions": [
         {"side": "Blue", "commander": "Maj. Ashford", "posture": "Attack", "reserve": ["F Company"],
-         "traits": {"aggression": 3, "caution": 3, "initiative": 3, "competence": 3, "composure": 3}},
+         "traits": {"aggression": 4, "caution": 3, "initiative": 3, "competence": 3, "composure": 3}},
         {"side": "Red", "commander": "Maj. Kessler", "posture": "Attack", "reserve": ["Red F Company"],
-         "traits": {"aggression": 3, "caution": 3, "initiative": 3, "competence": 3, "composure": 3}},
+         "traits": {"aggression": 4, "caution": 3, "initiative": 3, "competence": 3, "composure": 3}},
     ],
     "orders": orders,
 }

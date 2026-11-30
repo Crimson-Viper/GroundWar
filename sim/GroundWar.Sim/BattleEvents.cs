@@ -33,8 +33,13 @@ public sealed class BattleLog
     public IReadOnlyList<LogEntry> Entries => _entries;
     public bool Verbose { get; set; } = true;
 
+    /// <summary>How many entries were ever added. Once the log is full the oldest quarter is dropped, so a reader
+    /// that keeps its place by index must count from this, not from <see cref="Entries"/>.</summary>
+    public long Added { get; private set; }
+
     public void Add(float time, int soldierId, string text, Side? side = null, LogKind kind = LogKind.Event)
     {
+        Added++;
         if (_entries.Count >= Capacity) _entries.RemoveRange(0, Capacity / 4);
         _entries.Add(new LogEntry(time, soldierId, text, side, kind));
     }

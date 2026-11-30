@@ -88,6 +88,34 @@ public class RailBattalionTests
     }
 
     /// <summary>A group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.</summary>
+    [Fact]
+    public void ThePositionsFileHasEveryoneOnTheGround()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        for (int i = 0; i < 20; i++) b.Step();
+        string path = Path.Combine(Path.GetTempPath(), $"gw_units_{Guid.NewGuid():N}.json");
+        BattalionWatch.WritePositions(b, path);
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        File.Delete(path);
+        var units = doc.RootElement.GetProperty("units").EnumerateArray().ToList();
+        int onGround = b.Soldiers.Count(s => s.Status is not (SoldierStatus.OnTrain or SoldierStatus.Mounted or SoldierStatus.Routed));
+        Assert.Equal(onGround, units.Count);
+        Assert.Contains(units, u => u[1].GetString() == "tank" && u[0].GetString() == "Red");
+        Assert.Equal(units.Count(u => u[0].GetString() == "Blue"), units.Count(u => u[0].GetString() == "Red"));
+    }
+
+    /// <summary>A 4-hour battalion battle fills the log (it keeps the last 20,000 lines), so the watch keeps its place by
+    /// the count of lines ever added, not by index, and doesn't skip the commanders' news once old lines are dropped.</summary>
+    [Fact]
+    public void TheLogCountsEveryLineAfterDroppingOldOnes()
+    {
+        var log = new BattleLog { Capacity = 8 };
+        for (int i = 0; i < 20; i++) log.Add(i, -1, $"line {i}");
+        Assert.Equal(20, log.Added);
+        Assert.Equal("line 19", log.Entries[^1].Text);
+        Assert.Equal($"line {log.Added - log.Entries.Count}", log.Entries[0].Text);
+    }
+
     /// <summary>A squad just south of the railway embankment, sent to a place north of it, follows its route along
     /// the embankment to the gap and through. It used to skip ahead along the route to a waypoint beyond the
     /// embankment, walk into it and stand there (docs/systems/squad-routes.md).</summary>
@@ -126,6 +154,8 @@ public class RailBattalionTests
     {
         var b = Battle.Load(TestData.Source, Scenario, 1);
         b.Log.Capacity = int.MaxValue; // keep every line for the checks (a full log drops its oldest quarter)
+        // A steady commander, one town at a time, as when this was found.
+        foreach (var side in new[] { Side.Blue, Side.Red }) b.BattalionOf(side)!.Traits.Aggression = 3;
         b.PlayerHandOver(true);
         for (int i = 0; i < (int)(30f / Battle.Dt); i++) b.Step();
         var bn = b.BattalionOf(Side.Blue)!;
