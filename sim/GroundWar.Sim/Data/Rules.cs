@@ -10,6 +10,9 @@ public sealed class Rules
     public CombatRules Combat { get; set; } = new();
     public MoraleRules Morale { get; set; } = new();
     public RiskRules Risk { get; set; } = new();
+    public CrewRiskRules CrewRisk { get; set; } = new();
+    public HullDownRules HullDown { get; set; } = new();
+    public VehicleSupplyRules VehicleSupply { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
@@ -941,3 +944,98 @@ public sealed class WorksRules
     public float WireUpkeep { get; set; } = 0.5f;
     public float TrenchUpkeep { get; set; } = 0.25f;
 }
+
+/// <summary>
+/// A vehicle crew's danger and tolerance (docs/systems/crew-nerve.md, Core AI Spec "Vehicles"). The crew only fear
+/// what can get through their armour. Past tolerance they back out of sight, front armour kept to the threat.
+/// </summary>
+public sealed class CrewRiskRules
+{
+    public bool Enabled { get; set; } = true;
+    // Tolerance = crew nerve + platoon leader near - crew losses.
+    public float LeaderNearby { get; set; } = 8f;
+    public float LeaderRadius { get; set; } = 80f;
+    /// <summary>Taken off for the whole crew gone (scaled by the share of the crew killed or wounded inside).</summary>
+    public float CrewLosses { get; set; } = 30f;
+
+    // Danger = hits + guns that can get through the armour facing them + tank-hunters close + alone.
+    /// <summary>A round came through the armour: this much danger, fading to nothing over PenetratedTime seconds.</summary>
+    public float PenetratedDanger { get; set; } = 45f;
+    public float PenetratedTime { get; set; } = 25f;
+    /// <summary>An anti-tank round bounced off: this much danger, fading over StruckTime seconds.</summary>
+    public float StruckDanger { get; set; } = 20f;
+    public float StruckTime { get; set; } = 10f;
+    /// <summary>A hit from a shooter the crew didn't know about counts this much more (danger and nerve).</summary>
+    public float SurpriseFactor { get; set; } = 2f;
+    /// <summary>A known enemy tank or gun that can get through the armour facing it: up to this much (less at long range).</summary>
+    public float GunThreat { get; set; } = 30f;
+    /// <summary>A known infantry anti-tank weapon (bazooka) close enough to fire and able to get through.</summary>
+    public float CloseAtThreat { get; set; } = 25f;
+    /// <summary>The bazooka counts while within its range plus this margin.</summary>
+    public float CloseAtMargin { get; set; } = 40f;
+    /// <summary>Each threat after the worst one counts this share.</summary>
+    public float ExtraThreatShare { get; set; } = 0.5f;
+    /// <summary>A threat last seen longer ago than this is no longer counted.</summary>
+    public float ThreatMemory { get; set; } = 20f;
+    /// <summary>Enemy infantry inside the stand-off distance and none of our own within 30 m.</summary>
+    public float HunterDanger { get; set; } = 15f;
+    /// <summary>No friendly tank or infantry within AloneRadius.</summary>
+    public float AloneDanger { get; set; } = 8f;
+    public float AloneRadius { get; set; } = 100f;
+
+    // Nerve.
+    public float PenetratedNerve { get; set; } = 15f;
+    public float StruckNerve { get; set; } = 4f;
+    /// <summary>Nerve comes back this fast once nothing has hit the tank for QuietTime seconds.</summary>
+    public float RecoverPerSecond { get; set; } = 1f;
+    public float QuietTime { get; set; } = 15f;
+
+    // Backing off.
+    /// <summary>Past tolerance the crew back off; they take up their orders again under ResumeRatio x tolerance.</summary>
+    public float ResumeRatio { get; set; } = 0.8f;
+    /// <summary>How far back they look for a spot the threat can't see.</summary>
+    public float BackOffMin { get; set; } = 20f;
+    public float BackOffMax { get; set; } = 90f;
+    /// <summary>Reversing speed as a share of forward speed.</summary>
+    public float ReverseSpeed { get; set; } = 0.5f;
+    /// <summary>Having backed off, they stay at least this long before moving up again.</summary>
+    public float MinBackOffTime { get; set; } = 12f;
+}
+
+/// <summary>Hull-down (docs/systems/hull-down.md): a tank behind a crest that hides its hull from a gun but lets its
+/// turret see over. Harder to see and to hit, and only the front of the turret can be hit.</summary>
+public sealed class HullDownRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>The hull counts as hidden when the ground hides a point this high above the ground at the tank.</summary>
+    public float HullHeight { get; set; } = 0.9f;
+    /// <summary>Hit chance against a hull-down tank, and spot chance, as shares of the normal.</summary>
+    public float HitFactor { get; set; } = 0.4f;
+    public float SpotFactor { get; set; } = 0.5f;
+    /// <summary>Threats that see only its turret frighten the crew this much (spec: being unseen eases danger).</summary>
+    public float DangerFactor { get; set; } = 0.6f;
+    /// <summary>How far a halted tank looks for a hull-down spot (less while on overwatch), and how often.</summary>
+    public float SearchRadius { get; set; } = 30f;
+    public float OverwatchRadius { get; set; } = 12f;
+    public float LookInterval { get; set; } = 8f;
+}
+
+/// <summary>Fuel and main-gun rounds for vehicles (docs/systems/vehicle-supply.md, Core AI Spec "Vehicles: fuel and
+/// ammunition"). Fuel is only used up on a side that has a depot to fill up at.</summary>
+public sealed class VehicleSupplyRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Fuel an idling engine burns, as metres of driving per second.</summary>
+    public float IdleBurn { get; set; } = 0.3f;
+    /// <summary>Under this share of its high-explosive rounds, the crew only fire at clear targets.</summary>
+    public float LowAmmoShare { get; set; } = 0.25f;
+    /// <summary>A target must score at least this (a bunch of men, an MG or anti-tank weapon) for a low tank to fire.</summary>
+    public float LowAmmoMinScore { get; set; } = 3f;
+    /// <summary>It heads back to fill up when its fuel won't take it to the depot this many times over plus Reserve.</summary>
+    public float FuelMargin { get; set; } = 1.5f;
+    public float FuelReserve { get; set; } = 3000f;
+    /// <summary>At the depot (within DepotRadius) it takes this long to fill up and rearm.</summary>
+    public float DepotRadius { get; set; } = 20f;
+    public float ResupplyTime { get; set; } = 120f;
+}
+

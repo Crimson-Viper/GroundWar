@@ -68,6 +68,7 @@ public sealed partial class Battle
         SetUpCompanies();
         SetUpComms();
         SetUpSupply();
+        SetUpVehicleFuel();
         SetUpBattalions();
         Hash.Rebuild(_soldiers);
         UpdateGridControl();

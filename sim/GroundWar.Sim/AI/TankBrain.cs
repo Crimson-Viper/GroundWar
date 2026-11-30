@@ -9,7 +9,7 @@ namespace GroundWar.Sim.AI;
 /// to fire the main gun, sweeps infantry with the machine gun, keeps his front armour towards anything that
 /// can hurt him, and won't drive into enemy infantry without his own infantry close by.
 /// </summary>
-public sealed class TankBrain
+public sealed partial class TankBrain
 {
     private readonly Battle _b;
     private readonly SquadBrain _squads;
@@ -28,6 +28,7 @@ public sealed class TankBrain
 
         PickGunTarget(t);
         PickMgTarget(t);
+        bool backingOff = CrewNerve(t);
 
         // Goal for the order.
         Vector2 goal = g.Order switch
@@ -54,9 +55,20 @@ public sealed class TankBrain
 
         if (t.Immobilised || Battle.DriveFactor(t) <= 0f)
         {
-            g.Status = t.Immobilised ? "Immobilised: fighting where it stands" : "Nobody left to drive it: fighting where it stands";
+            g.Status = t.Immobilised ? "Immobilised: fighting where it stands"
+                : t.Fuel <= 0f ? "Out of fuel: fighting where it stands"
+                : "Nobody left to drive it: fighting where it stands";
             _b.MaybeAbandonStuck(t, nearestInfantry, support);
             if (!t.IsActive) return;
+        }
+        else if (backingOff)
+        {
+            // Staying alive beats the order (crew-nerve.md); the order is still there when they steady.
+            BackOff(t);
+        }
+        else if (Resupply(t))
+        {
+            // Going back to the depot to fill up and rearm (vehicle-supply.md); the order waits.
         }
         else if (tooClose && g.Order != GroupOrder.Hold)
         {
@@ -73,9 +85,12 @@ public sealed class TankBrain
                 if (t.IsMoving && _b.Time >= t.HaltUntil) _b.StopMoving(t);
                 g.Status = g.PulledBack ? "Platoon pulling back" : "Platoon bounding: one half moves, the other watches over it";
             }
-            else if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, slot) > 5f)
+            else
             {
-                if (!_b.SetTankMove(t, slot)) g.Status = "Can't find a way through";
+                // A hull-down spot near its place in the platoon stands in for the place itself.
+                var place = t.HullDownSpot is { } hd && Vector2.Distance(hd, slot) <= _b.Rules.HullDown.SearchRadius + 5f ? hd : slot;
+                if (!t.IsMoving && _b.Time >= t.HaltUntil && Vector2.Distance(t.Position, place) > 5f && !_b.SetTankMove(t, place))
+                    g.Status = "Can't find a way through";
             }
         }
         else if (!atGoal && !t.IsMoving && _b.Time >= t.HaltUntil)
@@ -97,6 +112,15 @@ public sealed class TankBrain
             else g.Status = "Halted to fire";
         }
 
+        // Halted with the enemy about: look for a crest to go hull-down behind (docs/systems/hull-down.md).
+        if (!t.IsMoving && !backingOff && !t.Immobilised && Battle.DriveFactor(t) > 0f && g.Knowledge.Count > 0)
+        {
+            bool settled = atGoal || g.Order is GroupOrder.Hold or GroupOrder.Suppress || t.PlatoonGoal != null && !t.Overwatch;
+            var anchor = t.PlatoonGoal ?? (atGoal ? goal : t.Position);
+            SeekHullDown(t, anchor, settled ? _b.Rules.HullDown.SearchRadius : _b.Rules.HullDown.OverwatchRadius);
+        }
+        if (backingOff) t.HullDownSpot = null;
+
         // After a bound, halt a moment if there is anyone to shoot at.
         if (!t.IsMoving && t.HaltUntil < _b.Time && g.Knowledge.Count > 0 && t.GunTarget != null)
             t.HaltUntil = _b.Time + OverwatchHalt;
@@ -113,12 +137,14 @@ public sealed class TankBrain
             : t.GunAim != null ? "Main gun on where the enemy was seen"
             : t.Target != null ? $"Machine gun on {t.Target.Label}"
             : g.Status;
+        if (t.BackingOff) t.Thought = $"Backing off: danger {t.CrewDanger:0} > nerve {t.CrewTolerance:0}. " + t.Thought;
     }
 
     /// <summary>The main gun goes for enemy tanks first, then anti-tank guns and machine guns, then bunches of men.</summary>
     private void PickGunTarget(Soldier t)
     {
         var gun = t.MainGun!;
+        bool lowRounds = _b.LowOnRounds(t);
         Soldier? best = null;
         float bestScore = 0f;
         foreach (var e in t.VisibleEnemies)
@@ -133,6 +159,8 @@ public sealed class TankBrain
                 int bunch = 0;
                 foreach (var o in _b.Hash.Near(e.Side, e.Position, gun.BlastRadius)) if (o.IsActive) bunch++;
                 score = bunch * (e.Weapon.CanHurtArmour ? 4f : e.Weapon.IsMachineGun ? 2f : 1f) * (e.MoraleState == MoraleState.Broken ? 0.3f : 1f);
+                // Low on rounds: save them for clear targets (vehicle-supply.md).
+                if (lowRounds && score < _b.Rules.VehicleSupply.LowAmmoMinScore) continue;
             }
             score *= 1f + 50f / MathF.Max(d, 20f);
             if (e == t.GunTarget) score *= 1.3f;
@@ -145,7 +173,7 @@ public sealed class TankBrain
         }
         t.GunTarget = best;
         t.GunAim = null;
-        if (best == null && t.Group.Order is GroupOrder.Suppress or GroupOrder.Attack)
+        if (best == null && !lowRounds && t.Group.Order is GroupOrder.Suppress or GroupOrder.Attack)
         {
             // Nobody in sight: shell where the enemy was last seen near the objective.
             Contact? c = null;

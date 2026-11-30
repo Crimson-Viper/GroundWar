@@ -77,7 +77,8 @@ public sealed partial class Battle
 
     /// <summary>How fast it can be driven: the driver, or the bow gunner in his seat (slower), or not at all.</summary>
     internal static float DriveFactor(Soldier tank) =>
-        CrewFit(tank, CrewRole.Driver) ? 1f : CrewFit(tank, CrewRole.BowGunner) ? 0.7f : 0f;
+        tank.Fuel <= 0f ? 0f // out of fuel (vehicle-supply.md)
+        : CrewFit(tank, CrewRole.Driver) ? 1f : CrewFit(tank, CrewRole.BowGunner) ? 0.7f : 0f;
 
     /// <summary>Without its commander's head out of the hatch, a tank sees half as much.</summary>
     internal static float LookoutFactor(Soldier tank) => CrewFit(tank, CrewRole.Commander) ? 1f : 0.5f;

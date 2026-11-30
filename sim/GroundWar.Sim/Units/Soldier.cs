@@ -71,6 +71,29 @@ public sealed class Soldier
     /// over the tanks that are moving.</summary>
     public Vector2? PlatoonGoal { get; set; }
     public bool Overwatch { get; set; }
+    /// <summary>Crew nerve (docs/systems/crew-nerve.md): danger and tolerance worked out by the tank commander,
+    /// whether the crew are backing off out of the threat's sight, and where to.</summary>
+    public float CrewDanger { get; set; }
+    public float CrewTolerance { get; set; }
+    public bool BackingOff { get; set; }
+    public Vector2? BackOffSpot { get; set; }
+    public float BackOffSince { get; set; }
+    /// <summary>Driving backwards (front armour kept to the threat).</summary>
+    public bool Reversing { get; set; }
+    /// <summary>Hull-down (docs/systems/hull-down.md): the spot behind a crest the commander picked, and when he looks again.</summary>
+    public Vector2? HullDownSpot { get; set; }
+    public float NextHullDownLook { get; set; }
+    /// <summary>Fuel and resupply (docs/systems/vehicle-supply.md): metres of driving left, whether it is going back to
+    /// fill up and rearm, at which depot, and when it started filling up there.</summary>
+    public float Fuel { get; set; } = float.PositiveInfinity;
+    public bool Resupplying { get; set; }
+    public Depot? ResupplyDepot { get; set; }
+    public float ResupplyStarted { get; set; } = -1f;
+    /// <summary>When a round last came through the armour, and when one last bounced off; whether by surprise.</summary>
+    public float LastPenetrated { get; set; } = -1000f;
+    public float LastStruck { get; set; } = -1000f;
+    public bool PenetratedBySurprise { get; set; }
+    public bool StruckBySurprise { get; set; }
     /// <summary>The crew have got out (knocked out, or abandoned).</summary>
     public bool BailedOut { get; set; }
 
