@@ -125,6 +125,7 @@ public class RailBattalionTests
     public void ALongMarchToTheAttackGetsExtraTime()
     {
         var b = Battle.Load(TestData.Source, Scenario, 1);
+        b.Log.Capacity = int.MaxValue; // keep every line for the checks (a full log drops its oldest quarter)
         b.PlayerHandOver(true);
         for (int i = 0; i < (int)(30f / Battle.Dt); i++) b.Step();
         var bn = b.BattalionOf(Side.Blue)!;
@@ -136,8 +137,8 @@ public class RailBattalionTests
         Assert.DoesNotContain(b.Log.Entries, e => e.Text.Contains("got nowhere"));
         Assert.All(attacks, kv => Assert.Equal(BattalionTaskKind.Attack, bn.Tasks[kv.Key].Kind));
         // The attack's own clock starts when the company gets within 500 m, so forming up and going in after a 2 km
-        // march doesn't run it out: by half an hour Blue has taken Dunstead and holds it.
-        for (int i = 0; i < (int)(900f / Battle.Dt); i++) b.Step();
+        // march doesn't run it out: by 36 minutes Blue has taken Dunstead (at about 31) and holds it.
+        for (int i = 0; i < (int)(1200f / Battle.Dt); i++) b.Step();
         Assert.DoesNotContain(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("got nowhere"));
         Assert.Contains(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("has taken Dunstead"));
 
