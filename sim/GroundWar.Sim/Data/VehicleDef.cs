@@ -37,4 +37,17 @@ public sealed class VehicleDef
     public float StandOff { get; set; } = 45f;
     /// <summary>How far a full tank of fuel takes it, in metres of driving (docs/systems/vehicle-supply.md).</summary>
     public float FuelRange { get; set; } = 160000f;
+
+    // Soft vehicles (Core AI Spec, Agreed 30 Nov 2026: trucks first; docs/systems/trucks.md).
+    /// <summary>No armour: a soft vehicle such as a truck. Bullets can wreck it; it is not a tank anywhere in the code.</summary>
+    public bool Soft { get; set; }
+    /// <summary>Soft vehicles: chance that one rifle or machine-gun bullet that hits wrecks it (engine, tyres, driver).
+    /// Grenades, shells and tank fire always do.</summary>
+    public float WreckChance { get; set; } = 0.15f;
+    /// <summary>What a full truck carries: ammunition in men's full loads, building supplies and rations in squad loads,
+    /// fuel in metres of a tank's driving.</summary>
+    public float CargoAmmo { get; set; }
+    public float CargoStores { get; set; }
+    public float CargoRations { get; set; }
+    public float CargoFuel { get; set; }
 }

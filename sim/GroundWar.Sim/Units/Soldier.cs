@@ -46,7 +46,9 @@ public sealed class Soldier
     // Vehicle. A tank is one "soldier" standing for the whole crew: Weapon is its machine gun,
     // MainGun its cannon. Facing is the hull; the turret turns on its own.
     public VehicleDef? Vehicle { get; init; }
-    public bool IsTank => Vehicle != null;
+    public bool IsTank => Vehicle is { Soft: false };
+    /// <summary>A soft vehicle (a supply truck, docs/systems/trucks.md). Not a tank: it has no armour and no gun.</summary>
+    public bool IsTruck => Vehicle is { Soft: true };
     public WeaponDef? MainGun { get; init; }
     public Vector2 TurretFacing { get; set; } = Vector2.UnitX;
     public int MainGunAmmo { get; set; }

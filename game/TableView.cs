@@ -190,7 +190,7 @@ public partial class TableView : Node3D
             if (!show) continue;
             ctr.Block.Position = Draw.To3Flat(g.Centroid, Height + 0.7f);
             string name = g.IsCompanyHq ? $"{g.Company!.Name} HQ" : g.Name.Replace(" Squad", "");
-            ctr.Label.Text = g.IsVehicles ? $"{name}\n▲" : $"{name}\n{g.CountEffective}/{g.Members.Count}";
+            ctr.Label.Text = g.IsVehicles ? $"{name}\n▲" : g.IsTrucks ? $"{name}\n■" : $"{name}\n{g.CountEffective}/{g.Members.Count}";
         }
 
         // Red pencil crosses where HQ thinks the enemy is (with fog; without it the enemy has counters).

@@ -36,7 +36,7 @@ public sealed partial class Battle
         foreach (var g in _groups)
         {
             // Tanks and gun crews always run in full: there are few of them, and they work to their own timers.
-            if (!ar.Enabled || g.IsVehicles || g.IsCrew) { g.Activity = Activity.Contact; continue; }
+            if (!ar.Enabled || g.IsVehicles || g.IsTrucks || g.IsCrew) { g.Activity = Activity.Contact; continue; }
             // A new order wakes the squad, whoever gave it.
             if (g.Order != g.ActivityOrder || Vector2.DistanceSquared(g.Objective, g.ActivityObjective) > 1f)
             {

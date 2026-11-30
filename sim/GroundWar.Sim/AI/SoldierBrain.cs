@@ -495,6 +495,10 @@ public sealed class SoldierBrain
     private static bool IsHolding(Soldier s) =>
         s.Task == TaskMode.Hold || Vector2.DistanceSquared(s.Position, s.TaskPosition) <= (s.TaskRadius + 1.5f) * (s.TaskRadius + 1.5f);
 
+    /// <summary>A supply truck has no gun: it scores like a tenth of a rifleman, so men shoot at one only when there is
+    /// no enemy soldier worth a round in sight (docs/systems/trucks.md).</summary>
+    private const float TruckThreat = 0.1f;
+
     internal Soldier? PickTarget(Soldier s)
     {
         Soldier? best = null;
@@ -512,6 +516,7 @@ public sealed class SoldierBrain
             if (lowAmmo && _b.HitChance(s, e) < _b.Rules.FireDiscipline.LowAmmoMinHitChance) continue; // not worth a round
             if (_b.FriendNear(s, e.Position, 4f)) continue; // don't shoot into a melee with your mates
             float threat = e.Weapon.Threat * (e.IsLeader ? 1.5f : 1f) * (_b.Time - e.LastFiredTime < 3f ? 1.3f : 1f);
+            if (e.IsTruck) threat = TruckThreat; // no gun: worth a shot only when no man is (trucks.md)
             if (e.MoraleState == MoraleState.Broken) threat *= 0.5f;
             // An anti-tank rifleman is there for the tanks: a hit that can go through the armour counts most.
             if (s.Weapon.CanHurtArmour)

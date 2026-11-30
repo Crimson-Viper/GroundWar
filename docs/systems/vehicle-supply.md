@@ -73,8 +73,9 @@ up". From then on:
 4. **Then the tank** carries on with its order, or, with less fuel than it needs to be sure of reaching the depot
    later, drives back to fill up properly (the rule above).
 
-Trucks will take over long fuel runs once they exist (spec open question 17); carrying parties remain for the last
-stretch and for depots without a truck. The long-hold timeline's summary counts "out of fuel" and "recovered".
+**Trucks first.** If the depot's supply truck is parked there and it is safe to drive to the tank (no enemy its side
+knows of within 300 m, line not cut), the truck goes instead and the parties leave it alone: it brings 60 km of fuel
+and is far quicker. See [Supply trucks](trucks.md). The long-hold timeline's summary counts "out of fuel" and "recovered".
 
 ## Results
 Nothing changes in today's battles, which last under 15 minutes on maps a few kilometres across: no tank burns 160 km
@@ -94,7 +95,6 @@ low on rounds the crew save them; a stranded tank is sent one party with fuel ca
 no fuel is sent along a line the enemy stands across; a side with no depot never runs out of fuel; a tank 300 m from a dump in a walled yard, and one 850 m away, find a way back.
 
 ## Not done yet
-- Fuel and ammunition trucks bringing supply forward. Today a stranded tank is reached on foot, and a tank low on
-  rounds has to drive back.
+- Trucks bring fuel to stranded tanks but not tank rounds; a tank low on rounds still drives back.
 - Depots never run dry of fuel or shells.
 - Out of armour-piercing only, a tank doesn't yet steer clear of enemy tanks.

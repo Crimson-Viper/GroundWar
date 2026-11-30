@@ -370,6 +370,17 @@
     "caveInAfter": 1800,         // ...and then this long before it caves in (no better than a shell crater)
     "checkInterval": 5, "manRadius": 1.2 // how often holes are checked; a man this close to one is in it
   },
+  // Supply trucks, the first soft vehicle (docs/systems/trucks.md).
+  "trucks": {
+    "enabled": true,
+    "perDepot": 1,               // trucks parked at each depot
+    "minDistance": 500,          // only jobs further than this from the depot; nearer squads get carrying parties
+    "keepBack": 300,             // won't drive to a spot a known enemy is this close to; turns back if one is within half
+    "enemyMemory": 120,          // sightings this recent count for keepBack
+    "turnBackAfterFire": 3,      // shot at this recently: the driver turns back with his load
+    "loadTime": 240, "unloadTime": 120, // seconds at the depot and at the drop
+    "dropRadius": 40             // stops this close to the squad or tank and unloads
+  },
   "supply": {                    // depots, carrying parties, supply lines that can be cut, ammunition, building supplies and rations: see docs/systems/supply.md
     "enabled": true,
     "checkInterval": 10,         // seconds between supply checks for each squad

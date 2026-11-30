@@ -74,7 +74,7 @@ public sealed partial class Battle
         if (exposed) p *= pr.FiringMultiplier;
         else if (target.Action == SoldierAction.Engage && target.Target != null && !target.IsTank) p *= pr.AimingMultiplier;
         if (target.IsMoving && target.MoveMode != MoveMode.Crawl) p *= pr.MovingMultiplier;
-        if (target.IsTank) p *= target.Vehicle!.SpotMultiplier;
+        if (target.Vehicle != null) p *= target.Vehicle.SpotMultiplier; // tanks and trucks
         else
         {
             if (target.Stance == Stance.Prone) p *= pr.ProneMultiplier;

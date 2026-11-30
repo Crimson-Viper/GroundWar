@@ -147,7 +147,7 @@ public partial class SoldierCrowd : Node3D
             Positions[i] = pos;
             bool shown = s.Status is not (SoldierStatus.Routed or SoldierStatus.OnTrain) && !s.InTank && visible(s); // crews inside tanks aren't drawn
             Shown[i] = shown;
-            if (!shown || s.IsTank) // tanks are drawn by TankView
+            if (!shown || s.Vehicle != null) // tanks are drawn by TankView, trucks by TruckView
             {
                 Hide(_bodyBuf, i * BodyStride);
                 Hide(_rifleBuf, i * PartStride);
@@ -209,7 +209,7 @@ public partial class SoldierCrowd : Node3D
             Positions[i] = pos;
             bool shown = s.Status is not (SoldierStatus.Routed or SoldierStatus.OnTrain) && !s.InTank && visible(s); // crews inside tanks aren't drawn
             Shown[i] = shown;
-            int pose = !shown || s.IsTank ? -1 // tanks are drawn by TankView
+            int pose = !shown || s.Vehicle != null ? -1 // tanks are drawn by TankView, trucks by TruckView
                 : s.Status == SoldierStatus.Dead ? 3
                 : !s.IsActive ? 2 // wounded men lie down
                 : s.Stance switch { Stance.Standing => 0, Stance.Crouched => 1, _ => 2 };

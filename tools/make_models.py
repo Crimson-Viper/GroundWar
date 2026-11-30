@@ -1,4 +1,4 @@
-# Makes the placeholder 3D models in models/: soldier.glb and tank.glb.
+# Makes the placeholder 3D models in models/: soldier.glb, tank.glb and truck.glb.
 # Run: python3 tools/make_models.py   (needs only Python 3, no Blender)
 #
 # Everything is built from simple shapes (boxes, slanted boxes, cylinders, extruded outlines) and written
@@ -392,10 +392,79 @@ def make_tank(path):
     root = g.add_node("Tank", children=[hull, turret])
     g.write(path, [root])
 
+# ------------------------------------------------------------------ truck
+# The supply truck (docs/systems/trucks.md). Matches data/vehicles.json: 6.5 m long, 2.3 m wide. A 3-ton
+# lorry: bonnet and open-backed cab at the front, a canvas tilt over the load bed, two axles (doubled at the back).
+TRUCK_MATS = {
+    "Team":   (0.80, 0.80, 0.76, 0.75, 0.1),    # painted bodywork
+    "Canvas": (0.50, 0.47, 0.36, 0.95, 0.0),    # the tilt over the load
+    "Tyre":   (0.13, 0.13, 0.12, 0.95, 0.0),
+    "Metal":  (0.14, 0.14, 0.14, 0.5, 0.6),     # chassis, bumper, grille
+    "Glass":  (0.25, 0.30, 0.33, 0.2, 0.3),
+    "Gear":   (0.36, 0.32, 0.22, 0.95, 0.0),    # jerrycans, crates
+}
+
+def truck_body():
+    m = Mesh()
+    L, W = 6.5, 2.3
+    front, back = L / 2, -L / 2
+    # Chassis rails and bumper.
+    for x in (-0.45, 0.45):
+        m.box("Metal", (x, 0.75, 0.0), (0.12, 0.18, L - 0.2))
+    m.box("Metal", (0, 0.72, front - 0.05), (W - 0.1, 0.16, 0.12))
+    # Bonnet and radiator grille.
+    m.box("Team", (0, 1.15, front - 0.75), (1.3, 0.7, 1.3), top_scale=(0.95, 1.0))
+    m.box("Metal", (0, 1.12, front - 0.09), (1.1, 0.55, 0.04))
+    for x in (-0.55, 0.55):                                   # headlights
+        m.cylinder("Metal", (x, 1.3, front - 0.12), (x, 1.3, front - 0.02), 0.11, seg=8)
+    # Mudguards over the front wheels.
+    for s in (-1, 1):
+        m.box("Team", (s * 0.95, 1.12, front - 1.0), (0.4, 0.06, 1.05))
+    # Cab: floor, sides, windscreen frame and a soft top.
+    cz = front - 1.9
+    m.box("Team", (0, 0.95, cz), (W - 0.1, 0.12, 1.1))
+    for s in (-1, 1):
+        m.box("Team", (s * (W / 2 - 0.08), 1.35, cz), (0.06, 0.7, 1.0))
+    m.box("Glass", (0, 1.95, cz + 0.5), (W - 0.3, 0.55, 0.04))
+    m.box("Team", (0, 1.62, cz + 0.52), (W - 0.1, 0.12, 0.06))
+    m.box("Canvas", (0, 2.3, cz), (W - 0.1, 0.06, 1.1))
+    m.box("Team", (0, 1.25, cz - 0.4), (1.6, 0.6, 0.12))      # seat back
+    # Load bed: floor and low sides, team painted; canvas tilt on hoops above.
+    bz0, bz1 = back + 0.05, cz - 0.6
+    bc, bl = (bz0 + bz1) / 2, bz1 - bz0
+    m.box("Team", (0, 1.05, bc), (W, 0.12, bl))
+    for s in (-1, 1):
+        m.box("Team", (s * (W / 2 - 0.03), 1.32, bc), (0.06, 0.45, bl))
+    m.box("Team", (0, 1.32, bz0 + 0.03), (W, 0.45, 0.06))     # tailboard
+    m.box("Canvas", (0, 2.05, bc), (W + 0.04, 1.1, bl - 0.1), top_scale=(0.9, 1.0))
+    # A stack of jerrycans and a crate just inside the open back.
+    for k in range(3):
+        m.box("Gear", (-0.6 + 0.3 * k, 1.38, bz0 + 0.35), (0.16, 0.5, 0.35))
+    m.box("Gear", (0.55, 1.35, bz0 + 0.45), (0.6, 0.45, 0.5))
+    # Wheels: one at each side at the front axle, doubled at the rear.
+    for z, double in ((front - 1.0, False), (back + 1.4, True)):
+        for s in (-1, 1):
+            xs = [s * 0.95] if not double else [s * 0.85, s * 1.07]
+            for x in xs:
+                m.cylinder("Tyre", (x - 0.11, 0.45, z), (x + 0.11, 0.45, z), 0.45, seg=12)
+            m.cylinder("Metal", (s * 1.18, 0.45, z), (s * 1.2, 0.45, z), 0.18, seg=8)
+        m.cylinder("Metal", (-0.9, 0.45, z), (0.9, 0.45, z), 0.06, seg=6)   # axle
+    # Spare wheel behind the cab, exhaust under the right side.
+    m.cylinder("Tyre", (0.0, 1.5, cz - 0.55), (0.0, 1.5, cz - 0.75), 0.42, seg=12)
+    m.cylinder("Metal", (-0.8, 0.6, cz), (-0.8, 0.6, back + 2.5), 0.05, seg=6)
+    return m
+
+def make_truck(path):
+    g = Gltf(TRUCK_MATS)
+    body = g.add_node("Body", g.add_mesh("Body", truck_body()))
+    root = g.add_node("Truck", children=[body])
+    g.write(path, [root])
+
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, "..", "models")
     os.makedirs(out, exist_ok=True)
     make_soldier(os.path.join(out, "soldier.glb"))
     make_tank(os.path.join(out, "tank.glb"))
-    print("Wrote models/soldier.glb and models/tank.glb")
+    make_truck(os.path.join(out, "truck.glb"))
+    print("Wrote models/soldier.glb, models/tank.glb and models/truck.glb")

@@ -20,5 +20,24 @@
     "sizeHitMultiplier": 3,   // easier to hit
     "standOff": 45,           // won't close to less than this from enemy infantry without its own infantry near
     "fuelRange": 160000       // metres of driving on a full tank (docs/systems/vehicle-supply.md)
+  },
+  // The first soft vehicle (Core AI Spec, Agreed 30 Nov 2026): a supply truck. No armour, no gun. It hauls
+  // supplies and fuel from its depot to the squads and tanks that need them (docs/systems/trucks.md).
+  "truck": {
+    "name": "Supply truck",
+    "soft": true,
+    "speed": 9.0,             // metres per second across open ground (faster on roads)
+    "turnRate": 50,
+    "length": 6.5, "width": 2.3,
+    "armourFront": 0, "armourSide": 0, "armourRear": 0,
+    "mainGun": "",
+    "crew": 0,                // the driver isn't modelled as a man (yet)
+    "spotMultiplier": 3,      // big and dusty: easy to see
+    "sizeHitMultiplier": 2.5, // easy to hit
+    "wreckChance": 0.15,      // each bullet that hits it; grenades, shells and tank fire always wreck it
+    "cargoAmmo": 40,          // men's full loads of ammunition (a carrying party of six brings 24)
+    "cargoStores": 4,         // squad loads of building supplies (a party brings 3)
+    "cargoRations": 4,        // squad loads of rations
+    "cargoFuel": 60000        // metres of a tank's driving (jerrycans; a party of six brings 30 km)
   }
 }

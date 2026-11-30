@@ -34,6 +34,7 @@ public sealed class Rules
     public ReadinessRules Readiness { get; set; } = new();
     public PositionRules Positions { get; set; } = new();
     public SupplyRules Supply { get; set; } = new();
+    public TruckRules Trucks { get; set; } = new();
     public WorksRules Works { get; set; } = new();
     public ActivityRules Activity { get; set; } = new();
     public TerrainRules Terrain { get; set; } = new();
@@ -879,6 +880,30 @@ public sealed class PositionRules
     public float CheckInterval { get; set; } = 5f;
     /// <summary>A man this close to a hole's centre (metres) is in it, and keeps it up.</summary>
     public float ManRadius { get; set; } = 1.2f;
+}
+
+/// <summary>Supply trucks (Core AI Spec, Agreed 30 Nov 2026: trucks are the first soft vehicle). See
+/// docs/systems/trucks.md.</summary>
+public sealed class TruckRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Supply trucks parked at each depot (the vehicle type is "truck" in data/vehicles.json).</summary>
+    public int PerDepot { get; set; } = 1;
+    /// <summary>A truck only takes jobs further than this (metres) from its depot; nearer squads are walked to by the
+    /// carrying parties. A stranded tank is driven to however near it is.</summary>
+    public float MinDistance { get; set; } = 500f;
+    /// <summary>A truck won't drive to a spot that any enemy its side knows of is this close to (metres), and turns
+    /// back if such an enemy turns up within half of it of the truck.</summary>
+    public float KeepBack { get; set; } = 300f;
+    /// <summary>Only sightings this recent (seconds) count for KeepBack.</summary>
+    public float EnemyMemory { get; set; } = 120f;
+    /// <summary>Shot at this recently (seconds), the driver turns back with his load.</summary>
+    public float TurnBackAfterFire { get; set; } = 3f;
+    /// <summary>Seconds to load at the depot, and to unload at the drop.</summary>
+    public float LoadTime { get; set; } = 240f;
+    public float UnloadTime { get; set; } = 120f;
+    /// <summary>The truck stops this close (metres) to the squad or tank it is driving to, and unloads.</summary>
+    public float DropRadius { get; set; } = 40f;
 }
 
 /// <summary>The first piece of logistics: depots, supply reaching squads along a line that can be cut, and squads'

@@ -202,7 +202,15 @@ public partial class Hud : CanvasLayer
             var s = selected;
             var t = new StringBuilder();
             t.AppendLine($"{s.Label}  {s.Role}, {s.Group.Name}");
-            if (s.IsTank)
+            if (s.IsTruck && battle.TruckOf(s) is { } truck)
+            {
+                t.AppendLine($"Status: {(s.Status == SoldierStatus.Dead ? "Wrecked" : "Running")}");
+                t.AppendLine($"Doing: {truck.Doing}");
+                if (truck.Ammo > 0f || truck.Fuel > 0f || truck.Stores > 0f)
+                    t.AppendLine($"Aboard: {truck.Ammo:0} loads of ammunition, {truck.Stores:0.#} of stores, {truck.Rations:0.#} of rations, fuel for {truck.Fuel / 1000f:0} km");
+                t.AppendLine($"Loads delivered: {truck.Trips}");
+            }
+            else if (s.IsTank)
             {
                 var v = s.Vehicle!;
                 t.AppendLine($"Status: {(s.Status == SoldierStatus.Dead ? "Knocked out" : s.Immobilised ? "Immobilised (tracks broken)" : "Running")}");
