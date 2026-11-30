@@ -63,6 +63,28 @@
     "crawlRadius": 8,            // better cover this close: crawl to it
     "fallBackRadius": 40         // otherwise run back to cover up to this far that isn't nearer the enemy
   },
+  // Vehicle crews: danger from what can get through the armour, tolerance from the crew's nerve
+  // (docs/systems/crew-nerve.md). Past tolerance the tank backs out of sight, front kept to the threat.
+  "crewRisk": {
+    "enabled": true,
+    "leaderNearby": 8, "leaderRadius": 80, // platoon leader's tank this close
+    "crewLosses": 30,            // tolerance down by this times the share of the crew hit
+    "penetratedDanger": 45, "penetratedTime": 25, // a round came through: fades over 25 s
+    "struckDanger": 20, "struckTime": 10,         // an anti-tank round bounced off
+    "surpriseFactor": 2,         // a hit from a gun nobody had seen counts double
+    "gunThreat": 30,             // a known tank or gun that can get through the armour facing it
+    "closeAtThreat": 25, "closeAtMargin": 40,     // a bazooka within its range + 40 m
+    "extraThreatShare": 0.5,     // threats after the worst count half
+    "threatMemory": 20,          // seconds a threat is remembered
+    "hunterDanger": 15,          // enemy infantry inside stand-off, none of ours near
+    "aloneDanger": 8, "aloneRadius": 100,
+    "penetratedNerve": 15, "struckNerve": 4,
+    "recoverPerSecond": 1, "quietTime": 15,
+    "resumeRatio": 0.8,          // back to orders under 0.8 x tolerance
+    "backOffMin": 20, "backOffMax": 90, // looks this far back for a spot out of the threat's sight
+    "reverseSpeed": 0.5,         // reverses at half speed
+    "minBackOffTime": 12         // stays backed off at least this long
+  },
   // Hearing: gunfire and movement give a rough position (docs/systems/hearing-and-holding-fire.md).
   "hearing": {
     "rifleRange": 500, "machineGunRange": 800, "heavyRange": 900, // how far a squad hears each

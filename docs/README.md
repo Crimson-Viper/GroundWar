@@ -50,6 +50,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Replays and reports](systems/replays-and-reports.md) | Replays from the seed and your orders, rewinding, the after-action report |
 | [Drawing the battle](systems/rendering.md) | The Godot side: batched drawing, overlays, the HUD and log |
 | [Tanks](systems/tanks.md) | Armour, guns (HE and AP), anti-tank weapons, crews and bailing out, the tank commander AI, platoons, tanks in company plans |
+| [Crew nerve](systems/crew-nerve.md) | A tank crew's danger (only what can get through the armour) against their nerve; past it they reverse out of the threat's sight, front first, then carry on |
 | [Models](models.md) | The soldier and tank models, and how to swap in your own from Blender |
 
 ## Tools

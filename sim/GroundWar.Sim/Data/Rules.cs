@@ -10,6 +10,7 @@ public sealed class Rules
     public CombatRules Combat { get; set; } = new();
     public MoraleRules Morale { get; set; } = new();
     public RiskRules Risk { get; set; } = new();
+    public CrewRiskRules CrewRisk { get; set; } = new();
     public HearingRules Hearing { get; set; } = new();
     public FireDisciplineRules FireDiscipline { get; set; } = new();
     public StandingRules Standing { get; set; } = new();
@@ -926,3 +927,61 @@ public sealed class WorksRules
     public float WireUpkeep { get; set; } = 0.5f;
     public float TrenchUpkeep { get; set; } = 0.25f;
 }
+
+/// <summary>
+/// A vehicle crew's danger and tolerance (docs/systems/crew-nerve.md, Core AI Spec "Vehicles"). The crew only fear
+/// what can get through their armour. Past tolerance they back out of sight, front armour kept to the threat.
+/// </summary>
+public sealed class CrewRiskRules
+{
+    public bool Enabled { get; set; } = true;
+    // Tolerance = crew nerve + platoon leader near - crew losses.
+    public float LeaderNearby { get; set; } = 8f;
+    public float LeaderRadius { get; set; } = 80f;
+    /// <summary>Taken off for the whole crew gone (scaled by the share of the crew killed or wounded inside).</summary>
+    public float CrewLosses { get; set; } = 30f;
+
+    // Danger = hits + guns that can get through the armour facing them + tank-hunters close + alone.
+    /// <summary>A round came through the armour: this much danger, fading to nothing over PenetratedTime seconds.</summary>
+    public float PenetratedDanger { get; set; } = 45f;
+    public float PenetratedTime { get; set; } = 25f;
+    /// <summary>An anti-tank round bounced off: this much danger, fading over StruckTime seconds.</summary>
+    public float StruckDanger { get; set; } = 20f;
+    public float StruckTime { get; set; } = 10f;
+    /// <summary>A hit from a shooter the crew didn't know about counts this much more (danger and nerve).</summary>
+    public float SurpriseFactor { get; set; } = 2f;
+    /// <summary>A known enemy tank or gun that can get through the armour facing it: up to this much (less at long range).</summary>
+    public float GunThreat { get; set; } = 30f;
+    /// <summary>A known infantry anti-tank weapon (bazooka) close enough to fire and able to get through.</summary>
+    public float CloseAtThreat { get; set; } = 25f;
+    /// <summary>The bazooka counts while within its range plus this margin.</summary>
+    public float CloseAtMargin { get; set; } = 40f;
+    /// <summary>Each threat after the worst one counts this share.</summary>
+    public float ExtraThreatShare { get; set; } = 0.5f;
+    /// <summary>A threat last seen longer ago than this is no longer counted.</summary>
+    public float ThreatMemory { get; set; } = 20f;
+    /// <summary>Enemy infantry inside the stand-off distance and none of our own within 30 m.</summary>
+    public float HunterDanger { get; set; } = 15f;
+    /// <summary>No friendly tank or infantry within AloneRadius.</summary>
+    public float AloneDanger { get; set; } = 8f;
+    public float AloneRadius { get; set; } = 100f;
+
+    // Nerve.
+    public float PenetratedNerve { get; set; } = 15f;
+    public float StruckNerve { get; set; } = 4f;
+    /// <summary>Nerve comes back this fast once nothing has hit the tank for QuietTime seconds.</summary>
+    public float RecoverPerSecond { get; set; } = 1f;
+    public float QuietTime { get; set; } = 15f;
+
+    // Backing off.
+    /// <summary>Past tolerance the crew back off; they take up their orders again under ResumeRatio x tolerance.</summary>
+    public float ResumeRatio { get; set; } = 0.8f;
+    /// <summary>How far back they look for a spot the threat can't see.</summary>
+    public float BackOffMin { get; set; } = 20f;
+    public float BackOffMax { get; set; } = 90f;
+    /// <summary>Reversing speed as a share of forward speed.</summary>
+    public float ReverseSpeed { get; set; } = 0.5f;
+    /// <summary>Having backed off, they stay at least this long before moving up again.</summary>
+    public float MinBackOffTime { get; set; } = 12f;
+}
+

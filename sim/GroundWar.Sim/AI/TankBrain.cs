@@ -9,7 +9,7 @@ namespace GroundWar.Sim.AI;
 /// to fire the main gun, sweeps infantry with the machine gun, keeps his front armour towards anything that
 /// can hurt him, and won't drive into enemy infantry without his own infantry close by.
 /// </summary>
-public sealed class TankBrain
+public sealed partial class TankBrain
 {
     private readonly Battle _b;
     private readonly SquadBrain _squads;
@@ -28,6 +28,7 @@ public sealed class TankBrain
 
         PickGunTarget(t);
         PickMgTarget(t);
+        bool backingOff = CrewNerve(t);
 
         // Goal for the order.
         Vector2 goal = g.Order switch
@@ -57,6 +58,11 @@ public sealed class TankBrain
             g.Status = t.Immobilised ? "Immobilised: fighting where it stands" : "Nobody left to drive it: fighting where it stands";
             _b.MaybeAbandonStuck(t, nearestInfantry, support);
             if (!t.IsActive) return;
+        }
+        else if (backingOff)
+        {
+            // Staying alive beats the order (crew-nerve.md); the order is still there when they steady.
+            BackOff(t);
         }
         else if (tooClose && g.Order != GroupOrder.Hold)
         {
@@ -113,6 +119,7 @@ public sealed class TankBrain
             : t.GunAim != null ? "Main gun on where the enemy was seen"
             : t.Target != null ? $"Machine gun on {t.Target.Label}"
             : g.Status;
+        if (t.BackingOff) t.Thought = $"Backing off: danger {t.CrewDanger:0} > nerve {t.CrewTolerance:0}. " + t.Thought;
     }
 
     /// <summary>The main gun goes for enemy tanks first, then anti-tank guns and machine guns, then bunches of men.</summary>

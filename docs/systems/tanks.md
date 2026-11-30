@@ -127,6 +127,8 @@ attack as a death trap, the tanks are the support he asked for, and he thinks ag
 - **Won't charge infantry alone**: if enemy infantry is within 45 m (`standOff`) and none of its own infantry is within
   30 m, it holds back and says so ("Holding back: enemy infantry close and no infantry of our own with us").
 - Status and thought show in the HUD like a squad's.
+- **Backs off when the crew's nerve goes**: danger from anything that can get through its armour against the
+  crew's nerve; past it the tank reverses out of the threat's sight and carries on later (see [Crew nerve](crew-nerve.md)).
 
 ## Effect on infantry
 An enemy tank within 100 m drains the morale of men who have nothing that can hurt it (0.3 a second, half that in
