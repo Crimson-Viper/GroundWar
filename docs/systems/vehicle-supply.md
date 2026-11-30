@@ -40,6 +40,13 @@ of its fuel are real things on R.U.S.E.-sized maps.
   fuel, because there is nowhere to fill up.
 - **Survival first.** A crew backing out of sight ([Crew nerve](crew-nerve.md)) does that before driving back to the
   depot; a tank that can't move doesn't try.
+- **The long way back** (`Battle.LongTankPath`). A tank's path is found on the 1 m grid, and that search gives up
+  after 40,000 steps: enough for a few hundred metres, not for getting round a walled yard or across a big map. When it
+  fails on a drive of 100 m or more (`routes.planBeyond`), the way is planned first on the map bake's 64 m sectors (the
+  same search the squad routes use, see [Squad routes](squad-routes.md)) and then found on the 1 m grid one leg at a
+  time. A leg a tank can't drive (a waypoint in a wood) is skipped; if the last leg can't be driven there is no way.
+  Found by the [long-hold drill](long-hold.md): before this, a tank 300 m from its dump in a walled farm sat for an
+  hour with "Can't find a way back to the depot". Drives that the 1 m search manages are planned exactly as before.
 - The log shows "B42: out of main-gun rounds, going back to Blue Battalion HQ dump to fill up", then "filled up and
   rearmed ..., going back". The machine gun is refilled too.
 
@@ -53,7 +60,7 @@ into play on the 20 km maps and in long holds.
 ## How to test it
 `dotnet test sim/GroundWar.Sim.Tests --filter VehicleSupply`: fuel burns driving and idling; out of fuel a tank stays
 put; out of rounds it goes back, rearms in 2 minutes and goes again; low on fuel it heads back before it runs dry;
-low on rounds the crew save them; a side with no depot never runs out of fuel.
+low on rounds the crew save them; a side with no depot never runs out of fuel; a tank 300 m from a dump in a walled yard, and one 850 m away, find a way back.
 
 ## Not done yet
 - Fuel and ammunition trucks bringing supply forward (needs soft vehicles; spec open question 17). Today the tank has

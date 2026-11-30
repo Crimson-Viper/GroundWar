@@ -93,4 +93,26 @@ public class VehicleSupplyTests
         Run(b, 30f);
         Assert.True(float.IsPositiveInfinity(t.Fuel));
     }
+
+    [Fact]
+    public void ATankFindsItsWayBackToADepotFarBehindInAWalledYard()
+    {
+        // Long hold: Red's dump is in a walled farm 300 m behind the tanks, its gate on the far side. The 1 m search
+        // alone gives up long before it gets round the yard (docs/systems/long-hold.md, problem 1).
+        var b = Battle.Load(TestData.Source, "scenarios/long_hold.json", 1);
+        b.Step();
+        var t = b.Soldiers.First(s => s.IsTank && s.Side == Side.Red);
+        t.Position = new Vector2(2560f, 630f);
+        var depot = b.Depots.First(d => d.Side == Side.Red).Position;
+        Assert.Null(b.Map.TankNav.FindPath(t.Position, b.Map.TankNav.NearestWalkable(depot, 15f)));
+        Assert.True(b.SetTankMove(t, depot));
+        Assert.True(Vector2.Distance(t.Path![^1], depot) < 15f, "the path ends at the depot");
+        // Every step of it can be driven: no leg goes through a wall.
+        var at = t.Position;
+        foreach (var p in t.Path!) { Assert.True(b.Map.TankNav.StraightLineClear(at, p), $"blocked {at} -> {p}"); at = p; }
+        // And a far drive across a 1 km map: Blue's tanks back to their HQ yard.
+        var blue = b.Soldiers.First(s => s.IsTank && s.Side == Side.Blue);
+        blue.Position = new Vector2(1000f, 600f);
+        Assert.True(b.SetTankMove(blue, b.Depots.First(d => d.Side == Side.Blue).Position));
+    }
 }
