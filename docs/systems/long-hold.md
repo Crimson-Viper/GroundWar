@@ -114,8 +114,8 @@ On main before any fixes (seeds 1 to 8, four hours each):
 | Speed | 77–300 times real time |
 
 ## What the drill found
-Four problems that no short battle could show. Each is fixed in its own pull request, and this page's results are
-updated with each one.
+Four problems that no short battle could show. The first two each have their own pull request and the last two share
+one. The results above are from before the fixes; see [After the fixes](#after-the-fixes).
 
 1. **A tank can't find its way back to a far depot.** The tank path search on the 1 m grid gives up after 40,000
    steps, which is a few hundred metres round a walled yard. One of Red's tanks sat for over an hour with "Can't find a
@@ -131,15 +131,36 @@ updated with each one.
    minutes after it started, without a shot fired.
    **Fixed:** men work in shifts. A man in a hole stops deepening it or working on the works at tiredness 50 and
    rests until he is down to 25 ([Tiredness: working in shifts](tiredness.md)). No attack stops "spent" now, and Red's
-   attack reaches the wire and cuts gaps in 6 of 8 seeds (was 4). Holes take about two hours by the clock to get deep,
+   attack reaches the wire and cuts gaps in 5 of 8 seeds (was 4). Holes take about two hours by the clock to get deep,
    so there is less wire and trench at the end (6 to 8 belts and 18 to 96 m of trench, against 9 belts and 230 to
    330 m), and the 1:00 to 1:30 rows of the expected outcomes now happen at about 2:00 to 2:30.
 3. **Trench upkeep grows out of all proportion.** Each finished trench adds a quarter to a squad's upkeep of building
    supplies, but a squad of ten joins its holes with 10 to 17 short trenches of 2 to 5 m. That made a full load last
    half an hour instead of two hours: squads ran out between carrying-party trips again and again, and their deep
    holes wore away while the parties were still on the road.
+   **Fixed:** trench upkeep goes by the metre, a tenth per 10 m ([Trenches and wire](trenches-and-wire.md)). Supplied
+   squads out of building supplies, sampled every 20 minutes on seeds 1, 3, 5 and 7: 3 of 407 (was 9 of 400 with men
+   working in shifts, and 13 of 110 in the drill's first runs).
 4. **Trenches between holes that already touch.** Two holes 2 to 2.5 m apart were "joined" by a trench of no cells
    at all, logged as dug at once and counted towards upkeep.
+   **Fixed:** holes closer than a trench cell plus a metre (2.5 m) count as joined already, so no empty trench is
+   started, logged or counted.
+
+## After the fixes
+Seeds 1 to 8 with all four fixes:
+
+| Measure | Seeds 1–8 |
+|---|---|
+| Blue held on | 8 of 8 |
+| Wire belts finished | 6 to 8 |
+| Trench dug | 22–108 m (men work in shifts, so holes are deep at about 2:00 and works start later) |
+| Outpost cut off | 7 of 8 (one cut-off squad on Red's side too in some seeds) |
+| Squads that headed home after ten minutes cut off | 2 (seeds 7 and 8) |
+| Carrying party hand-overs | 18–25 |
+| Supplied squads out of building supplies (seeds 1, 3, 5, 7, every 20 min) | 3 of 407 samples |
+| Red's attack reached the wire and cut gaps | 4 of 8 (2 to 4 gaps); no attack stopped "spent" before it began |
+| Tank fill-ups | 5 every time (all five low-fuel tanks) |
+| Men hit | 15–62 (Red's tanks now join the attack) |
 
 ## Where in the code
 | File | What |

@@ -412,7 +412,7 @@
     "trenchLink": 12,            // two of the squad's deep holes this close (m) are joined by a trench
     "trenchCell": 1.5,           // a trench is dug a cell this long (m) at a time...
     "trenchWorkPerMetre": 1200,  // ...at this many man-seconds a metre
-    "wireUpkeep": 0.5, "trenchUpkeep": 0.25 // extra building supplies used for a belt, and for each finished trench
+    "wireUpkeep": 0.5, "trenchUpkeepPer10m": 0.1 // extra building supplies used for a belt, and for each 10 m of trench
   },
   "activity": {                  // activity LOD, how much thinking each squad does: see docs/systems/activity-lod.md
     "enabled": true,

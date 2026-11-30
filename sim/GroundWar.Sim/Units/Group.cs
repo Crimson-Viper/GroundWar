@@ -102,6 +102,8 @@ public sealed class Group
     public Map.TrenchLink? Digging { get; set; }
     /// <summary>Stretches of trench it has finished.</summary>
     public int TrenchesDug { get; set; }
+    /// <summary>Metres of trench the squad has dug (its upkeep goes by this, docs/systems/trenches-and-wire.md).</summary>
+    public float TrenchMetres { get; set; }
     /// <summary>Supply is reaching it: a depot in reach and no enemy across the line to it.</summary>
     public bool Supplied { get; set; } = true;
     /// <summary>When its supply was cut (-1 while supplied).</summary>

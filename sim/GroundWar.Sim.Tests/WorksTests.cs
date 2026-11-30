@@ -168,6 +168,54 @@ public class WorksTests
     }
 
     [Fact]
+    public void TrenchUpkeepGoesByTheMetreAndHolesThatTouchAreNotJoined()
+    {
+        var (b, g) = DugInDeep();
+        var wr = b.Rules.Works;
+        g.Wire = b.Map.AddWire(Vector2.Zero, Vector2.Zero, g.Side, g.Id);
+        g.Wire.Laying = false;
+        g.Wire.Integrity = 0f; // no belt: upkeep is the trench alone
+        Assert.Equal(0f, b.WorksUpkeep(g));
+        b.UpdateWorksForTest(5f);
+        var t = g.Digging!;
+        var man = g.Members.First(m => m.IsEffective);
+        b.WorkForTest(man, t.Length * wr.TrenchWorkPerMetre * 1.1f);
+        Assert.True(t.Done);
+        Assert.Equal(t.Cells.Count * wr.TrenchCell, g.TrenchMetres, 2);
+        Assert.Equal(g.TrenchMetres / 10f * wr.TrenchUpkeepPer10m, b.WorksUpkeep(g), 3);
+        // Ten stretches of a few metres each cost what their length costs, not ten times a fixed share
+        // (docs/systems/long-hold.md, problem 3).
+        Assert.True(b.WorksUpkeep(g) < 0.1f);
+
+        // Holes so close that they touch are joined already: no trench is started between them. Further apart, one is.
+        Assert.Null(PairDug(2.2f));
+        Assert.NotNull(PairDug(4f));
+    }
+
+    /// <summary>A squad dug in deep with every man 20 m from the next (too far to join) except two holes
+    /// <paramref name="gap"/> apart. The trench it starts, if any.</summary>
+    private static TrenchLink? PairDug(float gap)
+    {
+        var (b, g) = DugInDeep();
+        g.Wire = b.Map.AddWire(Vector2.Zero, Vector2.Zero, g.Side, g.Id);
+        g.Wire.Laying = false;
+        var men = g.Members.Where(m => m.IsEffective).ToList();
+        var across = new Vector2(-Vector2.Normalize(g.Facing).Y, Vector2.Normalize(g.Facing).X);
+        var start = men[0].Position;
+        for (int i = 0; i < men.Count; i++)
+        {
+            var at = i == 1 ? start + across * gap : start + across * (20f * i);
+            men[i].Position = at;
+            var cp = b.Map.AddFoxhole(at);
+            cp.Hole!.Depth = 1f;
+            men[i].Cover = cp;
+        }
+        b.Hash.Rebuild(b.Soldiers);
+        b.UpdateWorksForTest(5f);
+        return g.Digging;
+    }
+
+    [Fact]
     public void AnEmptyTrenchDecaysAndAMannedOneDoesNot()
     {
         var (b, g) = DugInDeep();
