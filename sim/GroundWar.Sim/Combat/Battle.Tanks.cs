@@ -42,15 +42,22 @@ public sealed partial class Battle
         _soldiers.Add(s);
         group.Members.Add(s);
         AddCrew(s, v);
+        // The crew's nerve is the tank's (crew-nerve.md): the average bravery of the men inside.
+        if (s.Crew.Count > 0 && Rules.CrewRisk.Enabled)
+        {
+            s.Bravery = s.Crew.Average(m => m.Bravery);
+            s.Nerve = s.Bravery;
+        }
     }
 
     /// <summary>The armour-piercing round for a tank's main gun, if it carries any.</summary>
     private WeaponDef? ApGun(Soldier t) => t.Vehicle!.MainGunAp != "" && Data.Weapons.TryGetValue(t.Vehicle.MainGunAp, out var w) ? w : null;
 
     /// <summary>Send a tank along a path it fits through.</summary>
-    internal bool SetTankMove(Soldier t, Vector2 destination)
+    internal bool SetTankMove(Soldier t, Vector2 destination, bool reverse = false)
     {
         if (t.Immobilised || DriveFactor(t) <= 0f) return false;
+        t.Reversing = reverse;
         var path = Map.TankNav.FindPath(t.Position, Map.TankNav.NearestWalkable(destination, 15f));
         if (path == null || path.Count == 0) return false;
         t.Path = path;
@@ -76,14 +83,17 @@ public sealed partial class Battle
             return;
         }
         var want = delta / dist;
-        t.Facing = TurnTowards(t.Facing, want, v.TurnRate * Dt);
-        float align = Vector2.Dot(t.Facing, want);
+        // Reversing (backing out of a threat's sight, crew-nerve.md): the hull points away from the way it goes.
+        var hullWant = t.Reversing ? -want : want;
+        t.Facing = TurnTowards(t.Facing, hullWant, v.TurnRate * Dt);
+        float align = Vector2.Dot(t.Facing, hullWant);
         if (align < 0.85f) return; // turning on the spot
         float drive = DriveFactor(t); // the driver, or the bow gunner in his seat
         if (drive <= 0f) return;
-        float speed = v.Speed * drive * (Map.InCrater(t.Position) ? 0.6f : 1f) * Map.SpeedFactor(t.Position, t.Facing);
+        float speed = v.Speed * drive * (Map.InCrater(t.Position) ? 0.6f : 1f) * Map.SpeedFactor(t.Position, want)
+                      * (t.Reversing ? Rules.CrewRisk.ReverseSpeed : 1f);
         float step = MathF.Min(speed * Dt, dist);
-        t.Position += t.Facing * step;
+        t.Position += want * step;
     }
 
     internal static Vector2 TurnTowards(Vector2 from, Vector2 to, float maxDegrees)
@@ -121,6 +131,7 @@ public sealed partial class Battle
         if (Vector2.Dot(t.TurretFacing, dir) < 0.995f || t.MainGunTimer > 0f || (ap == null && t.MainGunAmmo <= 0)) return;
         if (Vector2.Distance(t.Position, aim.Value) > round.Range) return;
         if (t.GunTarget == null && FriendNear(t, aim.Value, gun.BlastRadius + 4f)) return;
+        if (t.BackingOff && t.IsMoving) return; // backing out of sight: no halting to fire
         if (t.IsMoving && !t.Immobilised && Time >= t.HaltUntil)
         {
             // Short halt: stop, then fire next time round.
@@ -238,29 +249,56 @@ public sealed partial class Battle
             }
             else if (roll < v.KnockOutChance + v.ImmobiliseChance && !tank.Immobilised)
             {
-                Note(tank, $"immobilised by {shooter.Label} (hit in the {side})", LogKind.Casualty);
-                tank.Immobilised = true;
-                StopMoving(tank);
-                if (Rng.Chance(0.5f)) HitCrew(tank, shooter, 1);
+                CrewShaken(tank, shooter, penetrated: true);
+                ImmobiliseHit(tank, shooter, side);
             }
             else if (tank.Crew.Count > 0)
             {
+                CrewShaken(tank, shooter, penetrated: true);
                 Note(tank, $"hit by {shooter.Label}, through the armour into the crew (hit in the {side})", LogKind.Casualty);
                 tank.MainGunTimer += 4f; // the shock of it
                 HitCrew(tank, shooter, Rng.Chance(0.35f) ? 2 : 1);
             }
             else
             {
+                CrewShaken(tank, shooter, penetrated: true);
                 Note(tank, $"hit by {shooter.Label}: crew wounded, gun slowed (hit in the {side})", LogKind.Casualty);
                 tank.Skill *= 0.8f;
                 tank.MainGunTimer += 6f;
             }
         }
-        else if (Rng.Chance(weapon.TrackBreakChance > 0f ? weapon.TrackBreakChance : v.TrackHitChance) && !tank.Immobilised)
+        else
         {
-            Note(tank, $"track broken by {shooter.Label}", LogKind.Casualty);
-            tank.Immobilised = true;
-            StopMoving(tank);
+            CrewShaken(tank, shooter, penetrated: false);
+            if (Rng.Chance(weapon.TrackBreakChance > 0f ? weapon.TrackBreakChance : v.TrackHitChance) && !tank.Immobilised)
+            {
+                Note(tank, $"track broken by {shooter.Label}", LogKind.Casualty);
+                tank.Immobilised = true;
+                StopMoving(tank);
+            }
         }
+    }
+
+    private void ImmobiliseHit(Soldier tank, Soldier shooter, string side)
+    {
+        Note(tank, $"immobilised by {shooter.Label} (hit in the {side})", LogKind.Casualty);
+        tank.Immobilised = true;
+        StopMoving(tank);
+        if (Rng.Chance(0.5f)) HitCrew(tank, shooter, 1);
+    }
+
+    /// <summary>An anti-tank round has hit the tank: through the armour or bounced off. The crew remember it (danger)
+    /// and lose nerve, more if nobody had seen the gun that fired (crew-nerve.md).</summary>
+    private void CrewShaken(Soldier tank, Soldier shooter, bool penetrated)
+    {
+        var cr = Rules.CrewRisk;
+        if (!cr.Enabled || !tank.IsActive) return;
+        bool surprise = tank.Group.Knowledge.Get(shooter.Id) == null;
+        float k = surprise ? cr.SurpriseFactor : 1f;
+        if (penetrated) { tank.LastPenetrated = Time; tank.PenetratedBySurprise = surprise; tank.Nerve -= cr.PenetratedNerve * k; }
+        else { tank.LastStruck = Time; tank.StruckBySurprise = surprise; tank.Nerve -= cr.StruckNerve * k; }
+        tank.Nerve = MathF.Max(0f, tank.Nerve);
+        // The crew now know where that came from.
+        Report(tank.Group, shooter, shooter.Position, 1f);
     }
 }

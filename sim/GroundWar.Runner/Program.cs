@@ -63,7 +63,7 @@ Console.WriteLine();
 Console.WriteLine(" seed  winner  time   blue lost  red lost  blue broke  red broke  shots   hits  in-cover%");
 
 int blueWins = 0, redWins = 0, draws = 0;
-int tanks = 0, tanksKnockedOut = 0, tanksImmobilised = 0;
+int tanks = 0, tanksKnockedOut = 0, tanksImmobilised = 0, crewBackOffs = 0;
 float totalTime = 0;
 var sw = Stopwatch.StartNew();
 long ticks = 0;
@@ -88,6 +88,7 @@ for (int b = 0; b < battles; b++)
         if (t.Status == SoldierStatus.Dead) tanksKnockedOut++;
         else if (t.Immobilised) tanksImmobilised++;
     }
+    crewBackOffs += battle.Log.Entries.Count(e => e.Text.Contains("crew backing out of sight"));
 
     string Lost(Side side) => $"{battle.Soldiers.Count(s => s.Side == side && (s.Status == SoldierStatus.Dead || s.Status == SoldierStatus.Wounded))}/{battle.Soldiers.Count(s => s.Side == side)}";
     int Broke(Side side) => battle.Soldiers.Count(s => s.Side == side && (s.Status == SoldierStatus.Routed || (s.IsActive && s.MoraleState == MoraleState.Broken)));
@@ -115,7 +116,7 @@ sw.Stop();
 Console.WriteLine();
 Console.WriteLine($"Blue wins {blueWins}, Red wins {redWins}, draws {draws}.  Average length {totalTime / battles:0} s.");
 if (tanks > 0)
-    Console.WriteLine($"Tanks: {tanks} fought, {tanksKnockedOut} knocked out, {tanksImmobilised} more immobilised (stuck but still fighting).");
+    Console.WriteLine($"Tanks: {tanks} fought, {tanksKnockedOut} knocked out, {tanksImmobilised} more immobilised (stuck but still fighting). Crews backed out of sight {crewBackOffs} times.");
 Console.WriteLine($"Simulated {ticks * Battle.Dt / 60f:0} battle-minutes in {sw.Elapsed.TotalSeconds:0.0} s ({ticks * Battle.Dt / sw.Elapsed.TotalSeconds:0}x real time).");
 if (realism)
 {
