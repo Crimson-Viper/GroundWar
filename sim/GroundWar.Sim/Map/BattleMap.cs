@@ -417,14 +417,29 @@ public sealed class BattleMap
     public float WireFactor(Vector2 pos, float halfWidth, float holdsFrom, float slowest)
     {
         if (_wire.Count == 0) return 1f;
-        float f = 1f, hw2 = halfWidth * halfWidth;
+        float f = 1f;
         foreach (var w in _wire)
-        {
-            if (w.Integrity < holdsFrom) continue;
-            if (Geo.PointSegmentDistSq(pos, w.A, w.B, out _) > hw2) continue;
-            f = MathF.Min(f, 1f - (1f - slowest) * w.Integrity);
-        }
+            if (Holding(w, pos, halfWidth, holdsFrom, out _)) f = MathF.Min(f, 1f - (1f - slowest) * w.Integrity);
         return f;
+    }
+
+    /// <summary>The belt holding up a man at <paramref name="pos"/>, if any, and how far along it he is (metres from A).</summary>
+    public WireBelt? WireAt(Vector2 pos, float halfWidth, float holdsFrom, out float along)
+    {
+        along = 0f;
+        foreach (var w in _wire)
+            if (Holding(w, pos, halfWidth, holdsFrom, out along)) return w;
+        return null;
+    }
+
+    /// <summary>A belt holds a man up where he is within its half width, it is laid enough, and no gap is cut there.</summary>
+    private static bool Holding(WireBelt w, Vector2 pos, float halfWidth, float holdsFrom, out float along)
+    {
+        along = 0f;
+        if (w.Integrity < holdsFrom) return false;
+        if (Geo.PointSegmentDistSq(pos, w.A, w.B, out float t) > halfWidth * halfWidth) return false;
+        along = t * w.Length;
+        return w.Gaps.Count == 0 || !w.InGap(along);
     }
 
     /// <summary>Cover points within radius of p.</summary>

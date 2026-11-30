@@ -170,6 +170,8 @@ public sealed class Soldier
     public CoverPoint? Cover { get; set; }
     /// <summary>Seconds spent digging a foxhole at <see cref="DigSpot"/>.</summary>
     public float DigProgress { get; set; }
+    /// <summary>Seconds spent cutting a gap in the enemy's wire where he stands (docs/systems/trenches-and-wire.md).</summary>
+    public float WireCutting { get; set; }
     public Vector2 DigSpot { get; set; }
 
     // Orders from the squad leader

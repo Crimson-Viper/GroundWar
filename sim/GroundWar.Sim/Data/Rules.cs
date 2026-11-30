@@ -947,6 +947,10 @@ public sealed class WorksRules
     /// <summary>A mortar bomb or shell this close (metres) to a belt cuts this much of it.</summary>
     public float WireCutRadius { get; set; } = 5f;
     public float WireCutPerHit { get; set; } = 0.3f;
+    /// <summary>Seconds an attacker at the enemy's wire takes to cut a gap with his cutters (0: they don't cut)...</summary>
+    public float WireCutTime { get; set; } = 20f;
+    /// <summary>...and how wide (metres) the gap is: anyone goes through it unslowed.</summary>
+    public float WireGapWidth { get; set; } = 3f;
     /// <summary>A belt its squad has left, or can't keep up for want of building supplies, falls apart over this long (seconds).</summary>
     public float WireDecayTime { get; set; } = 7200f;
     /// <summary>Its squad's men within this many metres keep a belt up.</summary>

@@ -71,6 +71,56 @@ public class WorksTests
     }
 
     [Fact]
+    public void AnAttackerAtTheEnemysWireCutsAGapThatLetsEveryoneThrough()
+    {
+        var (b, g) = DugInDeep();
+        b.UpdateWorksForTest(5f);
+        var w = g.Wire!;
+        w.Integrity = 1f; w.Laying = false;
+        var wr = b.Rules.Works;
+        var mid = (w.A + w.B) / 2f;
+        var attacker = b.Soldiers.First(s => s.Side == Side.Blue && s.IsEffective && !s.IsTank);
+        attacker.Group.Order = GroupOrder.Attack;
+        attacker.Position = mid;
+        // He kneels at the wire with his cutters: he doesn't move until the gap is cut.
+        Assert.Equal(0f, b.InTheWireForTest(attacker, wr.WireCutTime * 0.5f));
+        Assert.Empty(w.Gaps);
+        Assert.Contains("Cutting", attacker.Thought);
+        Assert.Equal(1f, b.InTheWireForTest(attacker, wr.WireCutTime * 0.5f + 0.2f));
+        Assert.Single(w.Gaps);
+        // The gap lets anyone through unslowed; a few metres along, the wire still holds.
+        Assert.Equal(1f, b.Map.WireFactor(mid, wr.WireHalfWidth, wr.WireHoldsFrom, wr.WireSlowest));
+        var dir = Vector2.Normalize(w.B - w.A);
+        Assert.Equal(wr.WireSlowest, b.Map.WireFactor(mid + dir * (wr.WireGapWidth + 1f), wr.WireHalfWidth, wr.WireHoldsFrom, wr.WireSlowest), 3);
+        Assert.Contains(b.Log.Entries, l => l.Text.Contains("has cut a way through the enemy's wire"));
+    }
+
+    [Fact]
+    public void OnlyAttackersPressingOnCutWire()
+    {
+        var (b, g) = DugInDeep();
+        b.UpdateWorksForTest(5f);
+        var w = g.Wire!;
+        w.Integrity = 1f; w.Laying = false;
+        var wr = b.Rules.Works;
+        var mid = (w.A + w.B) / 2f;
+        // The squad's own man struggles through his own wire; he doesn't cut it.
+        var own = g.Members.First(m => m.IsEffective);
+        own.Position = mid;
+        Assert.Equal(wr.WireSlowest, b.InTheWireForTest(own, wr.WireCutTime * 2f), 3);
+        // An enemy man running away (or on no attack) doesn't stop to cut either.
+        var enemy = b.Soldiers.First(s => s.Side == Side.Blue && s.IsEffective && !s.IsTank);
+        enemy.Position = mid;
+        enemy.Group.Order = GroupOrder.Hold;
+        Assert.Equal(wr.WireSlowest, b.InTheWireForTest(enemy, wr.WireCutTime * 2f), 3);
+        // Turned off: an attacker just struggles through.
+        enemy.Group.Order = GroupOrder.Attack;
+        wr.WireCutTime = 0f;
+        Assert.Equal(wr.WireSlowest, b.InTheWireForTest(enemy, 30f), 3);
+        Assert.Empty(w.Gaps);
+    }
+
+    [Fact]
     public void ShellfireCutsWireAndWireLeftAloneFallsApart()
     {
         var (b, g) = DugInDeep();

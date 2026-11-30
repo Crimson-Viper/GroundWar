@@ -23,7 +23,7 @@ public sealed partial class Battle
         if (s.MoraleState == MoraleState.Shaken && s.Action != SoldierAction.Flee) speed *= 0.9f;
         if (s.IsActive && s.Action != SoldierAction.Flee && MateRightAhead(s)) speed *= Rules.Squad.IntervalSlowdown;
         speed *= Map.SpeedFactor(s.Position, Core.Geo.SafeNormalize(s.Path[s.PathIndex] - s.Position, s.Facing));
-        if (Map.Wire.Count > 0) { var wr = Rules.Works; speed *= Map.WireFactor(s.Position, wr.WireHalfWidth, wr.WireHoldsFrom, wr.WireSlowest); } // caught in the wire
+        if (Map.Wire.Count > 0) speed *= InTheWire(s); // caught in the wire, or stopped to cut it
         s.Stance = s.MoveMode == MoveMode.Crawl || !s.IsActive ? Stance.Prone : Stance.Standing;
         if (s.MoveMode == MoveMode.Run && !s.IsTank) s.StirredUntil = Time + Rules.Perception.RunExposure; // he can't vanish the moment he drops
 
