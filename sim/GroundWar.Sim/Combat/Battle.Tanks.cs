@@ -50,6 +50,10 @@ public sealed partial class Battle
         }
     }
 
+    /// <summary>Is this tank hull-down to a gun at <paramref name="from"/> (docs/systems/hull-down.md)?</summary>
+    internal bool IsHullDown(Soldier tank, Vector2 from) =>
+        Rules.HullDown.Enabled && tank.IsTank && Map.HullDown(tank.Position, from, Rules.HullDown.HullHeight);
+
     /// <summary>The armour-piercing round for a tank's main gun, if it carries any.</summary>
     private WeaponDef? ApGun(Soldier t) => t.Vehicle!.MainGunAp != "" && Data.Weapons.TryGetValue(t.Vehicle.MainGunAp, out var w) ? w : null;
 
@@ -155,7 +159,11 @@ public sealed partial class Battle
         Expose(t, gun.Signature, gun.MarkedTime);
         float d = Vector2.Distance(t.Position, aim);
         float p = gun.HitChanceAt(d) * t.Skill * crewAim;
-        if (target?.IsTank == true) p *= target.Vehicle!.SizeHitMultiplier * 0.5f;
+        if (target?.IsTank == true)
+        {
+            p *= target.Vehicle!.SizeHitMultiplier * 0.5f;
+            if (IsHullDown(target, t.Position)) p *= Rules.HullDown.HitFactor; // only the turret shows
+        }
         bool onTarget = Rng.Chance(MathF.Min(p, 0.95f));
         var dir = Geo.SafeNormalize(aim - t.Position, Vector2.UnitX);
         // Even a good shot lands a little short or to one side of a man (a wall in front of him catches it).
@@ -227,8 +235,10 @@ public sealed partial class Battle
     private void ArmourHit(Soldier tank, Soldier shooter, WeaponDef weapon)
     {
         var v = tank.Vehicle!;
-        float armour = ArmourFacing(tank, shooter.Position);
-        string side = armour == v.ArmourFront ? "front" : armour == v.ArmourRear ? "rear" : "side";
+        // Hull-down, only the front of the turret shows (counted as the front armour), and the tracks are hidden.
+        bool hullDown = IsHullDown(tank, shooter.Position);
+        float armour = hullDown ? v.ArmourFront : ArmourFacing(tank, shooter.Position);
+        string side = hullDown ? "turret front, hull-down" : armour == v.ArmourFront ? "front" : armour == v.ArmourRear ? "rear" : "side";
         shooter.Hits++;
         if (weapon.PenetrationAt(Vector2.Distance(tank.Position, shooter.Position)) > armour)
         {
@@ -270,7 +280,7 @@ public sealed partial class Battle
         else
         {
             CrewShaken(tank, shooter, penetrated: false);
-            if (Rng.Chance(weapon.TrackBreakChance > 0f ? weapon.TrackBreakChance : v.TrackHitChance) && !tank.Immobilised)
+            if (!hullDown && Rng.Chance(weapon.TrackBreakChance > 0f ? weapon.TrackBreakChance : v.TrackHitChance) && !tank.Immobilised)
             {
                 Note(tank, $"track broken by {shooter.Label}", LogKind.Casualty);
                 tank.Immobilised = true;

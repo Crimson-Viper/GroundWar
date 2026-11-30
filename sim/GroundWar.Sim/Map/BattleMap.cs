@@ -218,6 +218,11 @@ public sealed class BattleMap
 
     public bool HasLineOfSight(Vector2 a, Vector2 b) => !SightBlocked(a, b);
 
+    /// <summary>Is a tank at <paramref name="tank"/> hull-down to a gun at <paramref name="from"/>: the ground hides
+    /// its hull (a point <paramref name="hullHeight"/> up) while its turret can still see over (docs/systems/hull-down.md)?</summary>
+    public bool HullDown(Vector2 tank, Vector2 from, float hullHeight) =>
+        !Terrain.Flat && Terrain.GroundBlocksAt(from, Terrain.EyeHeight, tank, hullHeight) && !SightBlocked(from, tank);
+
     /// <summary>How well a man at <paramref name="pos"/> is protected from fire coming from <paramref name="from"/>.
     /// 0 = in the open, 1 = completely hidden behind a high wall.</summary>
     public float ProtectionAt(Vector2 pos, Vector2 from) => Protection(pos, from, false);

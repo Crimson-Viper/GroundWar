@@ -129,6 +129,7 @@ attack as a death trap, the tanks are the support he asked for, and he thinks ag
 - Status and thought show in the HUD like a squad's.
 - **Backs off when the crew's nerve goes**: danger from anything that can get through its armour against the
   crew's nerve; past it the tank reverses out of the threat's sight and carries on later (see [Crew nerve](crew-nerve.md)).
+- **Goes hull-down** when it halts: behind a crest so only the turret shows (see [Hull-down](hull-down.md)).
 
 ## Effect on infantry
 An enemy tank within 100 m drains the morale of men who have nothing that can hurt it (0.3 a second, half that in

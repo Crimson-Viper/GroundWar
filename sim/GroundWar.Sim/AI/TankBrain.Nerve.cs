@@ -66,6 +66,9 @@ public sealed partial class TankBrain
         return t.BackingOff;
     }
 
+    /// <summary>Hull-down to a threat, the crew feel safer from it (spec: being unseen eases danger).</summary>
+    private float Unseen(Soldier t, Vector2 from) => _b.IsHullDown(t, from) ? _b.Rules.HullDown.DangerFactor : 1f;
+
     private static float Fade(float since, float over) => since < over ? 1f - since / over : 0f;
 
     /// <summary>Every enemy the platoon knows of that can get through the armour this tank shows it.</summary>
@@ -83,10 +86,10 @@ public sealed partial class TankBrain
             {
                 var gun = e.ApAmmo > 0 && e.Vehicle!.MainGunAp != "" && _b.Data.Weapons.TryGetValue(e.Vehicle.MainGunAp, out var ap) ? ap : e.MainGun;
                 if (gun == null || d > gun.Range || gun.PenetrationAt(d) <= armour) continue;
-                _threats.Add((cr.GunThreat * (1f - 0.5f * d / gun.Range), c.LastPosition));
+                _threats.Add((cr.GunThreat * (1f - 0.5f * d / gun.Range) * Unseen(t, c.LastPosition), c.LastPosition));
             }
             else if (e.Weapon.CanHurtArmour && d < e.Weapon.Range + cr.CloseAtMargin && e.Weapon.PenetrationAt(MathF.Min(d, e.Weapon.Range)) > armour)
-                _threats.Add((cr.CloseAtThreat, c.LastPosition));
+                _threats.Add((cr.CloseAtThreat * Unseen(t, c.LastPosition), c.LastPosition));
         }
     }
 
