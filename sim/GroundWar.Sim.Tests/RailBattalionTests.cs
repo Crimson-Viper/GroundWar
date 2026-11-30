@@ -88,6 +88,22 @@ public class RailBattalionTests
     }
 
     /// <summary>A group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.</summary>
+    /// <summary>A squad just south of the railway embankment, sent to a place north of it, follows its route along
+    /// the embankment to the gap and through. It used to skip ahead along the route to a waypoint beyond the
+    /// embankment, walk into it and stand there (docs/systems/squad-routes.md).</summary>
+    [Fact]
+    public void ASquadFollowsItsRouteThroughTheEmbankmentGap()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        var g = b.Groups.First(x => x.Name == "A 1st Squad");
+        var at = new Vector2(1720f, 2565f);
+        foreach (var m in g.Members) { m.Position = at; m.TaskPosition = at; m.Path = null; }
+        g.Order = GroupOrder.Advance;
+        g.Objective = new Vector2(2100f, 2300f);
+        for (int i = 0; i < (int)(1500f / Battle.Dt); i++) b.Step();
+        Assert.True(g.Centroid.Y < 2500f, $"the squad is at {g.Centroid.X:0},{g.Centroid.Y:0}, still south of the embankment (y 2523)");
+    }
+
     [Fact]
     public void TheWatchReportsAGroupThatDoesNotMove()
     {
