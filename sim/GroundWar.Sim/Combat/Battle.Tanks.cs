@@ -63,13 +63,44 @@ public sealed partial class Battle
     {
         if (t.Immobilised || DriveFactor(t) <= 0f) return false;
         t.Reversing = reverse;
-        var path = Map.TankNav.FindPath(t.Position, Map.TankNav.NearestWalkable(destination, 15f));
+        var goal = Map.TankNav.NearestWalkable(destination, 15f);
+        var path = Map.TankNav.FindPath(t.Position, goal) ?? LongTankPath(t.Position, goal);
         if (path == null || path.Count == 0) return false;
         t.Path = path;
         t.PathIndex = 0;
         t.MoveMode = MoveMode.Walk;
         t.Destination = path[^1];
         return true;
+    }
+
+    private Map.Bake.SquadRouter? _tankRouter;
+
+    /// <summary>A long drive, such as back to a depot far behind (docs/systems/vehicle-supply.md). The search on the 1 m
+    /// grid gives up after so much searching, a few hundred metres round a walled yard or a wood, so when it fails on a
+    /// long drive the way is planned on the map bake's 64 m sectors first and found on the 1 m grid one short leg at a
+    /// time. A leg that can't be driven (a waypoint in a wood a tank can't enter) is skipped; the last one can't be.</summary>
+    private List<Vector2>? LongTankPath(Vector2 from, Vector2 to)
+    {
+        if (Vector2.Distance(from, to) < Rules.Routes.PlanBeyond) return null;
+        _tankRouter ??= new Map.Bake.SquadRouter(Bake); // its own router: the squads' queue may be part way through a search
+        var route = _tankRouter.FindRoute(from, to);
+        if (route == null) return null;
+        var path = new List<Vector2>();
+        var at = from;
+        var points = route.Waypoints.Append(to).ToList();
+        for (int i = 0; i < points.Count; i++)
+        {
+            if (Vector2.Distance(at, points[i]) < 1f) continue;
+            var leg = Map.TankNav.FindPath(at, points[i]);
+            if (leg == null || leg.Count == 0)
+            {
+                if (i == points.Count - 1) return null;
+                continue;
+            }
+            path.AddRange(leg);
+            at = leg[^1];
+        }
+        return path.Count > 0 ? path : null;
     }
 
     /// <summary>A tank turns its hull towards the next waypoint and only drives once it is nearly lined up.</summary>

@@ -120,6 +120,11 @@ updated with each one.
 1. **A tank can't find its way back to a far depot.** The tank path search on the 1 m grid gives up after 40,000
    steps, which is a few hundred metres round a walled yard. One of Red's tanks sat for over an hour with "Can't find a
    way back to the depot", burning its last fuel. On a 20 km map no tank could ever get back.
+   **Fixed:** when the 1 m search fails on a long drive, the way is planned on the map bake's 64 m sectors first and
+   found on the 1 m grid a leg at a time ([Vehicle fuel and ammunition](vehicle-supply.md#how-it-works)). Over seeds
+   1 to 8 every low-fuel tank now fills up (5 of 5 each time), and Red's two tanks join the 3 h attack, so more men
+   are hit (19 to 44, against 5 to 14). Tank platoons and tank support (60 battles each) are the same battles as
+   before, shot for shot; the realism suite has no tanks.
 2. **Men dig for three hours without a rest and are spent before the attack.** Digging tires a man (+0.03 a second)
    and nothing stops him once he is dug in deep: he goes straight on to wire and trenches. After three hours of works
    every man of Red's company was at tiredness 100, and in several seeds the attack stopped "the men are spent" a few
