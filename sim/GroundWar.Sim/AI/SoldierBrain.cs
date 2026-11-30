@@ -386,6 +386,13 @@ public sealed class SoldierBrain
         }
         if (s.Action == SoldierAction.Flee && s.IsMoving && s.Destination is Vector2 e && _b.DistanceToEdge(e) < 3f) return;
         _b.ReleaseCover(s);
+        // Near his side's rail hub he runs for it and leaves the battlefield there (rail-hubs-and-towns.md).
+        if (_b.FleeToHub(s) is { } hub)
+        {
+            if (s.Action == SoldierAction.Flee && s.IsMoving && s.Destination is Vector2 h && Vector2.Distance(h, hub) < 30f) return;
+            var spot = _b.Map.Nav.NearestWalkable(hub + Geo.Perp(s.Group.Rear) * _b.Rng.Range(-15f, 15f));
+            if (_b.SetMove(s, spot, MoveMode.Run)) { SetAction(s, SoldierAction.Flee, "Broken! Running for the rail hub"); return; }
+        }
         var dest = _b.RearEdgePoint(s);
         // Spread out a little rather than all running down the same line.
         dest += Geo.Perp(s.Group.Rear) * _b.Rng.Range(-20f, 20f);

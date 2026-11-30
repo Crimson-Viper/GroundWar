@@ -54,14 +54,15 @@ public sealed partial class Battle
             }
         }
 
-        if (s.Action == SoldierAction.Flee && DistanceToRearEdge(s) <= Rules.Ai.MapEdgeRoutDistance)
+        bool atHub = false;
+        if (s.Action == SoldierAction.Flee && (DistanceToRearEdge(s) <= Rules.Ai.MapEdgeRoutDistance || (atHub = AtOwnHub(s))))
         {
             s.Status = SoldierStatus.Routed;
             s.Path = null;
             s.MoveMode = MoveMode.None;
-            s.Thought = "Routed off the field";
+            s.Thought = atHub ? "Left the battlefield by train from the rail hub" : "Routed off the field";
             ReleaseCover(s);
-            Note(s, "has fled the battlefield");
+            Note(s, atHub ? "has fled the battlefield (on a train out from the rail hub)" : "has fled the battlefield");
         }
     }
 

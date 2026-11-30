@@ -645,6 +645,7 @@ public partial class Hud : CanvasLayer
         SoldierStatus.Mounted => "ok",
         SoldierStatus.Dead => "killed",
         SoldierStatus.Wounded => "wounded",
+        SoldierStatus.OnTrain => "on the train",
         _ => "bailed out",
     };
 }

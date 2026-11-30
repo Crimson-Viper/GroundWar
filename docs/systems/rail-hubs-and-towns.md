@@ -15,6 +15,9 @@ What is built so far:
   Forward depots a scenario lists are kept beside it.
 - **Towns are the places to fight over.** A battalion scenario that lists no key points of its own has its
   battalion commanders fight over the map's towns.
+- **Trains.** A scenario can give a side trains: at a set time a train brings groups (reinforcements, tanks) to the
+  side's rail hub. Until then the men wait at the hub, out of the battle. If the hub has been lost, the train never
+  comes. A broken man within 400 m of his hub runs for it and leaves the battlefield there by train.
 - **Battle maps of any size, up to 20 km**, can be made with towns, a joined-up road net, both bases and their
   railways (`TestMapGenerator.Generate(size, seed, withBases: true)`, or the runner's `--write-map`), and drawn
   top-down with `tools/render_map.py`.
@@ -62,6 +65,26 @@ its whole spread).
 forces it: a scenario places its HQ, so put it in the base. Winning is still destroying the enemy HQ; losing the
 rail hub does not lose the battle on its own.
 
+**Trains** (`Battle.SetUpTrains`, `UpdateTrains`). A side lists its trains in the scenario:
+
+```json
+"trains": [ { "time": 900, "groups": ["Blue Tank", "Blue Reserve Squad"] } ]
+```
+
+The groups are ordinary groups in the side's `groups`, with their orders and objective, but they must not be in a
+company (a train brings them under battalion) and the side must have a main base. At the start they are put at the
+hub (their own spawn place is ignored) with every man, and a tank's crew, `SoldierStatus.OnTrain`: not drawn, not
+seen, not counted as lost, no brain, no supply. When the train is due, every man becomes active (crews go back
+inside their tanks), and the group is given its scenario order as if it had just arrived by radio, with a march
+route along the roads for a long way. The log says "Train in at Blue main base: ...". If the hub's railhead has been
+taken by then, the train is cancelled ("can't come in: the hub has been lost") and its groups never arrive.
+`Battle.Trains` lists them.
+
+**Leaving through the hub** (`Battle.FleeToHub`, `AtOwnHub`). A broken man whose side's hub (not lost) is within
+400 m (`ai.fleeToHubWithin`) runs for it instead of for the map edge. Within the hub's radius he leaves the
+battlefield ("on a train out from the rail hub"), counted like a man who fled off the map edge. Further away he
+runs for the edge as before (on a big map his own edge is behind his hub anyway).
+
 **Generated battle maps** (`sim/GroundWar.Sim/Map/Bake/TestMapGenerator.cs`, `withBases: true`). On top of the usual
 made-up country (hills, woods, fields, hedges, villages of walled houses joined by roads to their two nearest
 neighbours, barriers with gaps):
@@ -69,11 +92,32 @@ neighbours, barriers with gaps):
 2. The road net is joined up: villages' roads only reach their neighbours and leave islands, so the nearest towns
    of two islands are joined by a road until every town is on one net.
 3. Each side's base is 600 m in from its own edge (Blue west, Red east), somewhere in the middle third of the
-   height, with a railway curving in from the edge, three big sheds, and a road to each of its two nearest towns.
+   height on open ground (no woods within 80 m), with a railway curving in from the edge, three big sheds, and a
+   road to each of its two nearest towns.
+4. No hedge crosses a road (gates), so vehicles can use every road ([Roads for vehicles](roads-for-vehicles.md)).
 
 These use their own random numbers and are made before the houses (which keep off them), so everything else is
 placed as it would be without them. Without `withBases` the map is exactly what it always was: the route tests
 and the huge-map benchmark are measured on those.
+
+## The rail hubs scenario
+`scenarios/rail_hubs.json` on `maps/rail_country.json` (a 6 km battle map, `--write-map 6000 --seed 4`): four towns
+(Osmont, the crossroads in the middle, Salvale and Salmere to the north, Wenby to the south). Each battalion HQ is
+inside its base and each side is supplied from its railhead (Red's company in Osmont is 2.4 km from it). Red holds
+Osmont with three squads. Blue's three squads march 2.1 km up the road from the base to a start line 700 m short of
+the town and attack at 25 minutes. A train brings Blue a tank and a reserve squad at 15 minutes, and Red a reserve
+squad at 20; the tank drives up the road to Osmont.
+
+![The 6 km rail hubs map](../screenshots/rail-country-6km.png)
+
+```
+dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/rail_hubs.json --battles 8
+dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/rail_hubs.json --battles 1 --timeline 300
+```
+
+Result, 8 battles: Blue 8, Red 0 (Blue loses nobody: Red has no anti-tank weapon, so the tank, arriving at about
+20 minutes, decides it). It is a showcase of the hub, the trains and the roads, not a balanced battle. It runs at
+about 700x real time.
 
 ## How to tune
 - A map file: `towns`, `railways`, `bases` as above. `radius` on a base is how far the base reaches (for drawing);
@@ -90,6 +134,10 @@ and the huge-map benchmark are measured on those.
 - a side can't have two main bases;
 - a battalion with no key points of its own fights over the towns, and a scenario's own key points win;
 - maps without bases are unchanged (no repo map has any yet);
+- trains: groups wait at the hub out of the battle until the train is in, then go to their posts (a tank arrives
+  with its crew inside); a train for a lost hub never comes; trains need a hub and groups not in a company; a broken
+  man near his hub leaves the battlefield there; in the rail hubs scenario both HQs are in their bases and the tank
+  comes up the road by train (`TrainTests`);
 - a generated battle map has two bases near their own edges, railways in from each edge, uniquely named towns, one
   road net joining every town and both bases, and a commander route from base to base that runs mostly on roads.
 
@@ -101,14 +149,16 @@ python3 tools/render_map.py rail_country.json base.png --crop 0,7200,2000,9200  
 ```
 
 ## Results
-Nothing changes in today's battles: no repo map has bases or towns, so no scenario has a railhead.
+Nothing changes in today's older battles: only the rail hubs scenario's map has bases, towns and roads.
 - Realism suite (100 battles each): 51 of 60, the same battles.
 - 1,000-a-side stress test: 11x real time, the same battle.
 
 ## Not done yet
 - **Vehicles on roads**: see [Roads for vehicles](roads-for-vehicles.md).
-- **Trains.** Reinforcements, vehicles and fuel arriving at the hub on a timetable, and units, wounded and wrecks
-  leaving from it, are the next step.
+- **More through the hub.** Trains bring groups. Fuel and supplies don't arrive by train (the railhead never runs
+  dry), and the wounded, wrecks and units relieved don't leave by train yet; only broken men do.
+- **Trains on the map.** No train is seen on the railway, and the line can't be cut (open questions in the design doc).
+- **Trains in companies.** A train brings groups under battalion; they can't join a company yet.
 - **Forward depots fed from the hub.** Depots never run dry, so nothing is carried from the railhead to them yet;
   that needs depot stock and trucks.
 - **In the game.** Roads, railways, towns and bases are not drawn in the Godot view yet (towns show as key points

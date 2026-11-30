@@ -120,7 +120,7 @@ public partial class BattleView : Node3D
     private bool KnownToPlayer(Soldier s)
     {
         if (!Fog || s.Side == PlayerSide) return true;
-        if (!s.IsActive) return s.Status != SoldierStatus.Routed; // bodies stay where they fell
+        if (!s.IsActive) return s.Status is not (SoldierStatus.Routed or SoldierStatus.OnTrain); // bodies stay where they fell
         var c = _battle.Knowledge(PlayerSide).Get(s.Id);
         return c != null && c.Confidence >= 0.9f && _battle.Time - c.LastSeen <= 1.5f;
     }

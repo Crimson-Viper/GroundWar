@@ -197,7 +197,7 @@
   "ai": {
     "thinkInterval": 0.4,
     "coverSearchRadius": 25, "suppressedCoverSearchRadius": 8,
-    "stickinessBonus": 10, "underFireWindow": 5, "digTime": 90, "digQuietTime": 10, "mapEdgeRoutDistance": 4,
+    "stickinessBonus": 10, "underFireWindow": 5, "digTime": 90, "digQuietTime": 10, "mapEdgeRoutDistance": 4, "fleeToHubWithin": 400,
     "pointBlankRange": 8          // an enemy this close is shot first, ahead of the man firing at him
   },
   "squad": {

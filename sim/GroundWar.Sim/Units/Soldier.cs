@@ -7,7 +7,9 @@ namespace GroundWar.Sim.Units;
 public enum Side { Blue = 0, Red = 1 }
 
 /// <summary>Mounted: a tank crewman inside his tank (milestone 8). He takes no part until he bails out.</summary>
-public enum SoldierStatus { Active, Wounded, Dead, Routed, Mounted }
+/// <summary>OnTrain: not on the battlefield yet, coming in by train to his side's rail hub
+/// (docs/systems/rail-hubs-and-towns.md). Not drawn, not counted, takes no part until the train is in.</summary>
+public enum SoldierStatus { Active, Wounded, Dead, Routed, Mounted, OnTrain }
 
 /// <summary>A tank crewman's job (milestone 8). See docs/systems/tanks.md.</summary>
 public enum CrewRole { None, Commander, Gunner, Loader, Driver, BowGunner }

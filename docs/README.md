@@ -28,7 +28,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Tiredness](systems/tiredness.md) | Men tire marching, running, assaulting and taking ground; tired men shoot worse and give up sooner; worn-out squads stop their attack |
 | [Positions](systems/positions.md) | Foxholes deepen while held (more protection the longer a man works on his hole) and decay when left, in the end caving in |
 | [Supply](systems/supply.md) | Depots, supply lines cut by enemy men standing across them, building supplies keeping holes up, rations capping readiness |
-| [Main bases, towns and roads](systems/rail-hubs-and-towns.md) | Each side's main base is a rail hub where everything enters and leaves the battlefield (the top of the supply chain); named towns joined by roads; generated battle maps up to 20 km and the top-down map drawing tool |
+| [Main bases, towns and roads](systems/rail-hubs-and-towns.md) | Each side's main base is a rail hub where everything enters and leaves the battlefield (the top of the supply chain, trains bringing reinforcements and tanks, broken men leaving); named towns joined by roads; the rail hubs scenario; generated battle maps up to 20 km and the top-down map drawing tool |
 | [Roads for vehicles](systems/roads-for-vehicles.md) | Vehicles drive twice as fast on roads; long drives are planned along the road net (`Battle.DrivingRoute`) when that is quicker |
 | [Trenches and wire](systems/trenches-and-wire.md) | Squads dug in deep lay a wire belt in front and join their holes with trenches; shells cut wire; works need building supplies and decay when left |
 | [Squad AI](systems/squad-ai.md) | Orders, teams and tactics: travel, bounding, fire and movement, flank, assault, suppress, defend, fall back |

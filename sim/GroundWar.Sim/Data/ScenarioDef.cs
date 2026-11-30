@@ -128,6 +128,19 @@ public sealed class SideDef
     /// <summary>Supply depots. With none listed, a side with an HQ has one at its HQ; a side with neither is never
     /// short of supply (the older small scenarios). See docs/systems/supply.md.</summary>
     public List<DepotDef> Depots { get; set; } = new();
+    /// <summary>Trains bringing groups to this side's rail hub during the battle (the map must give the side a main
+    /// base). The groups are listed in "groups" as usual and must not be in a company. See
+    /// docs/systems/rail-hubs-and-towns.md.</summary>
+    public List<TrainDef> Trains { get; set; } = new();
+}
+
+/// <summary>A train due in at the side's rail hub.</summary>
+public sealed class TrainDef
+{
+    /// <summary>When it is due in, in battle seconds.</summary>
+    public float Time { get; set; }
+    /// <summary>The groups aboard (by name): reinforcements, tanks.</summary>
+    public List<string> Groups { get; set; } = new();
 }
 
 /// <summary>A supply dump near the front, fed from the rear. Carrying parties take supplies from it to the squads.</summary>
