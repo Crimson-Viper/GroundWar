@@ -61,9 +61,9 @@ do, and then `RailHub.Lost` is true and it supplies nobody.
 at its middle, with a radius of the town's own radius but at most 60 m (the middle of a town is what is held, not
 its whole spread).
 
-**The HQ and the base.** The battalion HQ is meant to start inside the main base (design doc default). Nothing
-forces it: a scenario places its HQ, so put it in the base. Winning is still destroying the enemy HQ; losing the
-rail hub does not lose the battle on its own.
+**The HQ and the base.** The rail hub *is* the battalion HQ (Jimmy, 30 Nov 2026): the HQ stands at the hub's middle
+whatever position the scenario gives, and taking the hub loses the battle and cuts the side off in the same moment.
+See [The rail hub is the HQ](hub-is-the-hq.md).
 
 **Trains** (`Battle.SetUpTrains`, `UpdateTrains`). A side lists its trains in the scenario:
 
@@ -163,5 +163,5 @@ Nothing changes in today's older battles: only the rail hubs scenario's map has 
   that needs depot stock and trucks.
 - **In the game.** Roads, railways, towns and bases are not drawn in the Godot view yet (towns show as key points
   when they are used as such); `tools/render_map.py` draws them top-down.
-- **Open questions** in the Logistics and Fortification design doc: moving the HQ forward out of the base, whether
-  losing the hub should lose the battle, trains seen on the map, cutting the railway, using a taken hub.
+- **Open questions** in the Logistics and Fortification design doc: trains seen on the map, cutting the railway.
+  (Moving the HQ, losing the hub and using a taken hub were settled on 30 Nov 2026: the hub is the HQ.)

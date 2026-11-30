@@ -66,7 +66,7 @@ side, Red's the mirror image of Blue's:
 
 | What | Where | Men |
 |---|---|---|
-| Battalion HQ (12 staff, radio) | inside the main base | 12 |
+| Battalion HQ (12 staff, radio) | the rail hub itself ([the hub is the HQ](hub-is-the-hq.md)) | 12 |
 | Off-map artillery (4 guns, 60 HE, 12 smoke) | called by battalion HQ | - |
 | Mortar section (4 tubes, 80 HE, 24 smoke), 2 MG sections (2 HMGs each, battalion assets) | 200-250 m in front of the base | 20 |
 | Six rifle companies, A to F: company HQ (4, radio), 14 squads of 10 (8 rifles, a light MG, a sub-machine gun), an anti-tank team (3 rifles, 2 bazookas) | assembly areas 400 to 1,100 m in front of the base | 894 |
@@ -119,8 +119,8 @@ A healthy run of this battle shows:
 3. **Supply keeps flowing**: nearly every squad supplied while the front holds; trucks making trips from the
    railhead along the roads; a truck or a carrying party sometimes caught by the enemy, more often later in the
    battle when the front is ragged.
-4. **The hubs matter**: a side that pushes through towards the other's base threatens its supply (a lost hub cuts
-   all supply and stops trains), so each commander guards his HQ in the base.
+4. **The hubs matter**: the hub is the HQ, so a side that pushes through to the other's base and takes it wins
+   (and a lost hub cuts all supply and stops trains), so each commander guards his base.
 5. **No stuck groups**, and nobody wandering: a company that has taken a town holds it.
 6. **A roughly even fight**: over several seeds, neither side should win much more often than the other (the map
    and the battalions are mirror images), and most battles should still be going at four hours or end with one HQ

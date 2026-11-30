@@ -108,6 +108,8 @@ counterattack the village (6 enemy known there)."). With fog of war on you see o
 A battalion HQ in a scenario can have `"staff"`: its own men, who hold at the HQ like a squad. An HQ is **overrun**
 when enemy men are within 30 m of it (`battalion.hqCaptureRadius`) and none of its own are, for 15 s
 (`battalion.hqCaptureTime`). Only in a scenario with `"victory": "Hq"`; in the older scenarios the HQ is just a place.
+On a map with main bases the HQ is the rail hub and its fall always ends the battle
+([The rail hub is the HQ](hub-is-the-hq.md)).
 
 ## Artillery
 Each side can have a battery off the map (`"artillery"` in the scenario: guns, HE and smoke rounds). Only battalion

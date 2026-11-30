@@ -33,10 +33,13 @@ public sealed partial class Battle
         {
             var side = Enum.Parse<Side>(sideDef.Side, ignoreCase: true);
             if (sideDef.Hq == null) continue;
+            // On a map with main bases the HQ is the side's rail hub: it stands at the hub, whatever position the
+            // scenario gives (docs/systems/hub-is-the-hq.md).
+            var hub = Hub(side);
             var hq = new Headquarters
             {
-                Side = side, Name = sideDef.Hq.Name, Position = BattleMap.V(sideDef.Hq.Position), HasRadio = sideDef.Hq.Radio,
-                Knowledge = new SideKnowledge(side),
+                Side = side, Name = sideDef.Hq.Name, Position = HqPosition(side, sideDef.Hq), HasRadio = sideDef.Hq.Radio,
+                Knowledge = new SideKnowledge(side), Hub = hub,
             };
             _hq[(int)side] = hq;
             if (sideDef.Hq.Staff.Count > 0) hq.Staff = _groups.FirstOrDefault(g => g.Side == side && g.Name == hq.Name);

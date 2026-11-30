@@ -66,6 +66,10 @@ public sealed partial class Battle
         return d;
     }
 
+    /// <summary>Where a side's HQ stands: at its rail hub's middle when it has one (the hub is the HQ), otherwise where
+    /// the scenario puts it.</summary>
+    private Vector2 HqPosition(Side side, Data.HqDef hd) => _hubs[(int)side]?.Position ?? BattleMap.V(hd.Position);
+
     /// <summary>Key points for a scenario that lists none: the map's towns.</summary>
     private IEnumerable<Data.KeyPointDef> TownKeyPoints() =>
         _towns.Select(t => new Data.KeyPointDef { Name = t.Name, Position = new[] { t.Position.X, t.Position.Y }, Radius = MathF.Min(t.Radius, 60f) });

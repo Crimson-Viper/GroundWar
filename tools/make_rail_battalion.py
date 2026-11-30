@@ -106,7 +106,7 @@ def side_def(side):
         train.append(name)
 
     sd = {"side": side, "name": side, "rear": [1, 0] if east else [-1, 0],
-          "hq": {"name": f"{side} Battalion HQ", "position": P(-10, 0), "radio": True, "staff": {"rifle": 12}},
+          "hq": {"name": f"{side} Battalion HQ", "position": P(0, 0), "radio": True, "staff": {"rifle": 12}},
           "artillery": {"name": f"{side} artillery", "guns": 4, "he": 60, "smoke": 12},
           "groups": groups,
           "trains": [{"time": 1800, "groups": train}]}
