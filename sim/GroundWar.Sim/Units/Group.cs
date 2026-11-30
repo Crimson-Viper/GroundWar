@@ -287,6 +287,8 @@ public sealed class Group
 
     public int CountActive => Members.Count(m => m.IsActive);
     public int CountEffective => Members.Count(m => m.IsEffective);
+    /// <summary>Still on the train to the side's rail hub (docs/systems/rail-hubs-and-towns.md): not in the battle yet.</summary>
+    public bool OnTrain => Members.Count > 0 && Members[0].Status == SoldierStatus.OnTrain;
 
     public Vector2 Centroid
     {

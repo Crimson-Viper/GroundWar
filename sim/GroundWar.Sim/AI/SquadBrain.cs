@@ -20,6 +20,7 @@ public sealed partial class SquadBrain
 
     public void Think(Group g)
     {
+        if (g.OnTrain) return; // not here yet (Battle.RailHubs.cs)
         if (g.HasBroken && g.HasCohesion)
         {
             g.Status = g.CountActive == 0 ? "Destroyed" : g.RallyPoint == null ? "Broken: running from the field" : "Broken: falling back to rally";

@@ -66,10 +66,11 @@ public sealed partial class Battle
         _squadBrain = new SquadBrain(this);
         _tankBrain = new TankBrain(this, _squadBrain);
         Hash = new SoldierHash(Map.Width, Map.Height);
+        SetUpRailHubs(mapDef); // before Spawn: groups coming by train wait at the hub
         Spawn();
         SetUpCompanies();
         SetUpComms();
-        SetUpRailHubs(mapDef);
+        SetUpTrains();
         SetUpSupply();
         SetUpVehicleFuel();
         SetUpBattalions();
@@ -117,6 +118,7 @@ public sealed partial class Battle
                     SpawnCenter = hd.Position, SpawnSize = new[] { 8f, 8f }, Weapons = hd.Staff, MoraleBonus = 10f, Radio = true,
                 });
             var staffDef = sideDef.Hq is { Staff.Count: > 0 } ? groupDefs[^1] : null;
+            var byTrain = TrainGroupNames(sideDef);
             foreach (var gd in groupDefs)
             {
                 var group = new Group(side)
@@ -139,6 +141,8 @@ public sealed partial class Battle
                 _groups.Add(group);
                 var center = BattleMap.V(gd.SpawnCenter);
                 var size = BattleMap.V(gd.SpawnSize);
+                // Coming by train: the men wait at the rail hub, out of the battle, until it is in (Battle.RailHubs.cs).
+                if (byTrain.Contains(gd.Name) && _hubs[(int)side] is { } hub) { center = hub.Position; size = new Vector2(30f, 30f); }
                 // Sorted so the same scenario always spawns in the same order.
                 // The sergeant of a rifle squad carries a submachine gun (he is the first rifleman, see MakeLeader below).
                 int menInGroup = gd.Weapons.Values.Sum();
@@ -291,6 +295,7 @@ public sealed partial class Battle
         UpdateGrenades();
         foreach (var s in _soldiers) if (s.IsActive && s.Action == SoldierAction.Dig) Dig(s);
         UpdatePositions();
+        UpdateTrains();
         UpdateSupply();
         UpdateWorks();
         t0 = Profile.Lap("weapons", t0);

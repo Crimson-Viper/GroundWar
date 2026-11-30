@@ -428,6 +428,9 @@ public sealed class AiRules
     public float DigQuietTime { get; set; } = 10f;
     public float UnderFireWindow { get; set; } = 5f;
     public float MapEdgeRoutDistance { get; set; } = 4f;
+    /// <summary>A broken man this close to his side's rail hub runs for it, and leaves the battlefield there by train,
+    /// instead of running for the map edge (docs/systems/rail-hubs-and-towns.md).</summary>
+    public float FleeToHubWithin { get; set; } = 400f;
     /// <summary>Point-blank threat first (spec, Agreed 29 Nov 2026): an enemy this close outranks every other target,
     /// even one firing at him.</summary>
     public float PointBlankRange { get; set; } = 8f;

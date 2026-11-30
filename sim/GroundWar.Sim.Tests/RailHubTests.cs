@@ -147,3 +147,95 @@ public class RailHubTests
         Assert.True(route!.Waypoints.Count(w => w.OnRoad) > route.Waypoints.Count / 2);
     }
 }
+
+/// <summary>Trains: groups arriving at a side's rail hub during the battle, and broken men leaving from it.</summary>
+public class TrainTests
+{
+    private static readonly float[] HubAt = { 15f, 150f };
+
+    /// <summary>The company defence drill with a main base for Blue and a train bringing a reserve squad and a tank.</summary>
+    private static Battle WithTrain(float due = 60f, Action<ScenarioDef>? edit = null, bool hub = true)
+    {
+        var data = GameData.Load(TestData.Source);
+        var sc = GameData.LoadScenario(TestData.Source, "scenarios/drill_defence.json");
+        sc.Orders.Clear();
+        var blue = sc.Sides.First(s => s.Side == "Blue");
+        blue.Groups.Add(new GroupDef { Name = "Reserve Squad", Order = "Hold", Objective = new[] { 60f, 150f }, ObjectiveRadius = 12f,
+            SpawnCenter = new[] { 200f, 20f }, SpawnSize = new[] { 10f, 10f }, Weapons = new() { ["rifle"] = 8, ["lmg"] = 1 } });
+        blue.Groups.Add(new GroupDef { Name = "Reserve Tank", Order = "Hold", Objective = new[] { 50f, 120f }, ObjectiveRadius = 15f,
+            SpawnCenter = new[] { 200f, 20f }, SpawnSize = new[] { 2f, 2f }, Vehicles = new() { ["tank"] = 1 } });
+        blue.Trains.Add(new TrainDef { Time = due, Groups = { "Reserve Squad", "Reserve Tank" } });
+        edit?.Invoke(sc);
+        var map = GameData.LoadMap(TestData.Source, sc.Map);
+        if (hub) map.Bases.Add(new BaseDef { Side = "Blue", Name = "Blue main base", Position = HubAt, Radius = 25f });
+        return new Battle(data, sc, map, 1);
+    }
+
+    private static void Run(Battle b, float seconds) { int n = (int)(seconds / Battle.Dt); for (int i = 0; i < n; i++) b.Step(); }
+
+    [Fact]
+    public void TrainGroupsWaitAtTheHubOutOfTheBattleUntilTheTrainIsIn()
+    {
+        var b = WithTrain(due: 60f);
+        var squad = b.Groups.First(g => g.Name == "Reserve Squad");
+        var tank = b.Soldiers.First(s => s.IsTank && s.Side == Side.Blue);
+        Assert.True(squad.OnTrain);
+        Assert.All(squad.Members, m => Assert.Equal(SoldierStatus.OnTrain, m.Status));
+        Assert.Equal(SoldierStatus.OnTrain, tank.Status);
+        Assert.All(tank.Crew, m => Assert.Equal(SoldierStatus.OnTrain, m.Status));
+        Assert.All(squad.Members, m => Assert.True(Vector2.Distance(m.Position, new Vector2(HubAt[0], HubAt[1])) < 30f, "waiting at the hub, not where the group def put them"));
+        Assert.Single(b.Trains);
+
+        Run(b, 30f);
+        Assert.True(squad.OnTrain);
+        Assert.All(squad.Members, m => { Assert.Equal(0, m.ShotsFired); Assert.Equal(SoldierStatus.OnTrain, m.Status); });
+        Assert.Contains("On the train", squad.Status);
+
+        Run(b, 35f);
+        Assert.True(b.Trains[0].Arrived);
+        Assert.False(squad.OnTrain);
+        Assert.All(squad.Members, m => Assert.Equal(SoldierStatus.Active, m.Status));
+        Assert.Equal(SoldierStatus.Active, tank.Status);
+        Assert.All(tank.Crew, m => Assert.Equal(SoldierStatus.Mounted, m.Status));
+        Assert.Contains(b.Log.Entries, e => e.Text.StartsWith("Train in at Blue main base: Reserve Squad, Reserve Tank"));
+
+        // Once in, the squad sets off for its post like any other (50 m east of the hub).
+        float best = 0f;
+        for (int k = 0; k < 60 && best < 35f; k++) { Run(b, 1f); best = MathF.Max(best, squad.Members.Average(m => m.Position.X) - HubAt[0]); }
+        Assert.True(best >= 35f, $"the squad got {best:0} m from the hub towards its post");
+    }
+
+    [Fact]
+    public void ATrainForALostHubNeverComes()
+    {
+        var b = WithTrain(due: 30f);
+        b.Hub(Side.Blue)!.Depot!.Lost = true;
+        Run(b, 35f);
+        Assert.True(b.Trains[0].Cancelled);
+        Assert.False(b.Trains[0].Arrived);
+        Assert.True(b.Groups.First(g => g.Name == "Reserve Squad").OnTrain);
+        Assert.Contains(b.Log.Entries, e => e.Text.Contains("can't come in: the hub has been lost"));
+    }
+
+    [Fact]
+    public void TrainsNeedAHubAndBringGroupsUnderBattalion()
+    {
+        Assert.Throws<InvalidDataException>(() => WithTrain(hub: false));
+        Assert.Throws<InvalidDataException>(() => WithTrain(edit: sc => sc.Companies[0].Squads.Add("Reserve Squad")));
+        Assert.Throws<InvalidDataException>(() => WithTrain(edit: sc => sc.Sides[0].Trains[0].Groups.Add("Nobody")));
+    }
+
+    [Fact]
+    public void ABrokenManNearHisHubLeavesTheBattlefieldThere()
+    {
+        var b = WithTrain(due: 10_000f);
+        var man = b.Soldiers.First(s => s.Side == Side.Blue && s.Group.Name == "1st Squad");
+        man.Position = new Vector2(70, 150);
+        man.Nerve = 0f;
+        man.MoraleState = MoraleState.Broken;
+        b.Hash.Rebuild(b.Soldiers);
+        Run(b, 60f);
+        Assert.Equal(SoldierStatus.Routed, man.Status);
+        Assert.Contains(b.Log.Entries, e => e.Text.Contains(man.Label) && e.Text.Contains("rail hub"));
+    }
+}
