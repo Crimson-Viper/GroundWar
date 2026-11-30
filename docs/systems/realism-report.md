@@ -125,6 +125,30 @@ Which step should move which line:
 | 5. Company commander | Winner's losses in the Farmhouse (calling off an attack that is costing too much), how battles end |
 | Tuning as we go | Men hit who are killed outright (`soldier.killChanceOnHit`) |
 
+## The long-hold drill
+The realism suite's battles last 10 to 25 minutes, so the rules that work over hours (holes getting deep, wire and
+trenches, supply and carrying parties, cut-off squads heading home, tanks going back to fill up) never show in it.
+They have their own drill: [The long-hold drill](long-hold.md), four hours on a quiet front on a 3 km map, with
+raiders cutting an outpost off at 1 h 30 and an attack on the wired line at 3 h. It isn't in the suite (four quiet
+hours would only dilute the firefight measures). Instead its page lists what should happen and when, and the runner's
+`--timeline` option shows it:
+
+```
+dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/long_hold.json --battles 8 --timeline 1200
+```
+
+| Expected over the four hours | Seen at the start (8 seeds) |
+|---|---|
+| Squads dig in deep in about an hour, then lay wire and dig trenches | Yes: 9 wire belts and 240 to 326 m of trench every time |
+| Carrying parties keep the squads in building supplies and rations | 25 to 29 hand-overs, but squads ran out of building supplies between trips (trench upkeep too high) |
+| The raiders cut the outpost's supply line; it falls back, breaks or heads home | Cut off in 7 of 8; headed home in 1 (seed 2); in the others it fell back or broke under fire from behind first |
+| The abandoned position decays | Its holes cave in and its wire falls apart |
+| Low-fuel tanks go back to the dump and fill up | 4 of 5 every time; one Red tank couldn't find its way back |
+| Red's attack reaches the wire and cuts gaps, and the wired line holds | Gaps cut in 4 of 8; in several the men were spent from three hours' digging before they got there |
+| Blue holds | 8 of 8 |
+
+The problems in the right-hand column are each fixed in their own pull request; see that page for the current results.
+
 ## Where the code is
 | File | What |
 |---|---|

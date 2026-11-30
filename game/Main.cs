@@ -14,8 +14,10 @@ public partial class Main : Node3D
 {
     private static readonly string[] Scenarios = { "scenarios/squad_attack.json", "scenarios/firefight.json", "scenarios/meeting.json", "scenarios/town_attack.json", "scenarios/tank_support.json", "scenarios/orders_under_fire.json", "scenarios/farmhouse.json", "scenarios/farmhouse_support.json", "scenarios/battalion.json", "scenarios/tank_platoons.json", "scenarios/stress_1000.json",
         "scenarios/drill_mg.json", "scenarios/drill_flanked.json", "scenarios/drill_ambush.json",
-        "scenarios/drill_defence.json" };
-    private static readonly float[] Speeds = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
+        "scenarios/drill_defence.json", "scenarios/long_hold.json" };
+    // 7 and 8 are fast-forward, for the quiet hours of a long hold (docs/systems/long-hold.md). If the computer can't keep
+    // up, the battle runs as fast as it can (at most 40 ticks a frame) rather than skipping time.
+    private static readonly float[] Speeds = { 0.25f, 0.5f, 1f, 2f, 4f, 8f, 30f, 120f };
 
     private int _scenario;
     private ulong _seed = 1;
@@ -215,7 +217,7 @@ public partial class Main : Node3D
             {
                 case Key.Space: _paused = !_paused; break;
                 case Key.Period: _paused = true; _stepOnce = true; break;
-                case >= Key.Key1 and <= Key.Key6: _speedIndex = (int)(key.Keycode - Key.Key1); break;
+                case >= Key.Key1 and <= Key.Key8: _speedIndex = (int)(key.Keycode - Key.Key1); break;
                 case Key.R when key.ShiftPressed:
                     // Replay: the same battle with everything you did, done again at the same moments.
                     var commands = new List<GroundWar.Sim.PlayerCommand>(_battle.Commands);

@@ -157,6 +157,9 @@ public sealed partial class Battle
                         throw new InvalidDataException($"Scenario uses unknown vehicle '{vehicleId}'");
                     for (int i = 0; i < count; i++) AddVehicle(group, vehicle, center, size);
                 }
+                if (gd.Fuel < 1f)
+                    foreach (var m in group.Members)
+                        if (m.IsTank) m.Fuel = m.Vehicle!.FuelRange * Math.Clamp(gd.Fuel, 0f, 1f);
                 var leader = group.Members.FirstOrDefault(m => !m.Weapon.IsMachineGun) ?? group.Members.FirstOrDefault();
                 if (leader != null) MakeLeader(group, leader, initial: true);
                 SplitIntoTeams(group);
@@ -492,7 +495,7 @@ public sealed partial class Battle
         if (blue == 0 && red == 0) Result = new BattleResult { Winner = null, Time = Time, Reason = "Both sides broke" };
         else if (blue == 0) Result = new BattleResult { Winner = Side.Red, Time = Time, Reason = "Blue can no longer fight" };
         else if (red == 0) Result = new BattleResult { Winner = Side.Blue, Time = Time, Reason = "Red can no longer fight" };
-        else if (!_groups.Any(g => g.IsAttacking && !g.IsCarriers && g.CountEffective > 0) && Time - LastShotTime() > Rules.Squad.QuietEndTime && !CommandBusy()
+        else if (Scenario.EndWhenQuiet && !_groups.Any(g => g.IsAttacking && !g.IsCarriers && g.CountEffective > 0) && Time - LastShotTime() > Rules.Squad.QuietEndTime && !CommandBusy()
             && !_battalions.Any(b => b.Active && b.Busy))
             Result = HqVictory ? NoHqResult("The fighting died down") : QuietResult();
         else if (Time >= Scenario.TimeLimit) Result = HqVictory ? NoHqResult("Time up") : TimeLimitResult();

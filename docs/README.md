@@ -62,3 +62,4 @@ The design (what the game should become) lives in the design docs. These pages d
 |---|---|
 | [Testing and tuning](tools/testing.md) | Automated tests, the headless battle runner, screenshots, scenarios and maps |
 | [The realism report and the drills](systems/realism-report.md) | The yardstick for the core AI: how battles are fought (men who break vs men hit, losses before a side gives up, pinned time, bunching, rounds per hit) against target ranges, the three drill scenarios and the company defence drill |
+| [The long-hold drill](systems/long-hold.md) | Four hours on a quiet front on a 3 km map: digging in, wire and trenches, carrying parties, raiders cutting an outpost off, tanks going back to fill up, then an attack on the wire; the `--timeline` runner option and the expected outcomes |

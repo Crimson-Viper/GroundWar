@@ -1,0 +1,70 @@
+// Long-hold drill (docs/systems/long-hold.md): four hours of a quiet front on a 3 km map, to watch the rules that
+// only show over hours. Blue's A Company holds a ridge with an outpost squad on a knoll 500 m in front of it; Blue's
+// battalion HQ (and its supply dump) is 1.1 km behind the line. Blue's tank platoon waits in reserve, low on fuel.
+// Nothing happens for the first hour and a half: both sides dig in, carrying parties walk up rations and building
+// supplies, the line lays wire and joins its holes with trenches. At 1 h 30 Red's raiders (two squads) slip down the long wood
+// into the copse behind the outpost, across its supply line. At 3 h Red's company, with two tanks low on fuel,
+// attacks Blue's wired line. Run it fast with:
+//   dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/long_hold.json --battles 1 --timeline 600
+{
+  "name": "Long hold",
+  "description": "Four hours on a quiet front: dig in, wire, supply, raiders cut the outpost off, then Red attacks the wired line.",
+  "map": "maps/long_hold.json",
+  "timeLimit": 14400,
+  // Run the full four hours: a quiet spell is the point here, not the end of the battle.
+  "endWhenQuiet": false,
+  "sides": [
+    {
+      "side": "Blue", "name": "Blue", "rear": [-1, 0],
+      "hq": { "name": "Blue Battalion HQ", "position": [145, 600], "radio": true, "staff": { "rifle": 4 } },
+      "groups": [
+        { "name": "A Coy HQ", "order": "Hold", "objective": [1215, 600], "objectiveRadius": 6, "facing": [1, 0],
+          "spawnCenter": [1215, 600], "spawnSize": [4, 4], "weapons": { "rifle": 2 }, "radio": true, "moraleBonus": 15 },
+        { "name": "1st Squad", "order": "Hold", "objective": [1270, 460], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [1270, 460], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        { "name": "2nd Squad", "order": "Hold", "objective": [1270, 560], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [1270, 560], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        { "name": "3rd Squad", "order": "Hold", "objective": [1270, 660], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [1270, 660], "spawnSize": [12, 16], "weapons": { "rifle": 8, "lmg": 2 } },
+        { "name": "Outpost", "order": "Hold", "objective": [1760, 600], "objectiveRadius": 12, "facing": [1, 0],
+          "spawnCenter": [1760, 600], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        // Low on fuel on purpose (a fifth of a tank's range): it has to go back to the dump to fill up.
+        { "name": "1st Tank Platoon", "order": "Hold", "objective": [1000, 600], "objectiveRadius": 15, "facing": [1, 0],
+          "asset": true, "radio": true, "spawnCenter": [1000, 600], "spawnSize": [6, 40], "vehicles": { "tank": 3 },
+          "fuel": 0.03 }
+      ]
+    },
+    {
+      "side": "Red", "name": "Red", "rear": [1, 0],
+      "hq": { "name": "Red Battalion HQ", "position": [2855, 600], "radio": true, "staff": { "rifle": 4 } },
+      "groups": [
+        { "name": "Red Coy HQ", "order": "Hold", "objective": [2480, 600], "objectiveRadius": 6, "facing": [-1, 0],
+          "spawnCenter": [2480, 600], "spawnSize": [4, 4], "weapons": { "rifle": 2 }, "radio": true, "moraleBonus": 15 },
+        { "name": "Red 1st Squad", "order": "Hold", "objective": [2430, 480], "objectiveRadius": 12, "facing": [-1, 0],
+          "spawnCenter": [2430, 480], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        { "name": "Red 2nd Squad", "order": "Hold", "objective": [2430, 600], "objectiveRadius": 12, "facing": [-1, 0],
+          "spawnCenter": [2430, 600], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        { "name": "Red 3rd Squad", "order": "Hold", "objective": [2430, 720], "objectiveRadius": 12, "facing": [-1, 0],
+          "spawnCenter": [2430, 720], "spawnSize": [12, 16], "weapons": { "rifle": 9, "lmg": 1 } },
+        { "name": "Red Raiders", "order": "Hold", "objective": [2440, 960], "objectiveRadius": 12, "facing": [-1, 0],
+          "spawnCenter": [2440, 960], "spawnSize": [12, 16], "weapons": { "rifle": 7, "smg": 2, "lmg": 1 } },
+        { "name": "Red Raiders 2", "order": "Hold", "objective": [2440, 1010], "objectiveRadius": 12, "facing": [-1, 0],
+          "spawnCenter": [2440, 1010], "spawnSize": [12, 16], "weapons": { "rifle": 8, "smg": 1, "lmg": 1 } },
+        { "name": "Red Tank Section", "order": "Hold", "objective": [2560, 600], "objectiveRadius": 15, "facing": [-1, 0],
+          "radio": true, "spawnCenter": [2560, 600], "spawnSize": [6, 30], "vehicles": { "tank": 2 }, "fuel": 0.04 }
+      ]
+    }
+  ],
+  "companies": [
+    { "name": "A Company", "commander": "Capt. Hale", "hq": "A Coy HQ", "squads": ["1st Squad", "2nd Squad", "3rd Squad", "Outpost"],
+      "traits": { "aggression": 2, "caution": 4, "initiative": 3, "competence": 3, "composure": 4 } },
+    { "name": "Red Company", "commander": "Capt. Brandt", "hq": "Red Coy HQ", "squads": ["Red 1st Squad", "Red 2nd Squad", "Red 3rd Squad", "Red Tank Section"],
+      "traits": { "aggression": 4, "caution": 2, "initiative": 3, "competence": 3, "composure": 3 } }
+  ],
+  // What each side's battalion HQ sends, by the clock.
+  "orders": [
+    { "time": 5400, "group": "Red Raiders", "order": "Hold", "objective": [1585, 640], "objectiveRadius": 12 },
+    { "time": 5400, "group": "Red Raiders 2", "order": "Hold", "objective": [1580, 670], "objectiveRadius": 12 },
+    { "time": 10800, "group": "Red Company", "order": "Attack", "objective": [1270, 560], "objectiveRadius": 60 }
+  ]
+}

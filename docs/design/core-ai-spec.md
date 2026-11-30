@@ -578,7 +578,7 @@ decides):
 
 ## Gap list: prototype vs this spec
 
-The prototype on main against this spec, updated as each piece is built (last: cutting through wire, November 2026).
+The prototype on main against this spec, updated as each piece is built (last: the long-hold drill and fast-forward, November 2026).
 Gaps only; this is not a plan. Rows marked Built match the spec.
 
 | Spec area | Prototype today | Gap |
@@ -623,3 +623,4 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | Vehicles: fuel and ammunition | HE and AP rounds counted; tanks burn fuel driving and idling, and out of fuel can't move. Low on HE they fire only at clear targets; out of rounds, or low on fuel, they drive back to the nearest depot they can reach, refuel and rearm in 2 minutes and return to their order ([Vehicle supply](../systems/vehicle-supply.md)) | No fuel or ammunition trucks; out of AP a tank doesn't avoid enemy tanks; depots never run dry |
 | Vehicles and infantry | Attached tanks get a part in the company plan and hold back from infantry alone. An attached tank more than 60 m ahead of its company's advancing infantry waits for them; with our own tank within 40 m, men fear an enemy tank half as much ([Tanks and infantry](../systems/vehicle-support.md)) | Vehicles don't join the march block; no moving cover or tank riders; infantry not steadier against MGs near tanks |
 | Soft vehicles | None | Not built (no truck model or logistics vehicles yet) |
+| Time and distance: fast-forward through quiet hours | Real distances and speeds. The game runs at ¼× to 8×, and 30× or 120× fast-forward (keys 7, 8). A four-hour long-hold drill on a 3 km map runs in the runner at 100 to 300 times real time, with a timeline of supply, works, cut-off squads and tanks ([Long hold](../systems/long-hold.md)) | No automatic jump over quiet spells; no day and night |
