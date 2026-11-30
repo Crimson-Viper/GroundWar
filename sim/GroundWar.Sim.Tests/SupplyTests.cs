@@ -1,4 +1,5 @@
 using System.Numerics;
+using GroundWar.Sim.Data;
 using GroundWar.Sim.Units;
 using Xunit;
 
@@ -46,32 +47,146 @@ public class SupplyTests
         Assert.All(old.Groups, g => { Assert.True(g.Supplied); Assert.Equal(1f, g.Stores); Assert.Equal(1f, g.Rations); });
     }
 
-    [Fact]
-    public void ASquadWithAClearLineToItsDepotIsRefilled()
+    /// <summary>The drill with no orders sent: everybody holds where the scenario puts them.</summary>
+    private static Battle Quiet(ulong seed = 1)
     {
-        var b = Load();
-        b.Step();
-        var g = Squad(b, "4th Squad");
-        MoveSquad(b, g, new Vector2(200, 204));
-        g.Stores = 0.2f; g.Rations = 0.2f;
-        b.UpdateSupplyForTest(600f);
-        Assert.True(g.Supplied, g.SupplyNote);
-        Assert.True(g.Stores > 0.3f && g.Rations > 0.3f, $"{g.Stores} {g.Rations}");
+        var data = GameData.Load(TestData.Source);
+        var sc = GameData.LoadScenario(TestData.Source, "scenarios/drill_defence.json");
+        sc.Orders.Clear();
+        return new Battle(data, sc, GameData.LoadMap(TestData.Source, sc.Map), seed);
+    }
+
+    private static void Run(Battle b, float seconds) { int n = (int)(seconds / Battle.Dt); for (int i = 0; i < n; i++) b.Step(); }
+
+    private static void EmptyPouches(Group g)
+    {
+        foreach (var m in g.Members) { m.SpareMagazines = 0; m.Magazine = Math.Min(m.Magazine, 1); }
     }
 
     [Fact]
-    public void FurtherFromTheDepotRefillsSlower()
+    public void EachDepotHasCarryingPartiesOfRealMen()
+    {
+        var b = Load();
+        var sr = b.Rules.Supply;
+        Assert.Equal(b.Depots.Count * sr.PartiesPerDepot, b.Parties.Count);
+        foreach (var p in b.Parties)
+        {
+            Assert.True(p.Group.IsCarriers);
+            Assert.Equal(sr.PartySize, p.Group.Members.Count);
+            Assert.All(p.Group.Members, m => Assert.Contains(m, b.Soldiers));
+            Assert.True(Vector2.Distance(p.Group.Center == Vector2.Zero ? p.Home : p.Group.Center, p.Depot.Position) < 40f);
+            Assert.False(p.Group.HasCohesion);
+        }
+        // No depots, no parties: the older scenarios are fought as before.
+        Assert.Empty(Battle.Load(TestData.Source, "scenarios/squad_attack.json", 1).Parties);
+    }
+
+    [Fact]
+    public void ASquadShortOfAmmunitionIsSentAPartyThatWalksOutHandsOverAndComesBack()
+    {
+        var b = Quiet();
+        b.Rules.Supply.LoadTime = 20f;
+        var g = Squad(b, "4th Squad");
+        b.Step();
+        EmptyPouches(g);
+        float before = Battle.SquadAmmo(g);
+        Run(b, 15f);
+        var p = b.Parties.Single(p => p.Target == g);
+        Assert.Equal(PartyState.Loading, p.State);
+        var home = p.Group.Center;
+        float dist = Vector2.Distance(home, g.Center);
+        // Walking out takes time: at least the distance at a fast walk.
+        Run(b, 30f);
+        Assert.Equal(PartyState.Out, p.State);
+        Assert.True(Battle.SquadAmmo(g) <= before + 0.01f);
+        Run(b, dist / 1.2f + 120f);
+        Assert.True(p.Trips >= 1, $"{p.State} {p.Doing} at {Vector2.Distance(p.Group.Center, g.Center):0} m");
+        Assert.True(Battle.SquadAmmo(g) > before + 0.3f, $"{before} -> {Battle.SquadAmmo(g)}");
+        Assert.Contains(b.Log.Entries, l => l.Text.Contains("hands over") && l.Text.Contains("4th Squad"));
+        // And it walks back to wait at the depot.
+        Run(b, b.Rules.Supply.HandOverTime + dist / 1.0f + 60f);
+        Assert.Equal(PartyState.AtDepot, p.State);
+        Assert.True(Vector2.Distance(p.Group.Center, p.Home) < 20f);
+    }
+
+    [Fact]
+    public void FurtherFromTheDepotTheLoadTakesLongerToArrive()
+    {
+        float Arrival(string squad)
+        {
+            var b = Quiet();
+            b.Rules.Supply.LoadTime = 10f;
+            var g = Squad(b, squad);
+            b.Step();
+            g.Rations = 0.2f;
+            for (int i = 0; i < 20000; i++) { b.Step(); if (g.Rations > 0.5f) return b.Time; }
+            return float.MaxValue;
+        }
+        // Two squads of the same company, one close to the depot and one further out.
+        float near = Arrival("2nd Squad"), far = Arrival("4th Squad");
+        Assert.True(near < float.MaxValue && far < float.MaxValue, $"{near} {far}");
+        Assert.True(near < far, $"near {near} s, far {far} s");
+    }
+
+    [Fact]
+    public void AHandOverTopsUpOtherSquadsNearTheDrop()
     {
         var b = Load();
         b.Step();
-        var near = Squad(b, "3rd Squad");
-        var far = Squad(b, "4th Squad");
-        MoveSquad(b, near, new Vector2(60, 150));
-        MoveSquad(b, far, new Vector2(230, 60));
-        near.Rations = far.Rations = 0.2f;
-        b.UpdateSupplyForTest(300f);
-        Assert.True(near.Supplied && far.Supplied);
-        Assert.True(near.Rations > far.Rations, $"{near.Rations} {far.Rations}");
+        var p = b.Parties.First(p => p.Group.Side == Side.Blue);
+        var a = Squad(b, "1st Squad");
+        var c = Squad(b, "2nd Squad");
+        MoveSquad(b, a, new Vector2(60, 140));
+        MoveSquad(b, c, new Vector2(80, 160));
+        EmptyPouches(a); EmptyPouches(c);
+        a.Rations = c.Rations = 0.2f;
+        b.SendPartyForTest(p, a);
+        foreach (var m in p.Group.Members) m.Position = a.Center + new Vector2(3, 3);
+        p.Group.Center = a.Center + new Vector2(3, 3);
+        b.UpdateSupplyForTest(10f);
+        Assert.Equal(PartyState.HandingOver, p.State);
+        Assert.True(a.Rations > 0.9f && Battle.SquadAmmo(a) > 0.8f, $"{a.Rations} {Battle.SquadAmmo(a)}");
+        // What was left over went to the squad beside it.
+        Assert.True(c.Rations > 0.5f && Battle.SquadAmmo(c) > 0.3f, $"{c.Rations} {Battle.SquadAmmo(c)}");
+    }
+
+    [Fact]
+    public void ACarrierHitLosesHisShareAndAPartyTurnsBackFromTheEnemyAhead()
+    {
+        var b = Load();
+        b.Step();
+        var p = b.Parties.First(p => p.Group.Side == Side.Blue);
+        var g = Squad(b, "4th Squad");
+        var at = new Vector2(200, 204);
+        MoveSquad(b, g, at);
+        b.SendPartyForTest(p, g);
+        float full = p.Ammo;
+        Assert.True(full > 0f);
+        // Two of six hit on the way: a third of the load is gone.
+        p.Group.Members[1].Status = SoldierStatus.Dead;
+        p.Group.Members[2].Status = SoldierStatus.Dead;
+        b.UpdateSupplyForTest(10f);
+        Assert.Equal(full * 4f / 6f, p.Ammo, 2);
+        Assert.Equal(PartyState.Out, p.State);
+        // An enemy man turns up across the way between the party and the squad: it turns back.
+        PutEnemyAt(b, Side.Red, (p.Group.Center + at) / 2f);
+        b.UpdateSupplyForTest(10f);
+        Assert.Equal(PartyState.Back, p.State);
+        Assert.Contains("enemy across the way", p.Doing);
+    }
+
+    [Fact]
+    public void APartyWipedOutIsGoneWithItsLoad()
+    {
+        var b = Load();
+        b.Step();
+        var p = b.Parties.First(p => p.Group.Side == Side.Blue);
+        b.SendPartyForTest(p, Squad(b, "4th Squad"));
+        foreach (var m in p.Group.Members) m.Status = SoldierStatus.Dead;
+        b.UpdateSupplyForTest(10f);
+        Assert.Equal(PartyState.Gone, p.State);
+        Assert.Equal(0f, p.Ammo);
+        Assert.Contains(b.Log.Entries, l => l.Text.Contains("wiped out"));
     }
 
     [Fact]

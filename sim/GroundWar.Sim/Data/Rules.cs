@@ -875,10 +875,25 @@ public sealed class SupplyRules
     public float CutRadius { get; set; } = 60f;
     /// <summary>The last stretch of the line next to the squad (metres) that the enemy it is fighting doesn't cut.</summary>
     public float FrontGap { get; set; } = 80f;
-    /// <summary>Seconds to bring a squad a full load at the depot itself, before the carry.</summary>
-    public float RefillTime { get; set; } = 900f;
-    /// <summary>Walking pace of the carrying parties (m/s), there and back: further from the depot, slower refill.</summary>
-    public float CarrySpeed { get; set; } = 1.2f;
+    /// <summary>Carrying parties at each depot, and men in each (real soldiers with rifles).</summary>
+    public int PartiesPerDepot { get; set; } = 2;
+    public int PartySize { get; set; } = 6;
+    /// <summary>Seconds a party takes to load up at the depot before it sets out.</summary>
+    public float LoadTime { get; set; } = 300f;
+    /// <summary>What each carrier brings: ammunition in men's full loads, building supplies and rations in squad loads.</summary>
+    public float AmmoPerCarrier { get; set; } = 4f;
+    public float StoresPerCarrier { get; set; } = 0.5f;
+    public float RationsPerCarrier { get; set; } = 0.5f;
+    /// <summary>A squad is sent a party when its men's ammunition falls below this share of a full load...</summary>
+    public float SendWhenAmmoBelow { get; set; } = 0.6f;
+    /// <summary>...or its building supplies or rations below this.</summary>
+    public float SendWhenBelow { get; set; } = 0.5f;
+    /// <summary>A party this close (metres) to its squad hands over its load...</summary>
+    public float HandOverRadius { get; set; } = 30f;
+    /// <summary>...to it first, then to other squads of its side this close to the drop, while any is left.</summary>
+    public float DropRadius { get; set; } = 120f;
+    /// <summary>Seconds handing over before it heads back.</summary>
+    public float HandOverTime { get; set; } = 60f;
     /// <summary>Seconds a full load of building supplies lasts a squad keeping its holes up, with none coming in.</summary>
     public float StoresLastFor { get; set; } = 7200f;
     /// <summary>Seconds a squad's full rations last with none coming in.</summary>

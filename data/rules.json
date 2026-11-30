@@ -360,14 +360,23 @@
     "caveInAfter": 1800,         // ...and then this long before it caves in (no better than a shell crater)
     "checkInterval": 5, "manRadius": 1.2 // how often holes are checked; a man this close to one is in it
   },
-  "supply": {                    // depots, supply lines that can be cut, building supplies and rations: see docs/systems/supply.md
+  "supply": {                    // depots, carrying parties, supply lines that can be cut, ammunition, building supplies and rations: see docs/systems/supply.md
     "enabled": true,
     "checkInterval": 10,         // seconds between supply checks for each squad
     "maxReach": 4000,            // a depot further than this (m) can't supply a squad
     "cutRadius": 60,             // an enemy fighting man this close (m) to the line from depot to squad cuts it...
     "frontGap": 80,              // ...except on the last stretch next to the squad (that's the enemy it is fighting)
-    "refillTime": 900,           // seconds for a full load at the depot itself...
-    "carrySpeed": 1.2,           // ...plus the carrying parties' walk there and back at this pace (m/s)
+    "partiesPerDepot": 2,        // carrying parties at each depot (real men who walk the supplies out)...
+    "partySize": 6,              // ...and men in each
+    "loadTime": 300,             // seconds a party takes to load up at the depot
+    "ammoPerCarrier": 4,         // ammunition each carrier brings, in men's full loads
+    "storesPerCarrier": 0.5,     // building supplies each carrier brings, in squad loads
+    "rationsPerCarrier": 0.5,    // rations each carrier brings, in squad loads
+    "sendWhenAmmoBelow": 0.6,    // a squad is sent a party when its ammunition falls below this share...
+    "sendWhenBelow": 0.5,        // ...or its building supplies or rations below this
+    "handOverRadius": 30,        // a party this close (m) to its squad hands over...
+    "dropRadius": 120,           // ...to it, then to other squads this close to the drop
+    "handOverTime": 60,          // seconds handing over before it walks back
     "storesLastFor": 7200,       // seconds a full load of building supplies lasts a squad keeping its holes up
     "rationsLastFor": 14400,     // seconds a squad's full rations last with none coming in
     "unsuppliedDecayTime": 7200, // a manned hole of a squad out of building supplies wears back to a scrape over this long

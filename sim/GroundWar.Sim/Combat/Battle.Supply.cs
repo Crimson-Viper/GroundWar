@@ -3,7 +3,7 @@ using GroundWar.Sim.Units;
 
 namespace GroundWar.Sim;
 
-/// <summary>A supply dump: carrying parties take building supplies and rations from it to the squads.</summary>
+/// <summary>A supply dump: its carrying parties take ammunition, building supplies and rations from it to the squads.</summary>
 public sealed class Depot
 {
     public int Id { get; init; }
@@ -17,8 +17,9 @@ public sealed class Depot
 /// <summary>
 /// The first piece of logistics (Core AI spec, "Fortifications need supply" and "Supply caps readiness", Agreed
 /// 29 Nov 2026). Each side has depots (by default one at its HQ). Every few seconds each squad is checked: is a depot
-/// in reach, and is the line from the depot to the squad clear of enemy fighting men? If so, carrying parties bring
-/// it building supplies and rations, slower the further it is from the depot. If not, it lives on what it has.
+/// in reach, and is the line from the depot to the squad clear of enemy fighting men? If so, the depot's carrying
+/// parties (real men, Battle.Carriers.cs) bring it ammunition, building supplies and rations when it runs short. If
+/// not, it lives on what it has.
 /// Keeping dug holes up uses building supplies; a squad with none left can't deepen its holes, and the holes it is in
 /// wear back to scrapes. Rations run down all the time, and a company short of them can't reach full readiness.
 /// Nothing draws a front line: a line is cut wherever enemy men actually stand across it.
@@ -45,6 +46,7 @@ public sealed partial class Battle
                 _depots.Add(new Depot { Id = _depots.Count, Side = side, Name = hq.Name + " dump", Position = hq.Position });
         }
         foreach (var d in _depots) _sideHasSupply[(int)d.Side] = true;
+        SetUpParties();
     }
 
     /// <summary>Every few seconds: depots taken, then each squad's supply worked out and its stocks moved on.</summary>
@@ -65,12 +67,13 @@ public sealed partial class Battle
             }
         }
         foreach (var g in _groups) SupplyGroup(g, dt);
+        UpdateParties();
     }
 
     private void SupplyGroup(Group g, float dt)
     {
         var sr = Rules.Supply;
-        if (!_sideHasSupply[(int)g.Side] || g.IsVehicles) return;
+        if (!_sideHasSupply[(int)g.Side] || g.IsVehicles || g.IsCarriers) return;
         int fit = 0, inHoles = 0;
         foreach (var m in g.Members)
         {
@@ -95,6 +98,7 @@ public sealed partial class Battle
         }
         bool was = g.Supplied;
         g.Supplied = best != null;
+        g.SupplyDepot = best;
         g.SupplyNote = best != null ? $"from {best.Name}, {bestD:0} m" : anyInReach ? "cut off: enemy across the line to the depot" : "no depot in reach";
         if (was && !g.Supplied) Note(g, $"{g.Name} is cut off from supply ({g.SupplyNote})");
         else if (!was && g.Supplied) Note(g, $"{g.Name} has supply again ({g.SupplyNote})");
@@ -103,13 +107,7 @@ public sealed partial class Battle
         float works = Rules.Works.Enabled ? WorksUpkeep(g) : 0f;
         if (inHoles > 0 || works > 0f) g.Stores = MathF.Max(0f, g.Stores - dt * ((inHoles > 0 ? 1f : 0f) + works) / sr.StoresLastFor);
         g.Rations = MathF.Max(0f, g.Rations - dt / sr.RationsLastFor);
-        // Carrying parties: a full load takes the refill time plus the walk there and back.
-        if (best != null)
-        {
-            float refill = dt / (sr.RefillTime + 2f * bestD / MathF.Max(0.1f, sr.CarrySpeed));
-            g.Stores = MathF.Min(1f, g.Stores + refill);
-            g.Rations = MathF.Min(1f, g.Rations + refill);
-        }
+        // Nothing comes in here: the carrying parties bring it (Battle.Carriers.cs).
     }
 
     /// <summary>An enemy fighting man near the line from <paramref name="from"/> to <paramref name="to"/> cuts it. The last
