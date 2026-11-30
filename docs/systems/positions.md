@@ -25,7 +25,8 @@ like any foxhole (see [Close quarters](close-quarters.md)).
 **Deepening** (`SoldierBrain`, the dig option, and `Battle.Deepen`). A man in his own foxhole who would otherwise do
 nothing (same conditions as digging a new hole: squad told to hold, in his place, nobody shot at him for 10 s, not
 lying in wait) picks "deepen his foxhole" at a slightly lower score than digging a new one. Each second of work adds
-1/3600 to the depth (`positions.deepenTime`: an hour of work from scrape to deep). His thought reads
+1/3600 to the depth (`positions.deepenTime`: an hour of work from scrape to deep; men work in shifts, resting when the spade has tired
+them, so by the clock it takes about two hours, see [Tiredness](tiredness.md)). His thought reads
 "Deepening his foxhole (40% deep)". The work counts as digging for [Tiredness](tiredness.md).
 
 **Decay** (`Battle.UpdatePositions`, every 5 s). A hole with an effective man of either side within 1.2 m of it is

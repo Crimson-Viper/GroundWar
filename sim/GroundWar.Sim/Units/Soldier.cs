@@ -128,6 +128,8 @@ public sealed class Soldier
     /// <summary>How tired he is, 0 (fresh) to 100 (done in). Marching, running and assaulting tire him; rest brings
     /// him back slowly. See docs/systems/tiredness.md.</summary>
     public float Fatigue { get; set; }
+    /// <summary>Resting between shifts of digging and works (docs/systems/tiredness.md).</summary>
+    public bool RestingFromWork { get; set; }
     /// <summary>He is marching in his squad's block (activity LOD): no senses or thoughts of his own, he keeps his
     /// place around the sergeant (<see cref="BlockOffset"/>, in the sergeant's facing).</summary>
     public bool InBlock { get; set; }

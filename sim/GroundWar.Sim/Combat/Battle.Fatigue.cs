@@ -23,6 +23,13 @@ public sealed partial class Battle
         else if (!s.UnderFire(Time, Rules.Ai.UnderFireWindow)) rate = -fr.RestPerSecond;
         else rate = 0f;
         s.Fatigue = Math.Clamp(s.Fatigue + rate * Dt, 0f, 100f);
+        // Working in shifts: a man who has worked himself tired stops deepening his hole and working on the squad's
+        // works until he has rested back down (the brain reads RestingFromWork).
+        if (fr.WorkRestAbove > 0f)
+        {
+            if (s.Fatigue >= fr.WorkRestAbove) s.RestingFromWork = true;
+            else if (s.Fatigue <= fr.WorkBackBelow) s.RestingFromWork = false;
+        }
     }
 
     internal void UpdateFatigueForTest(Soldier s) => UpdateFatigue(s);

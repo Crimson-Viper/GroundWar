@@ -53,6 +53,16 @@ going in is not stopped half way. A spent squad sent forward again stops again u
 
 `Group.Fatigue` is the average of its fit men, worked out once a tick.
 
+**Working in shifts** (`Battle.UpdateFatigue`, `SoldierBrain` dig option). Digging tires a man, and on a quiet front a
+man who is already in his hole would otherwise go on deepening it, then laying wire and digging trenches, for hours
+without a break. Now a man in a hole stops work once his tiredness reaches 50 (`workRestAbove`) and rests until it is
+back down to 25 (`workBackBelow`), then picks up the spade again (`Soldier.RestingFromWork`). A man with no hole yet
+digs one however tired he is: getting below ground comes first. With digging at +0.03 a second and rest at −0.025,
+each man works a little under half the time, so a squad works in shifts by itself, and its men stay between 25 and 50
+instead of climbing to 100. The cost is that holes and works take about twice as long by the clock: deep after about
+two hours of holding instead of one. Found by the [long-hold drill](long-hold.md), where after three hours of works
+every man of Red's company was at 100 and the attack stopped "the men are spent" without a shot fired.
+
 ## Where in the code
 - `sim/GroundWar.Sim/Combat/Battle.Fatigue.cs`: `UpdateFatigue`, `Tired`, `TireForTakingGround`.
 - `sim/GroundWar.Sim/Combat/Battle.Movement.cs` (walking speed, `marchSlowdown`; running speed when `slowdown` is on),
@@ -62,13 +72,14 @@ going in is not stopped half way. A spent squad sent forward again stops again u
 - `Soldier.Fatigue`, `Group.Fatigue`, `Group.Spent`; `FatigueRules` in `Data/Rules.cs`.
 
 ## How to tune
-All in `"fatigue"` in `data/rules.json` (table above), plus `enabled` to switch it off and `spentAt` for when an
-attack stops.
+All in `"fatigue"` in `data/rules.json` (table above), plus `enabled` to switch it off, `spentAt` for when an
+attack stops, and `workRestAbove` / `workBackBelow` for working in shifts (0 turns shifts off).
 
 ## How to test
 `dotnet test sim/GroundWar.Sim.Tests --filter FatigueTests`: running tires more than walking and rest brings a man
 back; a tired man marches slower but still runs flat out, and a little tiredness barely shows; a tired man shoots worse and takes less danger; taking ground tires the squad; a spent squad stops its attack
-where it is, holds, and reports the attack failed.
+where it is, holds, and reports the attack failed; a man worn out by digging rests until he is down to 25 and then
+digs again, and with shifts off digs on however tired.
 
 In the game, click a soldier to see his tiredness in the side panel, and watch the log for "the men are spent".
 
@@ -97,6 +108,13 @@ The stress battle lasts five minutes, too short for anyone to get tired enough t
 battalion battle is an hour of marching and fighting, and every battle came out differently: the attacker's companies
 arrive a little later and more worn, and the battles Blue won ended later (55 to 59 minutes instead of 41 to 53).
 Blue 3 to 2 of 6 is within chance.
+
+**Working in shifts** (long-hold drill, seeds 1 to 8, with the tank fix): no attack stops "spent" any more (before,
+Red's attack stopped that way in several seeds), and Red's attack reaches Blue's wire and cuts gaps in 6 of 8 battles
+(4 of 8 before). Works go slower: 6 to 8 wire belts and 18 to 96 m of trench in four hours, against 9 belts and 230 to
+330 m. Realism suite 51 of 60, the same battles to the last figure (nobody digs long enough in 25 minutes to reach 50).
+Battalion battle seeds 1 to 6: Blue 3 against 3 before (different battles: the hour-long battle has men digging long
+enough). Stress test 11x real time, unchanged.
 
 ## Not done yet
 - Company and battalion commanders don't yet look at tiredness before sending a squad or company in (the readiness
