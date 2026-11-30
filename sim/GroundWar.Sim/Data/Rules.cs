@@ -69,6 +69,14 @@ public sealed class TerrainRules
     /// <summary>How much faster a column marches along a road / a track than across open grass (commander routes).</summary>
     public float RoadSpeedFactor { get; set; } = 1.4f;
     public float TrackSpeedFactor { get; set; } = 1.15f;
+    /// <summary>How much faster a vehicle drives along a road / a track than across open grass. Bigger than for men:
+    /// a WW2 vehicle on a road goes about twice its cross-country speed (docs/systems/roads-for-vehicles.md).</summary>
+    public float VehicleRoadSpeedFactor { get; set; } = 2f;
+    public float VehicleTrackSpeedFactor { get; set; } = 1.4f;
+    /// <summary>A drive at least this long (metres) is planned along the roads when that is quicker.</summary>
+    public float VehicleRoadsBeyond { get; set; } = 600f;
+    /// <summary>How far from the start or the goal a vehicle looks for a way onto the roads (metres).</summary>
+    public float VehicleRoadReach { get; set; } = 1500f;
     /// <summary>Width of a road and of a track on the ground: a man this close to its line walks at its speed.</summary>
     public float RoadWidth { get; set; } = 6f;
     public float TrackWidth { get; set; } = 4f;

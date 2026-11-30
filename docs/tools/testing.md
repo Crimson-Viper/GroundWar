@@ -34,6 +34,8 @@ dotnet test sim/GroundWar.Sim.Tests
 | `CohesionTests.cs` | The squad's nerve: losses, surprise and flank fire shake it; squads go to ground, give up, break and rally together |
 | `PatrolTests.cs` | Suspected vs confirmed groups, a spot seen empty cleared, patrols from a quiet company that come back, no artillery on a guess, ground round his men counted as seen, patrols to ground nobody has seen |
 | `SupplyTests.cs` | Supply: depots at the HQ, carrying parties of real men that walk ammunition, stores and rations out and back (slower further out, topping up squads near the drop, losing a hit man's share, turning back from the enemy ahead, wiped out with their load), cut-off squads making for friendly lines after ten minutes (not in a close fight or on the attack), a line cut by an enemy man across it but not by the enemy in front, holes wearing back to scrapes without stores, rations capping readiness, depots taken |
+| `RailHubTests.cs` | Main bases and towns: a railhead depot at a side's main base instead of the HQ dump, forward depots kept, one base per side, towns as key points, maps without bases unchanged, a generated battle map with both bases and one road net joining every town |
+| `RoadsForVehiclesTests.cs` | Vehicles on roads: faster than men on a road, long drives along the road (none for short drives, no roads, or a detour), a tank getting there sooner by road, roads joining at shared points |
 | `WorksTests.cs` | Wire and trenches: a squad dug in deep lays wire then digs trenches, wire slows men crossing it, attackers stop and cut gaps through it (not its own men or men not attacking), shells cut it, it falls apart when left, trenches protect all along and decay when empty |
 | `RealismTests.cs` | The realism report measures properly and doesn't change the battle it watches; each drill is a fight that ends |
 
@@ -66,6 +68,7 @@ dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/str
 | `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake, 200 random squad routes and 200 commander routes; `--seed` picks the map |
 | `--bench-paths [sizes]` | The huge-map path benchmark: bake, squad routes, commander routes and the route budget at each map size (default 2, 5, 10 and 20 km). Results in [Huge maps](../systems/map-bake.md#benchmark-does-it-hold-at-huge-sizes) |
 | `--realism-suite` | Play every scenario listed in `data/realism.json` (30 battles each, or `--battles n`) and print one realism table for all of them |
+| `--write-map <metres> <file>` | Write a made-up square battle map that many metres across, with named towns, a joined-up road net and each side's main base (rail hub) and railway, as a map file; `--seed` picks the map. Draw it with `python3 tools/render_map.py <file> <png>`. See [Main bases, towns and roads](../systems/rail-hubs-and-towns.md) |
 | `--timeline n` | Print the first battle as a timeline: every n battle-seconds each squad's holes, supply and works, the carrying parties and the tanks, with the key log lines in between; and one summary line per battle. For the [long-hold drill](../systems/long-hold.md) |
 
 There is no player in the runner, so in a scenario with battalion commanders the player's battalion is handed over to

@@ -19,6 +19,39 @@ public sealed class MapDef
     /// <summary>Roads and tracks, each a line through points. Roads meet where they share a point (within 2 m).
     /// Used by the commanders' route planning (docs/systems/map-bake.md).</summary>
     public List<RoadDef> Roads { get; set; } = new();
+    /// <summary>Named towns and villages: the places roads join up. Drawn and named on the map; a scenario with no key
+    /// points of its own fights over them (docs/systems/rail-hubs-and-towns.md).</summary>
+    public List<TownDef> Towns { get; set; } = new();
+    /// <summary>Railway lines, each a line through points, usually from a map edge to a side's rail hub.</summary>
+    public List<RailwayDef> Railways { get; set; } = new();
+    /// <summary>Each side's main base: a rail hub, where everything comes into the battlefield and leaves it.</summary>
+    public List<BaseDef> Bases { get; set; } = new();
+}
+
+/// <summary>A named town or village. Its houses, walls and streets are ordinary walls and roads in the map.</summary>
+public sealed class TownDef
+{
+    public string Name { get; set; } = "";
+    public float[] Position { get; set; } = new float[2];
+    /// <summary>How far the built-up area reaches from the middle.</summary>
+    public float Radius { get; set; } = 150f;
+}
+
+/// <summary>A railway line through points. It is drawn on the map; trains are not driven along it yet.</summary>
+public sealed class RailwayDef
+{
+    public List<float[]> Points { get; set; } = new();
+}
+
+/// <summary>A side's main base: a rail hub at the end of its railway line.</summary>
+public sealed class BaseDef
+{
+    /// <summary>"Blue" or "Red".</summary>
+    public string Side { get; set; } = "Blue";
+    public string Name { get; set; } = "Main base";
+    public float[] Position { get; set; } = new float[2];
+    /// <summary>How far the base (sidings, sheds, dumps) reaches from the middle.</summary>
+    public float Radius { get; set; } = 120f;
 }
 
 public sealed class RoadDef

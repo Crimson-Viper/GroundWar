@@ -50,6 +50,7 @@ public sealed partial class Battle
     private readonly SquadBrain _squadBrain;
     private readonly TankBrain _tankBrain;
     internal SoldierHash Hash { get; }
+    private readonly MapDef _mapDef;
 
     public Battle(GameData data, ScenarioDef scenario, MapDef mapDef, ulong seed)
     {
@@ -57,6 +58,7 @@ public sealed partial class Battle
         Scenario = scenario;
         Seed = seed;
         Rng = new Rng(seed);
+        _mapDef = mapDef;
         Map = new BattleMap(mapDef, data.Rules.Combat, data.Rules.Terrain);
         Grid = new BattleGrid(Map);
         SetUpRoutes(mapDef);
@@ -67,6 +69,7 @@ public sealed partial class Battle
         Spawn();
         SetUpCompanies();
         SetUpComms();
+        SetUpRailHubs(mapDef);
         SetUpSupply();
         SetUpVehicleFuel();
         SetUpBattalions();

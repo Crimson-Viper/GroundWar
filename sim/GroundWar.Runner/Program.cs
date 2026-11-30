@@ -17,6 +17,8 @@ using GroundWar.Sim.Units;
 //     works, the carrying parties and the tanks, with the key log lines in between; and for every battle one line
 //     counting what the long-hold drill looks for (docs/systems/long-hold.md).
 //   --bench-paths [2000,5000,10000,20000] runs the huge-map path benchmark at those map sizes.
+//   --write-map 20000 out.json [--seed N] writes a made-up battle map that size, with towns, roads and each side's
+//     main base (rail hub), as a map file (docs/systems/rail-hubs-and-towns.md). tools/render_map.py draws it.
 
 string scenario = "scenarios/firefight.json";
 int battles = 20;
@@ -27,6 +29,8 @@ string? mapOverride = null;
 bool realism = false, suite = false, battlesGiven = false, bakeAll = false;
 float bakeGenerated = 0f;
 string? benchPaths = null;
+float writeMapSize = 0f;
+string writeMapPath = "";
 float timeline = 0f;
 for (int i = 0; i < args.Length; i++)
 {
@@ -44,6 +48,7 @@ for (int i = 0; i < args.Length; i++)
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
         case "--bake": bakeAll = true; break;
         case "--bench-paths": benchPaths = i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[++i] : "2000,5000,10000,20000"; break;
+        case "--write-map": writeMapSize = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); writeMapPath = args[++i]; break;
         case "--bake-generated": bakeGenerated = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
     }
 }
@@ -54,6 +59,16 @@ var sourceCwd = Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "
 
 if (bakeAll) { BakeTool.BakeAll(sourceCwd); return; }
 if (benchPaths != null) { PathBench.Run(benchPaths, seed); return; }
+if (writeMapSize > 0f)
+{
+    var generated = GroundWar.Sim.Map.Bake.TestMapGenerator.Generate(writeMapSize, seed, withBases: true);
+    generated.Name = $"rail_country_{(int)writeMapSize}m_{seed}";
+    File.WriteAllText(writeMapPath, System.Text.Json.JsonSerializer.Serialize(generated,
+        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+    Console.WriteLine($"Wrote {writeMapPath}: {generated.Towns.Count} towns, {generated.Roads.Count} roads and tracks, " +
+                      $"{generated.Bases.Count} main bases, {generated.Railways.Count} railways, {generated.Walls.Count} walls/hedges");
+    return;
+}
 if (bakeGenerated > 0f) { BakeTool.BakeGenerated(bakeGenerated, seed); return; }
 
 if (suite)

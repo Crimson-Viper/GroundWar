@@ -12,6 +12,9 @@ public sealed class Depot
     public Vector2 Position { get; init; }
     /// <summary>Taken by the enemy: it supplies nobody any more.</summary>
     public bool Lost { get; set; }
+    /// <summary>The railhead at a side's main base (docs/systems/rail-hubs-and-towns.md): where supplies come in by
+    /// train. Forward depots are fed from it.</summary>
+    public bool IsRailHub { get; init; }
 }
 
 /// <summary>
@@ -42,7 +45,8 @@ public sealed partial class Battle
             var side = Enum.Parse<Side>(sd.Side, ignoreCase: true);
             foreach (var d in sd.Depots)
                 _depots.Add(new Depot { Id = _depots.Count, Side = side, Name = d.Name, Position = new Vector2(d.Position[0], d.Position[1]) });
-            if (sd.Depots.Count == 0 && Hq(side) is { } hq)
+            // A side with a main base is supplied from its railhead; the HQ dump is only for a side without one.
+            if (AddHubDepot(side) == null && sd.Depots.Count == 0 && Hq(side) is { } hq)
                 _depots.Add(new Depot { Id = _depots.Count, Side = side, Name = hq.Name + " dump", Position = hq.Position });
         }
         foreach (var d in _depots) _sideHasSupply[(int)d.Side] = true;
