@@ -311,7 +311,8 @@
     "refusalWait": 120,          // seconds before insisting on (or giving up) an order a company refused
     "companiesPerAttack": 2,     // companies sent against one key point together
     "attackTimeLimit": 900,      // an attack not done by then counts as failed...
-    "attackMarchBeyond": 1000, "attackMarchSecondsPerMetre": 1, // ...plus 1 s per metre of a march longer than 1 km (big maps)
+    "attackMarchBeyond": 1000, "attackMarchSecondsPerMetre": 1, // a march longer than 1 km (big maps): the limit counts from...
+    "attackArriveRange": 500,    // ...when the company gets this close to the place (never there: limit + 2 x 1 s per metre beyond 1 km)
     "keyPointRange": 40,         // enemy this close to a key point are "at" it
     "hqThreatRange": 350,        // enemy this close to a defender's HQ bring his reserve back to guard it
     "artilleryCooldown": 120, "artilleryMinTargets": 5, "artilleryDangerClose": 110,

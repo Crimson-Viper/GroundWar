@@ -103,7 +103,7 @@ public class RailBattalionTests
     }
 
     /// <summary>On a big map a company can be half an hour on the road before its attack starts: an attack on a
-    /// town 2 km away is given time for the march, and isn't called off as "got nowhere" while still on the way
+    /// town 2 km away is given time for the march and to form up, and isn't called off as "got nowhere" while still on the way
     /// (docs/systems/battalion-commander.md). On the small valley map nothing changes.</summary>
     [Fact]
     public void ALongMarchToTheAttackGetsExtraTime()
@@ -119,6 +119,11 @@ public class RailBattalionTests
         for (int i = 0; i < (int)(930f / Battle.Dt); i++) b.Step();
         Assert.DoesNotContain(b.Log.Entries, e => e.Text.Contains("got nowhere"));
         Assert.All(attacks, kv => Assert.Equal(BattalionTaskKind.Attack, bn.Tasks[kv.Key].Kind));
+        // The attack's own clock starts when the company gets within 500 m, so forming up and going in after a 2 km
+        // march doesn't run it out: by half an hour Blue has taken Dunstead and holds it.
+        for (int i = 0; i < (int)(900f / Battle.Dt); i++) b.Step();
+        Assert.DoesNotContain(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("got nowhere"));
+        Assert.Contains(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("has taken Dunstead"));
 
         var valley = Battle.Load(TestData.Source, "scenarios/battalion.json", 1);
         valley.PlayerHandOver(true);

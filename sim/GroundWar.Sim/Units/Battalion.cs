@@ -38,6 +38,9 @@ public sealed class BattalionTask
     public float Issued { get; init; }
     /// <summary>Extra seconds an attack is given for a long march to the place (on top of battalion.attackTimeLimit).</summary>
     public float MarchAllowance { get; init; }
+    /// <summary>For an attack with a long march (MarchAllowance > 0): when the company first came within
+    /// battalion.attackArriveRange of the place, the moment its attack time limit starts counting (-1: not yet).</summary>
+    public float ArrivedAt { get; set; } = -1f;
     /// <summary>The company has said it refused this order, and when.</summary>
     public float RefusedAt { get; set; } = -1f;
     public bool Insisted { get; set; }

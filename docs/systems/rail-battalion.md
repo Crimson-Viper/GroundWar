@@ -137,7 +137,10 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   the commander no longer counted them as holding it, so he sent them on to the next town, and the next. Towns were
   taken and left behind, and in seed 1 neither side had lost a man at 1:30.
   **Fixed:** an attack is now given extra time for a long march (1 s per metre beyond 1 km, see
-  [Battalion commander](battalion-commander.md)); with it, a company that takes a town holds it.
+  [Battalion commander](battalion-commander.md)). That wasn't enough: companies reached their town in about 20
+  minutes but forming up and going in took longer than was left, so attacks were still called off at about 24
+  minutes. Now, after a long march, the attack's 15 minutes start when the company is within 500 m of the place.
+  With it, a company takes its town (seed 1: Blue takes Dunstead at 26 minutes) and holds it.
 - **Red's squads started "unsupplied"** for the first 10 seconds (the first supply check ran before each squad's
   position had been worked out, so every squad was taken to be at the map's top-left corner, which is in reach of
   Blue's railhead but not Red's). **Fixed** (see [Supply](supply.md)).
