@@ -140,7 +140,7 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   [Battalion commander](battalion-commander.md)); with it, a company that takes a town holds it.
 - **Red's squads started "unsupplied"** for the first 10 seconds (the first supply check ran before each squad's
   position had been worked out, so every squad was taken to be at the map's top-left corner, which is in reach of
-  Blue's railhead but not Red's).
+  Blue's railhead but not Red's). **Fixed** (see [Supply](supply.md)).
 
 - **Tank sections ran off into the enemy's rear.** A section told to hold at a town drove the way it faced, past
   the town and on for kilometres: Red tanks were seen at x = 222, inside Blue's base, cutting Blue's supply lines.
