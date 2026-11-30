@@ -88,6 +88,22 @@ public class RailBattalionTests
     }
 
     /// <summary>A group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.</summary>
+    /// <summary>A squad just south of the railway embankment, sent to a place north of it, follows its route along
+    /// the embankment to the gap and through. It used to skip ahead along the route to a waypoint beyond the
+    /// embankment, walk into it and stand there (docs/systems/squad-routes.md).</summary>
+    [Fact]
+    public void ASquadFollowsItsRouteThroughTheEmbankmentGap()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        var g = b.Groups.First(x => x.Name == "A 1st Squad");
+        var at = new Vector2(1720f, 2565f);
+        foreach (var m in g.Members) { m.Position = at; m.TaskPosition = at; m.Path = null; }
+        g.Order = GroupOrder.Advance;
+        g.Objective = new Vector2(2100f, 2300f);
+        for (int i = 0; i < (int)(1500f / Battle.Dt); i++) b.Step();
+        Assert.True(g.Centroid.Y < 2500f, $"the squad is at {g.Centroid.X:0},{g.Centroid.Y:0}, still south of the embankment (y 2523)");
+    }
+
     [Fact]
     public void TheWatchReportsAGroupThatDoesNotMove()
     {
@@ -109,6 +125,7 @@ public class RailBattalionTests
     public void ALongMarchToTheAttackGetsExtraTime()
     {
         var b = Battle.Load(TestData.Source, Scenario, 1);
+        b.Log.Capacity = int.MaxValue; // keep every line for the checks (a full log drops its oldest quarter)
         b.PlayerHandOver(true);
         for (int i = 0; i < (int)(30f / Battle.Dt); i++) b.Step();
         var bn = b.BattalionOf(Side.Blue)!;
@@ -120,8 +137,8 @@ public class RailBattalionTests
         Assert.DoesNotContain(b.Log.Entries, e => e.Text.Contains("got nowhere"));
         Assert.All(attacks, kv => Assert.Equal(BattalionTaskKind.Attack, bn.Tasks[kv.Key].Kind));
         // The attack's own clock starts when the company gets within 500 m, so forming up and going in after a 2 km
-        // march doesn't run it out: by half an hour Blue has taken Dunstead and holds it.
-        for (int i = 0; i < (int)(900f / Battle.Dt); i++) b.Step();
+        // march doesn't run it out: by 36 minutes Blue has taken Dunstead (at about 31) and holds it.
+        for (int i = 0; i < (int)(1200f / Battle.Dt); i++) b.Step();
         Assert.DoesNotContain(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("got nowhere"));
         Assert.Contains(b.Log.Entries, e => e.Text.StartsWith("Maj. Ashford") && e.Text.Contains("has taken Dunstead"));
 

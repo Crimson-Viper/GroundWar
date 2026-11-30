@@ -29,13 +29,17 @@ public sealed partial class SquadBrain
 
         var route = g.Route;
         if (route == null || newGoal) return goal; // nothing planned for this goal yet: head straight for it
-        // Past a waypoint once the squad is close to it, or nearer the one after it.
+        // Past a waypoint once the squad is close to it, or nearer the one after it - but never cut a corner the
+        // men can't walk straight across: on a long route the waypoints lead round walls and through gaps, and
+        // heading for a later one would walk the squad into the wall (the rail battalion's embankment).
+        var from = _b.Map.Nav.NearestWalkable(centre);
         while (g.RouteIndex < route.Count - 1)
         {
             var wp = route[g.RouteIndex];
+            var next = route[g.RouteIndex + 1];
             float d = Vector2.Distance(centre, wp);
-            if (d > Rr.WaypointReach && d > Vector2.Distance(centre, route[g.RouteIndex + 1]) - 1f &&
-                Vector2.Distance(wp, route[g.RouteIndex + 1]) > d) break;
+            if (d > Rr.WaypointReach && (d > Vector2.Distance(centre, next) - 1f && Vector2.Distance(wp, next) > d ||
+                                         !_b.Map.Nav.StraightLineClear(from, next))) break;
             g.RouteIndex++;
         }
         return route[g.RouteIndex];

@@ -140,7 +140,7 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   [Battalion commander](battalion-commander.md)). That wasn't enough: companies reached their town in about 20
   minutes but forming up and going in took longer than was left, so attacks were still called off at about 24
   minutes. Now, after a long march, the attack's 15 minutes start when the company is within 500 m of the place.
-  With it, a company takes its town (seed 1: Blue takes Dunstead at 26 minutes) and holds it.
+  With it, a company takes its town (seed 1: Blue takes Dunstead at 26 minutes, 31 since squads follow their routes round walls) and holds it.
 - **Red's squads started "unsupplied"** for the first 10 seconds (the first supply check ran before each squad's
   position had been worked out, so every squad was taken to be at the map's top-left corner, which is in reach of
   Blue's railhead but not Red's). **Fixed** (see [Supply](supply.md)).
@@ -149,6 +149,13 @@ The first runs (seeds 1 to 3, the first 90 minutes) showed that the battle did n
   the town and on for kilometres: Red tanks were seen at x = 222, inside Blue's base, cutting Blue's supply lines.
   Once that was fixed, the same sections sat 350 m short of their town with "can't find a way through", because
   their place in the formation was in a wood. **Fixed** (both, see [Tanks](tanks.md)).
+
+- **Whole companies stood for an hour at the railway embankment.** In every 4-hour run, on both sides, the
+  watch reported A Company's squads STUCK for 30 to 75 minutes just south of the embankment (y 2523). Their squad
+  leaders had planned good routes along it to the gap, but skipped ahead along the route through the embankment
+  and headed for a waypoint on the far side, so they walked into it, and the men couldn't find a way for such a
+  long leg. **Fixed:** a squad leader only skips ahead to a waypoint his men can walk to in a straight line (see
+  [Squad routes](squad-routes.md)).
 
 The rest are being fixed in their own changes; this page will be updated with the results after them.
 
@@ -168,3 +175,5 @@ The rest are being fixed in their own changes; this page will be updated with th
   mirrored place), about 1,000 men a side, both attacking, each HQ inside its own base, a train each;
 - the watch reports every town, the same numbers for both sides at the start, and no stuck groups;
 - a group with somewhere to go that hasn't moved for 20 minutes, out of any fight, is reported stuck.
+- a squad just south of the embankment, sent to a place north of it, follows its route to the gap and through
+  within 25 minutes (`ASquadFollowsItsRouteThroughTheEmbankmentGap`).

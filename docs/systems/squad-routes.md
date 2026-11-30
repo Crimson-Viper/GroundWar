@@ -37,7 +37,13 @@ Each time the squad leader moves his squad towards a goal, he asks `Steer` where
 - **No route for this goal yet**: he asks for one and heads straight for the goal while it is worked out (usually
   the next tick).
 - **A route**: he heads for the current waypoint. A waypoint counts as passed once the squad's middle is within
-  15 m of it (`routes.waypointReach`), or once the squad is closer to the waypoint after it.
+  15 m of it (`routes.waypointReach`), or once the squad is nearer the waypoint after it, so he cuts corners and
+  looks ahead along the route. But he only skips ahead to a waypoint his men could walk to in a straight line
+  (`NavGrid.StraightLineClear`): on a long route the waypoints lead round walls and through gaps.
+  (Until 30 Nov 2026 he skipped ahead even through walls. On the small maps that hardly showed, because their routes
+  are short; on the 8 km [rail battalion](rail-battalion.md) map whole companies headed for the end of a route that
+  ran along the railway embankment to a gap, walked straight into the embankment and stood there for an hour. Test:
+  `RailBattalionTests.ASquadFollowsItsRouteThroughTheEmbankmentGap`.)
 
 He asks again when:
 - the goal moves. A goal that has only shifted a little keeps the old route (less than 15% of the distance, or under
