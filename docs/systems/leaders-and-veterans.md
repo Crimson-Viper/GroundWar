@@ -57,9 +57,16 @@ All in `data/rules.json`. Change a number, save, press R in the game.
 | Every leader to matter more | `risk.leaderNearby` |
 
 ## What it did to the battles
-See the PR that added it (realism suite, 50 battles a scenario, before and after) and the table below.
+Realism suite, 50 battles of each scenario, main before this change against after (`--realism-suite --battles 50`):
+**50 of 60 measures in range before, 49 of 60 after.** The only measure that moved across its line is Farmhouse
+"squads shot down to half strength or less", 14% to 16% (target 0 to 15%), which is inside the noise of 50 battles.
+Everything else moved by a point or two either way.
 
-RESULTS_PLACEHOLDER
+Winners (Blue / Red / draw), before → after: Farmhouse 26/24/0 → 30/20/0, Squad attack 19/29/2 → 18/31/1, Meeting
+25/25/0 → 24/24/2, MG drill 41/9/0 → 40/10/0, Flanked drill 50/0/0 → 50/0/0, Ambush drill 0/50/0 → 0/50/0.
+
+In plain words: a veteran or two per squad and officers steadying any squad they pass make men hold on a little
+longer, but they don't change who wins. That is the intent: it is a texture on morale, not a balance change.
 
 ## Tests
 `sim/GroundWar.Sim.Tests/LeadersAndVeteransTests.cs`:
