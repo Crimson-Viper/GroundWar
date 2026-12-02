@@ -51,7 +51,13 @@ digging, and quiet support positions now dig in too.
 | Ordered holds to start digging sooner or later | `digQuietTime` |
 
 ## What it did to the battles
-RESULTS_PLACEHOLDER
+Realism suite, 50 battles of each scenario, before (with surrender) and after (`--realism-suite --battles 50`):
+**49 of 60 measures in range before, 50 of 60 after**; every measure moved by a point or less. The short drills and
+small battles are over long before a squad has sat 3 minutes in a hold nobody ordered, so they hardly change.
+
+Battalion battle (`scenarios/battalion.json`, 6 seeds): Blue 3, Red 3, at 45 times real time; within the range seen
+before this change. The rule shows in long fights: squads that halted, fell back or rallied now dig in where they
+are after a few quiet minutes, so the line they end up on gets foxholes without a commander ordering it.
 
 ## Tests
 `sim/GroundWar.Sim.Tests/DiggingInTests.cs`:
