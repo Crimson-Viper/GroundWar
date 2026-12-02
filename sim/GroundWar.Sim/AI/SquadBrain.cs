@@ -27,6 +27,7 @@ public sealed partial class SquadBrain
             return;
         }
         if (g.CountEffective == 0) { g.Status = g.CountActive > 0 ? "Broken" : "Destroyed"; return; }
+        if (g.Order != g.OrderSeen) { g.OrderSeen = g.Order; g.OrderSince = _b.Time; } // digging-in.md
         ShareWithNeighbours(g);
         GatherContacts(g);
 
@@ -60,6 +61,7 @@ public sealed partial class SquadBrain
                     g.Post = g.Objective;
                     g.PostOrdered = g.MoveOnly; // sent to wait at a spot: that is where he was told to be
                     g.Order = GroupOrder.Hold;
+                    g.HoldOrdered = true; // the advance he was ordered on ends in holding the place
                     Defend(g, g.Objective, g.ObjectiveRadius);
                 }
                 else MoveTowards(g, g.Objective);
@@ -175,6 +177,7 @@ public sealed partial class SquadBrain
             g.AttackFailed = true;
             g.HoldPosition = center;
             g.Order = GroupOrder.Hold;
+            g.HoldOrdered = false; // nobody ordered this hold: digs in only after a quiet while (digging-in.md)
             Defend(g, center, R.TeamRadius * 2f);
             return;
         }
@@ -188,6 +191,7 @@ public sealed partial class SquadBrain
             g.TookObjective = true;
             g.HoldPosition = g.Objective;
             g.Order = GroupOrder.Hold;
+            g.HoldOrdered = true; // "take it, then hold it" was the order
             Defend(g, g.Objective, g.ObjectiveRadius);
             return;
         }
@@ -248,6 +252,7 @@ public sealed partial class SquadBrain
         {
             _b.Note(g, $"{g.Name}: objective taken, ceasing fire");
             g.Order = GroupOrder.Hold;
+            g.HoldOrdered = false;
             g.HoldPosition = g.Centroid;
             Defend(g, g.HoldPosition, R.TeamRadius * 2f);
             return;
@@ -425,6 +430,7 @@ public sealed partial class SquadBrain
         g.GaveUpOrder = g.Order;
         g.HoldPosition = spot;
         g.Order = GroupOrder.Hold;
+        g.HoldOrdered = false;
         g.LastFallBack = _b.Time;
         Defend(g, spot, R.TeamRadius * 2f);
         g.Status = "Had enough: pulling back";
@@ -441,6 +447,7 @@ public sealed partial class SquadBrain
         g.Spent = true;
         g.HoldPosition = spot;
         g.Order = GroupOrder.Hold;
+        g.HoldOrdered = false;
         if (underFire) g.LastFallBack = _b.Time;
         Defend(g, spot, R.TeamRadius * 2f);
         g.Status = "Spent: holding where it stopped";

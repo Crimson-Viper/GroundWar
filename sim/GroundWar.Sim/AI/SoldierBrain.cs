@@ -134,10 +134,13 @@ public sealed class SoldierBrain
             Consider(Option.FollowOrders, score, SoldierAction.Advance);
         }
 
-        // 5. Told to hold, in position, nobody to shoot and nobody shooting at him: dig in.
-        if (s.Task == TaskMode.Hold && s.Group.Order == GroupOrder.Hold && s.Group.Tactic == Tactic.Defend && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
-            s.MoraleState is MoraleState.Steady or MoraleState.Shaken &&
-            _b.Time - s.LastShotAtTime > Ai.DigQuietTime && !s.Group.HoldingFire) // lying in wait: no digging, no noise
+        // 5. Holding, in position, nobody to shoot and nobody shooting at him: dig in. Told to hold by a field commander,
+        // he starts at once; holding where the squad ended up by itself (or sat in a support position), he digs in on
+        // his own after a quiet while (Core AI Spec open question 7, docs/systems/digging-in.md).
+        bool unorderedDig = false;
+        if (s.Task == TaskMode.Hold && !farFromTask && best is Option.Idle && s.Suppression < Mr.SuppressionShaken &&
+            s.MoraleState is MoraleState.Steady or MoraleState.Shaken && !s.Group.HoldingFire && // lying in wait: no digging, no noise
+            DigWait(s, out unorderedDig) is float wait && _b.Time - s.LastShotAtTime > wait && _b.Time - s.Group.OrderSince > (unorderedDig ? wait : 0f))
         {
             // No hole yet (or his has caved in): dig one. In a hole that isn't yet deep: keep working on it, the
             // longer the position is held the deeper it gets (docs/systems/positions.md).
@@ -152,9 +155,29 @@ public sealed class SoldierBrain
             else if (_b.Rules.Positions.Enabled && hole != null && hole.Depth >= 1f && _b.HasWorks(s.Group)) Consider(Option.Dig, 34f, SoldierAction.Dig);
         }
 
+        _digOnOwn = unorderedDig;
         long et = Core.Profile.Start();
         Execute(s, best, bestCover, taskDest, taskCover, curProt, realThreats);
         Core.Profile.Lap("think.execute", et);
+    }
+
+    /// <summary>How long a quiet spell he needs before he digs, or null if his squad isn't holding: a commander's hold
+    /// (ai.digQuietTime), or a hold the squad fell into by itself or a quiet support position (ai.unorderedDigTime, and
+    /// that long since the squad's order last changed). See docs/systems/digging-in.md.</summary>
+    private bool _digOnOwn;
+
+    private float? DigWait(Soldier s, out bool unordered)
+    {
+        var g = s.Group;
+        unordered = false;
+        if (g.IsVehicles) return null;
+        bool holding = g.Order == GroupOrder.Hold && g.Tactic == Tactic.Defend;
+        bool supporting = g.Order == GroupOrder.Suppress && g.Tactic == Tactic.Suppress;
+        if (!holding && !supporting) return null;
+        if (holding && g.HoldOrdered) return Ai.DigQuietTime;
+        if (Ai.UnorderedDigTime < 0f) return null; // digging in without orders turned off
+        unordered = true;
+        return MathF.Max(Ai.DigQuietTime, Ai.UnorderedDigTime);
     }
 
     private bool CanFollowMove(Soldier s)
@@ -391,8 +414,8 @@ public sealed class SoldierBrain
                 }
                 else
                 {
-                    SetAction(s, SoldierAction.Dig, "Digging a foxhole");
-                    s.Thought = $"Digging a foxhole ({100f * s.DigProgress / Ai.DigTime:0}%)";
+                    SetAction(s, SoldierAction.Dig, _digOnOwn ? "Digging in on his own (no orders)" : "Digging a foxhole");
+                    s.Thought = $"Digging a foxhole ({100f * s.DigProgress / Ai.DigTime:0}%){(_digOnOwn ? ", on his own: no orders" : "")}";
                 }
                 return;
             }

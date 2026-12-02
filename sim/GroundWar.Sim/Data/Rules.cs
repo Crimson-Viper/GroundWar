@@ -459,6 +459,9 @@ public sealed class AiRules
     public float DigTime { get; set; } = 90f;
     /// <summary>A man only digs if nobody has shot at him for this many seconds.</summary>
     public float DigQuietTime { get; set; } = 10f;
+    /// <summary>Digging in without orders (docs/systems/digging-in.md): a squad holding where it ended up by itself, or
+    /// sitting in a support position, starts digging after this long with no new order and no fire on the man. -1 = never.</summary>
+    public float UnorderedDigTime { get; set; } = 180f;
     public float UnderFireWindow { get; set; } = 5f;
     public float MapEdgeRoutDistance { get; set; } = 4f;
     /// <summary>A broken man this close to his side's rail hub runs for it, and leaves the battlefield there by train,

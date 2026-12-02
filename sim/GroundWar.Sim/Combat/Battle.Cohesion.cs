@@ -272,6 +272,7 @@ public sealed partial class Battle
         g.Nerve = SquadNerve.Wavering;
         g.Flanked = false;
         g.Order = GroupOrder.Hold;
+        g.HoldOrdered = false; // rallied where it ran to: nobody ordered it to dig in here
         g.HoldPosition = g.RallyPoint.Value;
         g.Tactic = Tactic.Defend;
         g.NextThink = Time;

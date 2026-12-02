@@ -212,6 +212,7 @@
     "thinkInterval": 0.4,
     "coverSearchRadius": 25, "suppressedCoverSearchRadius": 8,
     "stickinessBonus": 10, "underFireWindow": 5, "digTime": 90, "digQuietTime": 10, "mapEdgeRoutDistance": 4, "fleeToHubWithin": 400,
+    "unorderedDigTime": 180,     // digging in without orders (spec Q7, digging-in.md): a hold the squad fell into by itself, or a quiet support position, digs after 3 min (-1 = never)
     "pointBlankRange": 8          // an enemy this close is shot first, ahead of the man firing at him
   },
   "squad": {

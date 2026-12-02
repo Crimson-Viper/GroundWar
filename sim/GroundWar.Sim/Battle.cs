@@ -144,6 +144,7 @@ public sealed partial class Battle
                     FireRule = Enum.Parse<FireRule>(gd.Fire, ignoreCase: true),
                 };
                 group.OriginalOrder = group.Order;
+                group.HoldOrdered = group.Order == GroupOrder.Hold; // the scenario's hold is a commander's order
                 _groups.Add(group);
                 var center = BattleMap.V(gd.SpawnCenter);
                 var size = BattleMap.V(gd.SpawnSize);

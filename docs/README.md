@@ -29,6 +29,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Surrender and running to the rear](systems/surrender.md) | A cornered man with no way out gives himself up (and cornered men near him with him); far past his tolerance with no cover, he runs for the rear without breaking |
 | [Leaders and veterans](systems/leaders-and-veterans.md) | Who counts as a leader nearby: his sergeant, any officer of his side, and veterans (about one man in ten, braver, steadying the men beside them) |
 | [Tiredness](systems/tiredness.md) | Men tire marching, running, assaulting and taking ground; tired men shoot worse and give up sooner; worn-out squads stop their attack |
+| [Digging in](systems/digging-in.md) | When men start digging: at once on a commander's hold, on their own after 3 quiet minutes when nobody ordered it (spec Q7) |
 | [Positions](systems/positions.md) | Foxholes deepen while held (more protection the longer a man works on his hole) and decay when left, in the end caving in |
 | [Supply](systems/supply.md) | Depots, supply lines cut by enemy men standing across them, building supplies keeping holes up, rations capping readiness |
 | [The rail hub is the HQ](systems/hub-is-the-hq.md) | Each side's HQ is its rail hub: orders and reports run from it, it never moves, and taking it wins the battle and cuts the side's supply and trains |
