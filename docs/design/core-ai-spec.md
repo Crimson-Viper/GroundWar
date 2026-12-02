@@ -32,6 +32,14 @@
 > Updated 30 November 2026: Jimmy answered open questions 14 to 17. Crews are braver inside a tank and ordinary
 > infantry once out of it; a tank out of fuel is immobilised but recovered when fuel is brought to it; infantry do not
 > ride on tanks; trucks are the first soft vehicle.
+>
+> Updated 2 December 2026: Jimmy answered open questions 1 to 13. All five reactions past tolerance exist, surrender
+> included; the squad leader decides route, formation, stopping point and who covers and who moves; men hold fire to
+> save ammunition; most men sit near average bravery; officers and veterans count as a leader nearby; the four old
+> defaults (wounds, low ammunition, succession, impossible plans) are agreed; men dig in on their own after a while with
+> no orders; hearing gives a rough position; real time scale; the four-rung zoom ladder (tentatively); and a separate
+> [Presentation](presentation.md) design doc. The weighting of local strength and whether the player sets rules of
+> engagement stay Defaults.
 
 ## Purpose and status
 
@@ -90,6 +98,9 @@ from the flank.
 
 No soldier ever reads the true enemy positions. Everything he does works from this picture, including its mistakes.
 
+**Agreed (2 Dec 2026, open question 9).** Hearing gives a rough position, not only a direction: the error grows with
+distance (in the prototype about 5 m plus 8% of the range). It is never a sighting.
+
 **Default.** How long something is remembered depends on what it is. Fixed things (a bunker, an MG nest, a dug-in
 position) are remembered for the whole battle until someone sees they are gone. A moving squad is remembered for a
 few minutes. Ground he has just looked at stays "recently seen" for a short while after he looks away, then fades.
@@ -121,6 +132,14 @@ It varies between men (some are built braver than others) and shifts during batt
 Danger is judged from the inputs above: how much fire, from which direction, how good his cover is against it, how
 close the enemy is and how alone he is.
 
+**Agreed (2 Dec 2026, open question 4).** "Most should be average." Built-in bravery sits on a bell curve: most men
+close to average, only a few clearly brave or clearly shaky (about one in twenty each way in the prototype).
+
+**Agreed (2 Dec 2026, open question 5).** "A leader nearby" is not only the squad leader: **officers** and
+**veterans** count too. **Default:** a veteran is a soldier with a simple veteran trait: about one man in ten, braver
+than most, and steadying to the men around him the way a sergeant is. There are no named soldiers; a veteran is just a
+trait.
+
 **Default.** Three refinements to how danger is felt:
 
 - **Surprise.** Fire from a shooter he did not know about counts several times more than fire from an enemy he
@@ -140,15 +159,29 @@ machine guns more, mortars and guns most. Men who hear shells coming drop flat, 
 rule. The worked example: his order says advance, he is under heavy fire, and the only cover is behind him. He falls
 back to that cover, even though it means giving up ground.
 
-The same logic should give other reactions in other situations: going to ground where he is if he is already in
-decent cover, crawling to nearby cover, or freezing and refusing to move. Which reactions exist and how they are
-chosen is partly an open question (see Open questions).
+**Agreed (2 Dec 2026, open question 1).** Jimmy: "all". A man past his tolerance has five reactions, chosen from his
+situation: **go to ground** where he is, **crawl** to nearby cover, **freeze**, **run to the rear**, and
+**surrender**. Surrender exists now.
+
+**Default.** How each is chosen:
+
+- **Go to ground** when the spot he is on already protects him well against the fire.
+- **Crawl** to better cover a few metres away; **fall back** to better cover behind him if that is the nearest (the
+  worked example above).
+- **Freeze** when there is no cover in reach and the danger is not overwhelming.
+- **Run to the rear** when there is no cover in reach and the danger is far past his tolerance: he gets up and runs
+  back towards his own side until he finds cover or the fire stops. He is not broken; once safe he comes back under
+  his orders.
+- **Surrender** only when he is cornered: the enemy is close (a few tens of metres) and can see him, he is pinned or
+  broken, and he has no way out (no cover to crawl or fall back to, or he is out of ammunition, or his squad around
+  him is gone). Men nearby who are just as cornered may give up with him. A man who has surrendered drops his weapon,
+  takes no further part, is never shot at again and counts as lost to his side, like a man killed.
 
 When danger drops back under his tolerance, his orders take over again.
 
 **Default.** A man whose nerve has broken falls back, but not at a sprint: he moves slowly enough that pursuers can
-catch him, and he is easy to overrun or capture. Going to ground in place and freezing are also built in as
-reactions; the full list stays an open question.
+catch him, and he is easy to overrun or capture (with surrender in, a broken man the enemy catches up with gives
+himself up).
 
 **Default.** His goals are stacked in tiers, highest first: **stay alive**, then **the objective and his leader's
 plan for it**, then **standing habits** (contest from the best cover, go back to his post after a fight). A higher
@@ -161,8 +194,12 @@ advance once the danger passes, without anyone ordering it again.
 ### Targets and holding fire
 
 **Agreed.** Each soldier picks his own targets from what he knows. He sometimes holds fire: for example to stay
-hidden, to wait for a better shot, or because firing would give away his position. When and why he holds fire is not
-fully defined (see Open questions).
+hidden, to wait for a better shot, or because firing would give away his position.
+
+**Agreed (2 Dec 2026, open question 3).** Men also hold fire to save ammunition, on their own judgement, not only on
+the leader's word. **Default:** the less he has left, the closer the enemy must be and the better the shot before he
+fires: with plenty he shoots at anything in range; at half his load he begins to let long, poor shots go; nearly out,
+he waits for the enemy to come close. A man being fired on still shoots back at the man firing at him.
 
 **Default.** A squad that is concealed and has no attack order holds fire until the enemy comes close or it is
 spotted, then opens up together. This turns any quiet squad in woods or a hedge into a natural ambush.
@@ -177,8 +214,9 @@ That follows from self-preservation: the man trying to kill you is the one you d
 he is the most immediate threat, whoever else is shooting.
 
 **Default.** A field commander can attach **rules of engagement** to an order: **hold fire**, **return fire only**,
-or **fire at will** (the normal case). The squad follows them without needing a new order. Rules of engagement
-settle part of open question 3; whether the player can set them too is open question 13.
+or **fire at will** (the normal case). The squad follows them without needing a new order. Jimmy was unsure whether
+the player can set them too (open question 13, 2 Dec 2026: "idk"), so for now only the AI commanders set them; that
+part stays open.
 
 ### Cover up close
 
@@ -194,13 +232,13 @@ ground without someone covering him if the squad can help it.
 
 ### Ammunition
 
-**Default.** Each soldier tracks his own ammunition. As it runs low he becomes more cautious and shoots less, saving
+**Agreed (2 Dec 2026, open question 6).** Each soldier tracks his own ammunition. As it runs low he becomes more cautious and shoots less, saving
 rounds for clear targets. Out of ammunition, he stops firing and his risk tolerance drops. Resupply belongs to the
 logistics system and is not part of this spec.
 
 ### Wounds
 
-**Default.** A wounded man stops fighting and seeks cover. He no longer takes orders or fires. Medics, buddy aid and
+**Agreed (2 Dec 2026, open question 6).** A wounded man stops fighting and seeks cover. He no longer takes orders or fires. Medics, buddy aid and
 carrying the wounded are left for later.
 
 Wounds also lower the risk tolerance of the men around him (see Risk tolerance). A lightly wounded man who keeps
@@ -236,8 +274,9 @@ objective into a plan for his squad, and each soldier carries out his part while
 | Squad leader | How the squad reaches the objective |
 | Soldier | His own route, cover, targets and when to move, inside the leader's plan |
 
-What the squad leader's plan contains is only partly decided. Likely parts are the route, the formation and the
-stopping point, but Jimmy was unsure of the detail (see Open questions).
+**Agreed (2 Dec 2026, open question 2).** The squad leader's plan decides the **route**, the **formation**, the
+**stopping point**, and **who covers and who moves**. Nothing more, nothing less: each man still picks his own cover,
+targets and moment inside it.
 
 **Default.** The squad leader's plan has two parts, made at two different times:
 
@@ -246,7 +285,7 @@ stopping point, but Jimmy was unsure of the detail (see Open questions).
    last leg of its route): the stopping point and who goes where, worked out from what the squad can see then.
 
 Orders in Ground War are written on old information and arrive late; working out the arrival late means an order
-based on a stale picture still ends in a sensible position. This settles most of open question 2.
+based on a stale picture still ends in a sensible position.
 
 **Default.** A group on the march moves at the pace of its slowest man (or vehicle). Men who have fallen behind their
 place hurry, men ahead of it ease off, so the group arrives together instead of strung out. A company that moves
@@ -264,12 +303,12 @@ owner's for 15 seconds. The hub's fall also cuts that side off from supplies, fu
 
 ### If the squad leader dies
 
-**Default.** The next most senior man takes over after a short delay. During the delay the squad has no plan, and
+**Agreed (2 Dec 2026, open question 6).** The next most senior man takes over after a short delay. During the delay the squad has no plan, and
 each man falls back on his own judgement and the last orders he heard.
 
 ### If the plan is impossible
 
-**Default.** If the squad leader judges the objective cannot be reached, he picks a fallback (for example the best
+**Agreed (2 Dec 2026, open question 6).** If the squad leader judges the objective cannot be reached, he picks a fallback (for example the best
 cover short of the objective) and radios up to his field commander to say so. He does not wait for an answer before
 taking the fallback. Radio messages are delayed, as all orders and reports are in Ground War.
 
@@ -286,11 +325,16 @@ Commanders judge strength around places and enemy groups, never along a line.
 
 ### Who decides to dig in
 
-**Agreed.** The field commander decides when to hold and dig in. Soldiers do not decide that on their own.
+**Agreed.** The field commander decides when to hold and dig in.
+
+**Agreed (2 Dec 2026, open question 7).** Soldiers also dig in **on their own** after a while with no orders. This
+replaces the earlier line that soldiers never decide it themselves. **Default:** a squad left on a spot with no new
+order, and no enemy firing on it, starts scraping foxholes after a few minutes of quiet, the same holes an ordered
+hold would dig. An order to move, or fire coming in, stops the digging. A field commander's hold order still starts
+it at once.
 
 **Agreed (29 Nov 2026).** A held position deepens the longer it is held and supplied: foxholes become trenches and wire
-is added. Left alone or unsupplied, it decays (see below). Whether men start digging without an order is still open
-question 7.
+is added. Left alone or unsupplied, it decays (see below).
 
 ### Fortifications need supply
 
@@ -314,7 +358,10 @@ They do not wander, retreat or stand idle in the open. This is what keeps a fron
 4. Armour
 5. Artillery
 
-How these are weighed against each other in detail is an open question.
+**Default (2 Dec 2026, open question 8).** Jimmy was unsure ("idk"), so the weighting stays the prototype's working
+one and is tunable in `data/rules.json` (`strength`): a man counts 1, a machine gun 3, a tank 8, mortars 6 and guns
+12 on the side that has them; supply caps readiness rather than adding strength. Change it when battles show it is
+wrong.
 
 ### How commanders read local strength
 
@@ -497,7 +544,7 @@ simulation does.
 
 ### Time and distance
 
-**Default.** Real scale: real distances, real marching speeds, real weapon ranges. The player controls game speed
+**Agreed (2 Dec 2026, open question 10).** Real scale: real distances, real marching speeds, real weapon ranges. The player controls game speed
 (including a fast-forward) to get through long marches and quiet hours. Distances and speeds are not compressed to
 make the map feel smaller.
 
@@ -544,56 +591,22 @@ Alert level.
 
 ### Zoom ladder (presentation only)
 
-**Default.** The view has four rungs, each a band of camera height above the ground: individual soldiers, then squad
+**Agreed, tentatively (2 Dec 2026, open question 11: "i think").** The view has four rungs, each a band of camera height above the ground: individual soldiers, then squad
 markers, then company counters, then the war-room map table (which exists today). Markers grow with height so they
 stay readable, each swap is hidden in a short fade, haze or cloud, and the heights scale with the size of the map.
-This is drawing only; the simulation never knows where the camera is.
+This is drawing only; the simulation never knows where the camera is. How battles are made readable at every rung is
+in the [Presentation](presentation.md) design doc (open question 12, agreed 2 Dec 2026).
 
 ## Open questions for Jimmy
 
-These are not settled. Answer by commenting on the Claude Doc or in the project chat.
+Answer by commenting on the Claude Doc or in the project chat.
 
-1. **Reactions past tolerance.** Besides falling back to cover behind him, which reactions should a soldier have when
-   danger exceeds his tolerance? Candidates: go to ground in place, crawl to nearby cover, freeze, run to the rear,
-   surrender. Should surrender exist at all for now?
-2. **Squad leader's plan.** What does the squad leader decide: route, formation, stopping point, who covers and who
-   moves? Anything else, or less?
-3. **Holding fire.** Beyond the ambush default (concealed squads with no attack order hold fire), should men also
-   hold fire to save ammo, or only on the leader's word?
-4. **How much soldiers differ.** How wide is the built-in variation in risk tolerance? Should a few men be clearly
-   brave or clearly cowardly, or should everyone sit close to average?
-5. **Leaders and morale.** Does only the squad leader count as "a leader nearby", or also officers and veteran soldiers?
-6. **Defaults.** Are the four defaults right: wounded men stop fighting and seek cover; low ammo makes men cautious;
-   the next most senior man takes over after a short delay; the squad leader takes a fallback and radios up when the
-   plan is impossible?
-7. **Digging in without orders.** With no new orders, soldiers contest from the best cover. Should they also start
-   digging in on their own after a while, or only when the field commander orders it?
-8. **Weighing local strength.** The default has field commanders judge it from a strength map. How much should
-   each factor (manpower, equipment, supply routes, armour, artillery) count against the others?
-9. **Sounds.** How precise is hearing? A rough direction only, or a rough position too?
-10. **Time scale.** The default is real distances and speeds with a game-speed control. Is that right, or should
-    time and distance be compressed so maps feel smaller?
-11. **Zoom ladder.** Are soldiers, squad markers, company counters, then the map table the right four rungs?
-12. **Presentation doc.** Should there be a separate design doc for making battles readable: a tracker that notices
-    when a fight starts, names it and decides how it ended, voice calls driven by soldier state ("pinned!", "man
-    down"), and alerts that merge by place? It would only read the simulation, never change it.
 13. **Rules of engagement.** Should the player be able to set hold fire, return fire only or fire at will on an
-    order, or only the AI commanders?
+    order, or only the AI commanders? (2 Dec 2026: "idk". Until decided, only the AI commanders set them.)
 
-14. ~~**Vehicle nerve.**~~ Answered 30 Nov 2026: braver inside a tank, ordinary infantry nerve out of it (see Vehicles).
-15. ~~**Vehicles running dry.**~~ Answered 30 Nov 2026: immobilised, recovered when fuel is delivered (see Vehicles).
-16. ~~**Riding infantry.**~~ Answered 30 Nov 2026: no tank riders (see Vehicles).
-17. ~~**Soft vehicles.**~~ Answered 30 Nov 2026: trucks first, for logistics (see Vehicles).
-
-**Working answers in the prototype** (simplest reasonable choice, written down and easy to change until Jimmy
-decides):
-
-- **Q1, reactions:** go to ground in good cover, crawl to cover within 8 m, fall back to cover behind him, or
-  freeze. Running to the rear only when his nerve breaks. No surrender.
-- **Q4, how much men differ:** built-in bravery on a bell curve, most men close to average; about one in twenty
-  clearly brave and one in twenty clearly shaky.
-- **Q5, leaders:** his own squad sergeant or his company officer counts as a leader nearby. No veterans yet.
-- **Q9, sounds:** a rough position whose error grows with distance (about 5 m plus 8% of the range), never a sighting.
+Answered: questions 1 to 12 on 2 December 2026, and 14 to 17 on 30 November 2026. Each answer is written into its
+section above, marked with the date and the question number. Question 8 (weighing local strength) was answered "idk"
+and stays a tunable Default.
 
 ## Gap list: prototype vs this spec
 
@@ -604,7 +617,7 @@ Gaps only; this is not a plan. Rows marked Built match the spec.
 | --- | --- | --- |
 | Self-preservation as baseline | Danger against tolerance every tick; past it the man drops his orders ([Risk tolerance](../systems/risk-tolerance.md)) | Built |
 | Risk tolerance per soldier | Built-in bravery on a bell curve; tolerance = nerve + leader nearby − squad losses − no ammo ([Risk tolerance](../systems/risk-tolerance.md)) | His own wounds don't count (wounded men are out of the fight); the wider battle only reaches him through nerve |
-| Reaction depends on situation | Past tolerance he goes to ground in good cover, crawls to cover within 8 m, falls back to cover behind him, or freezes | No surrender and no run to the rear short of breaking (open question 1) |
+| Reaction depends on situation | Past tolerance he goes to ground in good cover, crawls to cover within 8 m, falls back to cover behind him, or freezes | No surrender and no run to the rear short of breaking (agreed 2 Dec 2026, not built yet) |
 | Teammates' positions | Men keep about 5 m apart: open-ground places, not the cover next to a squad mate, keeping the interval on the move ([Squad drill](../systems/squad-drill.md)); alone counts as danger | A man doesn't weigh whether his mates are moving or covering him |
 | Cover rated against direction of fire | Cover scored against known threats; danger rated against his own cover and the direction each man is shot from | Built |
 | Hearing | Gunfire (500 to 900 m), running men (40 m) and moving tanks (300 m) give a rough position, never a sighting ([Hearing and holding fire](../systems/hearing-and-holding-fire.md)); incoming mortar bombs and shells are heard just before they land ([Battalion support](../systems/support-fire.md)) | The guns and mortars firing aren't heard, so nobody learns where they are |
