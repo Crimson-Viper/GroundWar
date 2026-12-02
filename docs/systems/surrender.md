@@ -89,7 +89,23 @@ assaults end the way they did: a position overrun yields prisoners, not a last m
 | Men to run for the rear sooner | Lower `runToRearRatio` |
 
 ## What it did to the battles
-RESULTS_PLACEHOLDER
+Realism suite, 50 battles of each scenario, before (with saving ammunition) and after (`--realism-suite --battles 50`):
+**50 of 60 measures in range before, 49 of 60 after.** The one that crossed its line is Squad attack "squads shot down
+to half strength or less", 13% to 16% (target 0 to 15%), within the noise of 50 battles. Farmhouse squads shot to
+half fell from 13% to 6%: men cornered in the farmyard now give up instead of being shot one by one.
+
+| Scenario | Men who surrendered | Men out of the fight who ran rather than were hit |
+|---|---|---|
+| Farmhouse | 7% | 41% → 51% |
+| Squad attack | 2% | 45% → 46% |
+| Meeting, drills | 0% | about the same |
+
+Surrender happens where it should: in close assaults on a position (Farmhouse, Squad attack), not in open firefights
+at 100 m and more (Meeting) or the short drills.
+
+A first version let men run to the rear under any fire. In the ambush drill that got men shot getting up (men who ran
+rather than were hit fell from 42% to 27%, out of range). Men now stay down when the fire on them is heavy, and the
+ambush drill is back at 37%.
 
 ## Tests
 `sim/GroundWar.Sim.Tests/SurrenderTests.cs`:
