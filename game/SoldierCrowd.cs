@@ -43,6 +43,7 @@ public partial class SoldierCrowd : Node3D
     public static readonly Color BlueColor = new(0.25f, 0.42f, 0.85f), RedColor = new(0.82f, 0.25f, 0.22f);
     public static readonly Color BlueDown = new(0.15f, 0.2f, 0.4f), RedDown = new(0.4f, 0.13f, 0.12f);
     public static readonly Color DeadColor = new(0.18f, 0.18f, 0.18f);
+    public static readonly Color SurrenderedColor = new(0.85f, 0.85f, 0.8f); // hands up: pale, off-white
 
     /// <summary>Where each part sits relative to the soldier's feet, for each stance.</summary>
     private readonly struct Pose
@@ -165,6 +166,7 @@ public partial class SoldierCrowd : Node3D
             {
                 SoldierStatus.Dead => DeadColor,
                 SoldierStatus.Wounded => s.Side == Side.Blue ? BlueDown : RedDown,
+                SoldierStatus.Surrendered => SurrenderedColor,
                 _ => s.Side == Side.Blue ? BlueColor : RedColor,
             };
             _bodyBuf[b + 12] = c.R; _bodyBuf[b + 13] = c.G; _bodyBuf[b + 14] = c.B; _bodyBuf[b + 15] = 1f;
@@ -230,6 +232,7 @@ public partial class SoldierCrowd : Node3D
             {
                 SoldierStatus.Dead => DeadColor,
                 SoldierStatus.Wounded => s.Side == Side.Blue ? BlueDown : RedDown,
+                SoldierStatus.Surrendered => SurrenderedColor,
                 _ => s.Side == Side.Blue ? BlueColor : RedColor,
             };
             c = c.SrgbToLinear(); // the team shader multiplies in linear colour

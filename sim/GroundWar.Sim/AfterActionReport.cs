@@ -13,18 +13,18 @@ public sealed class AfterActionReport
     public sealed class SideSummary
     {
         public Side Side { get; init; }
-        public int Men, Killed, Wounded, Fled, Fighting, Shots, Hits, Tanks, TanksLost;
+        public int Men, Killed, Wounded, Fled, Surrendered, Fighting, Shots, Hits, Tanks, TanksLost;
         public int OrdersSent, ReportsSent, MessagesLost;
         public int FireMissions, MortarRounds, SmokeRounds, ArtilleryMissions, Shells;
         public float AverageOrderDelay;
-        public string Casualties => $"{Killed} killed, {Wounded} wounded, {Fled} fled, {Fighting} of {Men} still fighting";
+        public string Casualties => $"{Killed} killed, {Wounded} wounded, {Fled} fled, {(Surrendered > 0 ? $"{Surrendered} surrendered, " : "")}{Fighting} of {Men} still fighting";
     }
 
     public sealed class SquadSummary
     {
         public string Name = "", Company = "";
         public Side Side;
-        public int Start, Fit, Killed, Wounded, Fled, Shots, Hits;
+        public int Start, Fit, Killed, Wounded, Fled, Surrendered, Shots, Hits;
         public bool TookObjective, Broke, Vehicles;
     }
 
@@ -65,6 +65,7 @@ public sealed class AfterActionReport
                 Killed = g.Members.Count(m => m.Status == SoldierStatus.Dead),
                 Wounded = g.Members.Count(m => m.Status == SoldierStatus.Wounded),
                 Fled = g.Members.Count(m => m.Status == SoldierStatus.Routed),
+                Surrendered = g.Members.Count(m => m.Status == SoldierStatus.Surrendered),
                 Shots = g.Members.Sum(m => m.ShotsFired), Hits = g.Members.Sum(m => m.Hits),
                 TookObjective = g.TookObjective, Broke = g.HasBroken, Vehicles = g.IsVehicles,
             });
@@ -116,6 +117,7 @@ public sealed class AfterActionReport
             Killed = men.Count(s => s.Status == SoldierStatus.Dead),
             Wounded = men.Count(s => s.Status == SoldierStatus.Wounded),
             Fled = men.Count(s => s.Status == SoldierStatus.Routed),
+            Surrendered = men.Count(s => s.Status == SoldierStatus.Surrendered),
             Fighting = men.Count(s => s.IsEffective),
             Shots = b.Soldiers.Where(s => s.Side == side).Sum(s => s.ShotsFired),
             Hits = b.Soldiers.Where(s => s.Side == side).Sum(s => s.Hits),
@@ -157,7 +159,7 @@ public sealed class AfterActionReport
         foreach (var q in Squads)
         {
             string fate = q.Broke ? "broke" : q.Fit == 0 ? "wiped out" : q.TookObjective ? "took its objective" : "";
-            sb.AppendLine($"  {q.Name,-18} {q.Side,-4} {q.Fit,2}/{q.Start,-2} fit  {q.Killed} killed {q.Wounded} wounded {q.Fled} fled  {q.Hits} hit{(q.Hits == 1 ? "" : "s")} from {q.Shots} shots  {fate}");
+            sb.AppendLine($"  {q.Name,-18} {q.Side,-4} {q.Fit,2}/{q.Start,-2} fit  {q.Killed} killed {q.Wounded} wounded {q.Fled} fled{(q.Surrendered > 0 ? $" {q.Surrendered} surrendered" : "")}  {q.Hits} hit{(q.Hits == 1 ? "" : "s")} from {q.Shots} shots  {fate}");
         }
         foreach (var c in Companies)
         {

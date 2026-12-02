@@ -23,7 +23,7 @@ public sealed partial class Battle
     private static int MenHit(Group g)
     {
         int n = 0;
-        foreach (var m in g.Members) if (m.Status is SoldierStatus.Dead or SoldierStatus.Wounded) n++;
+        foreach (var m in g.Members) if (m.Status is SoldierStatus.Dead or SoldierStatus.Wounded or SoldierStatus.Surrendered) n++;
         return n;
     }
 
