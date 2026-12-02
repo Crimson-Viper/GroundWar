@@ -289,6 +289,11 @@ public sealed class FireDisciplineRules
     public float LowAmmoShare { get; set; } = 0.3f;
     public float LowAmmoMinHitChance { get; set; } = 0.06f;
     public float LowAmmoSlowdown { get; set; } = 1.5f;
+    /// <summary>Saving ammunition (docs/systems/saving-ammunition.md): under this share of his load a man starts letting
+    /// long shots go; the furthest he fires shrinks with his rounds down to SaveAmmoRange (m) when nearly out. A man firing
+    /// at him, or one within point-blank range, is always fair game. 0 turns it off.</summary>
+    public float SaveAmmoShare { get; set; } = 0.5f;
+    public float SaveAmmoRange { get; set; } = 80f;
 }
 
 /// <summary>Standing habits of a squad with no new orders: contest the ground from the best cover, go back to its

@@ -149,12 +149,19 @@ public sealed partial class Battle
     }
 
     /// <summary>Under this share of his rounds left he saves what he has (spec Default on ammunition).</summary>
-    internal bool LowOnAmmo(Soldier s)
+    internal bool LowOnAmmo(Soldier s) => AmmoShare(s) < Rules.FireDiscipline.LowAmmoShare;
+
+    /// <summary>Holding fire to save ammunition (Core AI Spec, open question 3, docs/systems/saving-ammunition.md): the
+    /// furthest he will fire at a man. Full weapon range with more than fireDiscipline.saveAmmoShare of his load left;
+    /// below that it shrinks in step with his rounds, down to saveAmmoRange (m) with none left.</summary>
+    internal float SavingAmmoRange(Soldier s)
     {
-        var w = s.Weapon;
-        int full = w.MagazineSize * (w.Magazines + 1);
-        if (full <= 0) return false;
-        int left = s.Magazine + s.SpareMagazines * w.MagazineSize;
-        return left < full * Rules.FireDiscipline.LowAmmoShare;
+        var fd = Rules.FireDiscipline;
+        float range = s.Weapon.Range;
+        if (fd.SaveAmmoShare <= 0f) return range;
+        float share = AmmoShare(s);
+        if (share >= fd.SaveAmmoShare) return range;
+        float near = MathF.Min(fd.SaveAmmoRange, range);
+        return near + (range - near) * share / fd.SaveAmmoShare;
     }
 }

@@ -359,6 +359,7 @@ public sealed class SoldierBrain
         if (_threats.Count > 0) s.Facing = Geo.SafeNormalize(_threats[0] - s.Position, s.Facing);
         SetStationaryStance(s);
         string why = s.Magazine == 0 && s.SpareMagazines == 0 ? "Out of ammunition"
+            : s.Target == null && LetGoForAmmo is float far && !s.Group.HoldingFire ? $"Saving ammo: letting a shot at {far:0} m go ({100f * Battle.AmmoShare(s):0}% left)"
             : s.Group.HoldingFire && (realThreats || s.VisibleEnemies.Count > 0) ? s.Group.HoldFireReason
             : !realThreats ? (IsHolding(s) ? "In position, watching" : "Waiting")
             : s.VisibleEnemies.Count == 0 ? "Can't see the enemy from here"
@@ -509,6 +510,10 @@ public sealed class SoldierBrain
     /// no enemy soldier worth a round in sight (docs/systems/trucks.md).</summary>
     private const float TruckThreat = 0.1f;
 
+    /// <summary>Set by <see cref="PickTarget"/>: the nearest enemy he could have fired at but let go to save his
+    /// rounds (m), or null.</summary>
+    internal float? LetGoForAmmo { get; private set; }
+
     internal Soldier? PickTarget(Soldier s)
     {
         Soldier? best = null;
@@ -516,6 +521,8 @@ public sealed class SoldierBrain
         bool bestPointBlank = false;
         float pointBlank = _b.Rules.Ai.PointBlankRange;
         bool lowAmmo = _b.LowOnAmmo(s);
+        float saveRange = _b.SavingAmmoRange(s); // holding fire to save ammunition: long shots let go
+        LetGoForAmmo = null;
         foreach (var e in s.VisibleEnemies)
         {
             if (!e.IsActive) continue;
@@ -523,7 +530,10 @@ public sealed class SoldierBrain
             if (!e.IsTank && s.Weapon.AntiTankOnly) continue;  // a bazooka is saved for tanks
             float d = Vector2.Distance(s.Position, e.Position);
             if (d > s.Weapon.Range) continue;
-            if (lowAmmo && _b.HitChance(s, e) < _b.Rules.FireDiscipline.LowAmmoMinHitChance) continue; // not worth a round
+            // The man firing at him he always answers; anyone else must be close enough for the rounds he has left.
+            bool firingAtMe = e.Target == s && _b.Time - e.LastFiredTime < 3f;
+            if (d > saveRange && !firingAtMe) { if (LetGoForAmmo == null || d < LetGoForAmmo) LetGoForAmmo = d; continue; }
+            if (lowAmmo && !firingAtMe && _b.HitChance(s, e) < _b.Rules.FireDiscipline.LowAmmoMinHitChance) continue; // not worth a round
             if (_b.FriendNear(s, e.Position, 4f)) continue; // don't shoot into a melee with your mates
             float threat = e.Weapon.Threat * (e.IsLeader ? 1.5f : 1f) * (_b.Time - e.LastFiredTime < 3f ? 1.3f : 1f);
             if (e.IsTruck) threat = TruckThreat; // no gun: worth a shot only when no man is (trucks.md)
