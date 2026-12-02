@@ -39,6 +39,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Squad routes](systems/squad-routes.md) | The squad leader plans long moves on the map bake, with ground known enemies can see costing more |
 | [Standing orders](systems/standing-orders.md) | With no new orders: contest the ground from the best cover, go back to the post after a fight; wounded men crawl to cover |
 | [Hearing and holding fire](systems/hearing-and-holding-fire.md) | Gunfire and movement heard as rough positions; ambushes by hidden squads; rules of engagement; saving the last rounds |
+| [Saving ammunition](systems/saving-ammunition.md) | Men low on rounds hold fire for closer, better shots on their own (spec Q3), but always answer the man firing at them |
 | [Fog of war](systems/fog-of-war.md) | What each side knows, sightings, sharing between squads, what the player sees |
 | [Messages and delay](systems/messages-and-delay.md) | HQ, telephone, radio, runners and flares; orders and reports that take time; the order panel |
 | [Company commander](systems/company-commander.md) | Companies: the commander's personality, how he plans, the brief-back, phases, re-planning, refusing death traps |

@@ -135,7 +135,8 @@
     "resetQuietTime": 60,        // a sprung ambush is set again after a minute of quiet
     "selfDefenceRange": 30,      // "hold fire" still shoots at an enemy this close
     "returnFireWindow": 10,      // "return fire" shoots for 10 s after being shot at
-    "lowAmmoShare": 0.3, "lowAmmoMinHitChance": 0.06, "lowAmmoSlowdown": 1.5 // under 30% ammo: good shots only, slower
+    "lowAmmoShare": 0.3, "lowAmmoMinHitChance": 0.06, "lowAmmoSlowdown": 1.5, // under 30% ammo: good shots only, slower
+    "saveAmmoShare": 0.5, "saveAmmoRange": 80 // under half his load he lets long shots go: the furthest he fires shrinks to 80 m when nearly out (saving-ammunition.md)
   },
   // Squad route planning on the map bake (docs/systems/squad-routes.md).
   "routes": {

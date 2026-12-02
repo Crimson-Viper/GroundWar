@@ -115,6 +115,9 @@ A man with less than 30% of his ammunition left (`fireDiscipline.lowAmmoShare`) 
 
 Out of ammunition entirely, his risk tolerance drops (see [Risk tolerance](risk-tolerance.md)).
 
+Since 2 December 2026 (spec open question 3) he also starts letting long shots go below half his load, and the
+furthest he fires shrinks to 80 m as he runs out; see [Saving ammunition](saving-ammunition.md).
+
 ## What it did to the battles
 100 battles of each scenario in the realism suite, before (main after the risk tolerance PR) and after.
 A `*` marks a value outside its target.
