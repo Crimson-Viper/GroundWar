@@ -254,7 +254,9 @@ public sealed class SoldierBrain
 
     private bool RunToRear(Soldier s, float curProt)
     {
-        if (!Sr.Enabled || s.Danger <= s.Tolerance * Sr.RunToRearRatio || _b.Time < s.FlatUntil) return false;
+        // Under heavy fire (morale.suppressionPinned) getting up to run gets a man shot: he stays down. He runs when the
+        // danger is from other things: the enemy close, being alone, a tank, fire from the flank.
+        if (!Sr.Enabled || s.Danger <= s.Tolerance * Sr.RunToRearRatio || _b.Time < s.FlatUntil || s.Suppression >= Mr.SuppressionPinned) return false;
         var back = FindFallBackCover(s, curProt, Sr.RunToRearRadius);
         if (back != null && Claim(s, back) && _b.SetMove(s, back.Position, MoveMode.Run))
         {

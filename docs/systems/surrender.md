@@ -9,7 +9,7 @@ when Jimmy answered the Core AI Spec's open question 1 ("all"): every reaction e
 | Go to ground | His spot already protects him well against the fire | Before |
 | Crawl to cover | Better cover within 8 m | Before |
 | Fall back to cover | Better cover within 40 m that is no nearer the enemy | Before |
-| **Run to the rear** | No cover in reach, and danger at least 1.6 times his tolerance | **New** |
+| **Run to the rear** | No cover in reach, danger at least 1.6 times his tolerance, and the fire on him not heavy | **New** |
 | Freeze | No cover in reach and the danger not that overwhelming | Before |
 | **Surrender** | Cornered: an enemy within 30 m who can see him, and no way out | **New** |
 
@@ -48,7 +48,10 @@ Prisoners aren't marched off or guarded yet; they simply stop.
 
 ## Running to the rear
 A man far past his tolerance (danger at least 1.6 times his tolerance, `surrender.runToRearRatio`) with no cover to
-go to ground in, crawl to or fall back to within 40 m gets up and runs back towards his own side:
+go to ground in, crawl to or fall back to within 40 m gets up and runs back towards his own side, **unless the fire on
+him is heavy** (suppression 55 or more, `morale.suppressionPinned`): getting up under heavy fire gets a man shot, so
+then he stays down and freezes. He runs when his danger comes from other things: the enemy close, being alone, an
+enemy tank, fire from the flank. He runs:
 
 - to the best cover up to 100 m back that is no nearer the enemy (`surrender.runToRearRadius`), or, with none,
 - 60 m straight back (`surrender.runToRearDistance`).
