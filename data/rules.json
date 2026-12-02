@@ -6,6 +6,7 @@
     // Built-in bravery (docs/systems/risk-tolerance.md): a bell curve around the mean, kept inside min..max.
     // A spread of 9 makes about 1 man in 20 clearly brave (over 90) or clearly shaky (under 54).
     "braveryMean": 72, "braverySpread": 9, "braveryMin": 40, "braveryMax": 95, "leaderBraveryBonus": 10,
+    "veteranShare": 0.1, "veteranBraveryBonus": 8, // about 1 man in 10 is a veteran: braver, and he steadies men near him (leaders-and-veterans.md)
     "killChanceOnHit": 0.28
   },
   "perception": {
@@ -45,7 +46,8 @@
   },
   // Risk tolerance and danger: when staying alive beats orders (docs/systems/risk-tolerance.md).
   "risk": {
-    "leaderNearby": 8, "leaderRadius": 30, // tolerance up while his sergeant or company officer is this close
+    "leaderNearby": 8, "leaderRadius": 30, // tolerance up while his sergeant or an officer is this close...
+    "veteranRadius": 20,         // ...or a veteran of his side this close (spec Q5, leaders-and-veterans.md)
     "squadLosses": 30,           // tolerance down by this times the share of his squad that is gone
     "noAmmo": 15,                // tolerance down when out of ammunition
     "fireWeight": 1.3,           // danger per point of suppression (the fire on him)
