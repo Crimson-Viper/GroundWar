@@ -232,6 +232,13 @@ public sealed class Group
     internal float NextResite { get; set; }
     public int MovingTeam { get; set; } = 1;
     public GroupOrder OriginalOrder { get; set; }
+    /// <summary>Digging in (Core AI Spec open question 7, docs/systems/digging-in.md): the squad's hold is a field
+    /// commander's order to hold (or the end of an advance he ordered), so it digs in at once. A hold the squad fell into
+    /// by itself (attack called off, halted, fallen back, rallied) is digging in on its own: only after a quiet while.</summary>
+    public bool HoldOrdered { get; set; }
+    /// <summary>The order the squad had when it last looked, and since when (for digging in without orders).</summary>
+    internal GroupOrder OrderSeen { get; set; } = (GroupOrder)(-1);
+    public float OrderSince { get; set; }
     public bool TookObjective { get; set; }
     public bool AttackFailed { get; set; }
     /// <summary>When the squad last lost its leader (-999 = never). Losing one replacement after another

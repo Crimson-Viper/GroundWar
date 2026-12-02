@@ -78,6 +78,7 @@ public sealed partial class SquadBrain
             // as usual).
             _b.Note(g, $"{g.Name}: out of the killing ground, holding and reporting the ambush", LogKind.Key);
             g.Order = GroupOrder.Hold;
+            g.HoldOrdered = false;
             g.HoldPosition = g.Centroid;
             g.Post = g.HoldPosition;
             g.PostOrdered = false;
