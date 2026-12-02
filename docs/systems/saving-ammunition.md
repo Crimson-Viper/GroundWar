@@ -56,7 +56,16 @@ a squad that is low fights at shorter range until its carrying party arrives.
 | Men nearly out to wait for closer targets | Lower `saveAmmoRange` |
 
 ## What it did to the battles
-RESULTS_PLACEHOLDER
+Realism suite, 50 battles of each scenario, before (with veterans) and after (`--realism-suite --battles 50`):
+**49 of 60 measures in range before, 50 of 60 after.** Farmhouse squads shot to half came back from 16% to 13%;
+everything else moved by a point or two. Rounds fired per man hit barely changed (Farmhouse 163 → 161, Squad attack
+150 → 153), because in these short fights (1 to 12 minutes) few men get below half their load.
+
+Winners (Blue / Red / draw), before → after: Farmhouse 30/20/0 → 26/24/0, Squad attack 18/31/1 → 16/34/0, Meeting
+24/24/2 → 23/24/3, MG drill 40/10/0 → 40/10/0, Flanked and Ambush drills unchanged.
+
+In plain words: the rule matters in long fights, where squads run low before resupply comes (the
+[long-hold drill](long-hold.md) and battalion battles), and hardly at all in the short drills.
 
 ## Tests
 `sim/GroundWar.Sim.Tests/SavingAmmoTests.cs`:
