@@ -132,6 +132,9 @@ public sealed class SoldierRules
     public float BraveryMin { get; set; } = 40f;
     public float BraveryMax { get; set; } = 95f;
     public float LeaderBraveryBonus { get; set; } = 10f;
+    /// <summary>Share of men who are veterans, and how much braver a veteran is (docs/systems/leaders-and-veterans.md).</summary>
+    public float VeteranShare { get; set; } = 0.1f;
+    public float VeteranBraveryBonus { get; set; } = 8f;
     public float KillChanceOnHit { get; set; } = 0.45f;
 }
 
@@ -322,6 +325,8 @@ public sealed class RiskRules
     /// <summary>Added while his own unhurt sergeant or his company's officer is within LeaderRadius.</summary>
     public float LeaderNearby { get; set; } = 8f;
     public float LeaderRadius { get; set; } = 30f;
+    /// <summary>A veteran steadies men this close to him (a sergeant or officer: LeaderRadius).</summary>
+    public float VeteranRadius { get; set; } = 20f;
     /// <summary>Taken off for the whole squad gone (scaled by the share of the squad killed, wounded or run).</summary>
     public float SquadLosses { get; set; } = 30f;
     public float NoAmmo { get; set; } = 15f;

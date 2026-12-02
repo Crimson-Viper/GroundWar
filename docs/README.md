@@ -26,6 +26,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Close quarters](systems/close-quarters.md) | Cover is worth less the closer the shooter is; an enemy a few metres away is shot first |
 | [Morale and suppression](systems/morale-and-suppression.md) | Steady, shaken, pinned, broken; what raises and lowers a man's nerve; squad cohesion; rallying |
 | [Risk tolerance](systems/risk-tolerance.md) | Bravery, tolerance and danger: when staying alive beats orders, and how a man chooses between going to ground, crawling, falling back or freezing |
+| [Leaders and veterans](systems/leaders-and-veterans.md) | Who counts as a leader nearby: his sergeant, any officer of his side, and veterans (about one man in ten, braver, steadying the men beside them) |
 | [Tiredness](systems/tiredness.md) | Men tire marching, running, assaulting and taking ground; tired men shoot worse and give up sooner; worn-out squads stop their attack |
 | [Positions](systems/positions.md) | Foxholes deepen while held (more protection the longer a man works on his hole) and decay when left, in the end caving in |
 | [Supply](systems/supply.md) | Depots, supply lines cut by enemy men standing across them, building supplies keeping holes up, rations capping readiness |

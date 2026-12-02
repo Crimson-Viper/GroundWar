@@ -42,8 +42,8 @@ Bravery is drawn from a bell curve around **72** with a spread of **9**, kept be
 `braverySpread`, `braveryMin`, `braveryMax`). Most men sit between 63 and 81. About one man in twenty is clearly
 brave (over 90) and about one in twenty clearly shaky (under 54). Sergeants get +10 (`leaderBraveryBonus`).
 
-This answers the spec's open question 4 with the simplest reasonable choice: everyone close to average, with a few
-clear exceptions. Widen `braverySpread` for more differences between men, or narrow it for a more uniform army.
+This was the spec's open question 4; Jimmy agreed on 2 December 2026 that most men should be average, which is this
+curve. Veterans (one man in ten) get +8 on top, up to the ceiling of 95. Widen `braverySpread` for more differences between men, or narrow it for a more uniform army.
 
 ### Tolerance
 `tolerance = nerve + leader nearby − squad losses − out of ammunition`
@@ -51,12 +51,12 @@ clear exceptions. Widen `braverySpread` for more differences between men, or nar
 | Part | Amount | Rule |
 |---|---|---|
 | Nerve | 0 up to his bravery | See [Morale and suppression](morale-and-suppression.md): friends hit nearby, his sergeant hit, near misses, being alone, an enemy tank all lower it; quiet, cover and a sergeant nearby restore it |
-| A leader nearby | +8 | `risk.leaderNearby`, while his own sergeant or his company's officer is within 30 m (`risk.leaderRadius`) |
+| A leader nearby | +8 | `risk.leaderNearby`, while his own sergeant or an officer of his side is within 30 m (`risk.leaderRadius`), or a veteran within 20 m (`risk.veteranRadius`); see [Leaders and veterans](leaders-and-veterans.md) |
 | His squad's losses | −30 × share of the squad gone | `risk.squadLosses`. A squad of ten with 3 men killed, wounded or broken: −9 for every man left |
 | Out of ammunition | −15 | `risk.noAmmo` |
 
-"A leader nearby" is the spec's open question 5. The choice made here: his own squad sergeant, or the leader of his
-company HQ (the officer). Veteran soldiers do not count, because the prototype has no veterans yet.
+"A leader nearby" was the spec's open question 5. Jimmy answered on 2 December 2026: sergeants, officers and
+veterans all count. About one man in ten is a veteran; see [Leaders and veterans](leaders-and-veterans.md).
 
 His own wounds are in the spec's list too, but in the prototype a wounded man is out of the fight (spec Default:
 "a wounded man stops fighting"), so there is no wounded man still fighting whose tolerance could drop. If lightly

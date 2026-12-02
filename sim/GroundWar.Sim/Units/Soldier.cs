@@ -37,6 +37,9 @@ public sealed class Soldier
     /// <summary>Built-in bravery: the most nerve he can have. Some men are braver than others.</summary>
     public float Bravery { get; set; }
     public bool IsLeader { get; set; }
+    /// <summary>A veteran (Core AI Spec, open question 5): a simple trait, about one man in ten. He is braver than most
+    /// and steadies the men around him the way a sergeant does (docs/systems/leaders-and-veterans.md).</summary>
+    public bool IsVeteran { get; set; }
 
     public string Label => $"{(Side == Side.Blue ? 'B' : 'R')}{Id}";
     public string Role => Vehicle != null ? Vehicle.Name

@@ -169,14 +169,24 @@ public sealed class SoldierBrain
     private bool InSurvivalMode(Soldier s) =>
         s.MoraleState == MoraleState.Pinned && !(s.TaskAssault && s.Danger < s.Tolerance * Rr.AssaultRatio);
 
-    /// <summary>His own sergeant, or his company's officer (the company HQ's leader), within risk.leaderRadius.</summary>
-    private bool LeaderNearby(Soldier s)
+    /// <summary>A leader nearby (Core AI Spec, open question 5: sergeants, officers and veterans): his own sergeant or
+    /// any officer of his side (a company HQ's leader) within risk.leaderRadius, or a veteran of his side within
+    /// risk.veteranRadius. See docs/systems/leaders-and-veterans.md.</summary>
+    internal bool LeaderNearby(Soldier s)
     {
         float r2 = Rr.LeaderRadius * Rr.LeaderRadius;
         var l = s.Group.Leader;
         if (l != null && l != s && l.IsEffective && Vector2.DistanceSquared(l.Position, s.Position) < r2) return true;
         var officer = s.Group.Company?.HqGroup.Leader;
-        return officer != null && officer != s && officer.IsEffective && Vector2.DistanceSquared(officer.Position, s.Position) < r2;
+        if (officer != null && officer != s && officer.IsEffective && Vector2.DistanceSquared(officer.Position, s.Position) < r2) return true;
+        float vr2 = Rr.VeteranRadius * Rr.VeteranRadius;
+        foreach (var f in _b.Hash.Near(s.Side, s.Position, Rr.LeaderRadius))
+        {
+            if (f == s || !f.IsEffective || f.InTank) continue;
+            if (f.IsVeteran && Vector2.DistanceSquared(f.Position, s.Position) < vr2) return true;
+            if (f.IsLeader && f.Group.Company is { } co && co.HqGroup == f.Group) return true; // another company's officer
+        }
+        return false;
     }
 
     /// <summary>Self-preservation has taken over. What he does depends on where he is: in good cover facing the

@@ -58,6 +58,7 @@ public sealed partial class Battle
         Scenario = scenario;
         Seed = seed;
         Rng = new Rng(seed);
+        _traitRng = new Rng(seed ^ 0x5645544552414E53UL);
         _mapDef = mapDef;
         Map = new BattleMap(mapDef, data.Rules.Combat, data.Rules.Terrain);
         Grid = new BattleGrid(Map);
@@ -195,6 +196,10 @@ public sealed partial class Battle
         }
     }
 
+    /// <summary>Random numbers for soldier traits (veterans) only, apart from the battle's stream, so adding a trait
+    /// never shifts any other draw in a battle (docs/systems/leaders-and-veterans.md).</summary>
+    private readonly Rng _traitRng;
+
     private void AddSoldier(Group group, WeaponDef weapon, Vector2 center, Vector2 size, float moraleBonus)
     {
         var sr = Rules.Soldier;
@@ -220,6 +225,12 @@ public sealed partial class Battle
             FireTimer = Rng.Range(0f, weapon.FireInterval),
             Grenades = weapon.IsMachineGun || weapon.AntiTankOnly || weapon.IsShell ? 0 : Rules.CloseCombat.GrenadesPerMan,
         };
+        // About one man in ten is a veteran: braver, and a steadying hand for the men round him.
+        if (_traitRng.Chance(sr.VeteranShare))
+        {
+            s.IsVeteran = true;
+            s.Bravery = s.Nerve = MathF.Max(s.Bravery, MathF.Min(s.Bravery + sr.VeteranBraveryBonus, sr.BraveryMax));
+        }
         _soldiers.Add(s);
         group.Members.Add(s);
     }

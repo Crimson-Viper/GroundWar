@@ -245,7 +245,7 @@ public partial class Hud : CanvasLayer
             if (s.IsActive)
             {
                 t.AppendLine($"Danger {s.Danger:0} vs tolerance {s.Tolerance:0}  ({s.MoraleState})");
-                t.AppendLine($"Nerve: {s.Nerve:0} / bravery {s.Bravery:0}");
+                t.AppendLine($"Nerve: {s.Nerve:0} / bravery {s.Bravery:0}{(s.IsVeteran ? "  VETERAN" : "")}{(s.LeaderNear ? "  (leader near)" : "")}");
                 t.AppendLine($"Suppression: {s.Suppression:0}");
                 t.AppendLine($"Tiredness: {s.Fatigue:0} (squad {s.Group.Fatigue:0}){(s.Group.Spent ? "  SPENT" : "")}");
                 if (battle.PartyOf(s.Group) is { } party)
