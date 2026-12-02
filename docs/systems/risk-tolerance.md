@@ -99,10 +99,13 @@ He looks at where he is and picks one, in this order:
 2. **Better cover within 8 m** (`risk.crawlRadius`): he **crawls** to it.
 3. **Better cover within 40 m that is no nearer the enemy** (`risk.fallBackRadius`): he **runs back** to it, even
    though it gives up ground. This is the spec's worked example.
-4. **Nowhere to go**: he **freezes** flat in the open (and shoots back from there if it isn't too hot).
+4. **Nowhere to go, and danger at least 1.6 times his tolerance**: he **runs to the rear**, to cover up to 100 m
+   back or 60 m straight back, without breaking ([Surrender and running to the rear](surrender.md)).
+5. **Nowhere to go**: he **freezes** flat in the open (and shoots back from there if it isn't too hot).
 
-Running to the rear and surrendering are not survival reactions. Running is what a broken man does (nerve gone,
-not just danger high). Surrender is left out for now; the spec lists it as an open question.
+Before any of these, a man who is **cornered** (an enemy within 30 m who can see him, and no way out) may
+**surrender** ([Surrender and running to the rear](surrender.md)). Both were added on 2 December 2026, when Jimmy
+answered the spec's open question 1: all five reactions exist.
 
 The thought line says which one he chose, for example "Too hot: falling back to low wall 14 m behind him" or
 "Going to ground in good cover (danger 64 > nerve 56)".
@@ -186,7 +189,6 @@ Click a soldier. The right panel shows **Danger** against **Tolerance**, his ner
 - across ordinary battles men fall back to cover behind them, go to ground in good cover and crawl to cover close by.
 
 ## What it doesn't do yet
-- No surrender, and no "run to the rear" short of breaking (spec open question 1).
 - Lightly wounded men who fight on don't exist, so his own wounds never lower his tolerance.
 - How the battle is going around him only reaches him through nerve (friends hit, enemies seen to fall). He has no
   sense of the wider front yet; that comes with commander strength maps.

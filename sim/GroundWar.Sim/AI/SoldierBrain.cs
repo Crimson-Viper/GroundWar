@@ -198,6 +198,9 @@ public sealed class SoldierBrain
         bool headsDown = s.Danger > s.Tolerance * Rr.HeadsDownRatio || s.Suppression >= Mr.SuppressionNoFire;
         bool canShoot = !headsDown && s.Target != null && (s.Magazine > 0 || s.SpareMagazines > 0) && !s.Group.HoldingFire;
 
+        // Cornered: the enemy close and watching him, and no way out. He gives himself up (docs/systems/surrender.md).
+        if (TrySurrender(s, curProt)) return;
+
         if (curProt >= Rr.GoodCover)
         {
             if (canShoot) { Execute(s, Option.Engage, null, default, null, curProt, realThreats); s.Thought += " from cover, staying put"; return; }
@@ -210,14 +213,60 @@ public sealed class SoldierBrain
             SetAction(s, SoldierAction.TakeCover, $"Too hot: crawling to {Describe(near)} {Vector2.Distance(s.Position, near.Position):0} m away");
             return;
         }
-        var back = FindFallBackCover(s, curProt);
+        var back = FindFallBackCover(s, curProt, Rr.FallBackRadius);
         if (back != null && Claim(s, back) && _b.SetMove(s, back.Position, MoveMode.Run))
         {
             SetAction(s, SoldierAction.TakeCover, $"Too hot: falling back to {Describe(back)} {Vector2.Distance(s.Position, back.Position):0} m behind him");
             return;
         }
+        // Far past his tolerance with no cover in reach: he gets up and runs for the rear. He isn't broken: once he is
+        // somewhere safer his orders take over again (docs/systems/surrender.md, "Running to the rear").
+        if (RunToRear(s, curProt)) return;
         if (canShoot) { Execute(s, Option.Engage, null, default, null, curProt, realThreats); s.Stance = Stance.Prone; s.Thought += ", flat in the open"; return; }
         GoToGround(s, "Frozen flat: no cover within reach");
+    }
+
+    private Data.SurrenderRules Sr => _b.Rules.Surrender;
+
+    /// <summary>He gives himself up when an enemy within surrender.range can see him and he has no way out: out of
+    /// ammunition, the men of his squad round him gone, or no cover he could reach (none here, none to crawl to, none
+    /// to fall back to). Each think he is cornered there is a chance he gives up.</summary>
+    private bool TrySurrender(Soldier s, float curProt)
+    {
+        if (!Sr.Enabled || s.InTank || s.IsTank) return false;
+        var captor = _b.CaptorOf(s, Sr.Range);
+        if (captor == null) return false;
+        bool noAmmo = s.Magazine == 0 && s.SpareMagazines == 0;
+        bool alone = _b.SquadGoneAround(s);
+        bool noCover = curProt < Rr.GoodCover && !HasBetterCover(s, curProt);
+        if (!(noAmmo || alone || noCover)) return false;
+        if (!_b.Rng.Chance(Sr.ChancePerThink)) return false;
+        _b.Surrender(s, captor, noAmmo ? "out of ammunition" : alone ? "his squad gone round him" : "nowhere to go");
+        return true;
+    }
+
+    private bool HasBetterCover(Soldier s, float curProt)
+    {
+        var near = FindCover(s, s.Position, Rr.CrawlRadius);
+        if (near != null && Protection(near.Position) - curProt > 0.25f) return true;
+        return FindFallBackCover(s, curProt, Rr.FallBackRadius) != null;
+    }
+
+    private bool RunToRear(Soldier s, float curProt)
+    {
+        if (!Sr.Enabled || s.Danger <= s.Tolerance * Sr.RunToRearRatio || _b.Time < s.FlatUntil) return false;
+        var back = FindFallBackCover(s, curProt, Sr.RunToRearRadius);
+        if (back != null && Claim(s, back) && _b.SetMove(s, back.Position, MoveMode.Run))
+        {
+            SetAction(s, SoldierAction.TakeCover, $"Too hot, no cover near: running to the rear, to {Describe(back)} {Vector2.Distance(s.Position, back.Position):0} m back");
+            return true;
+        }
+        var spot = _b.Map.Nav.NearestWalkable(_b.Map.Clamp(s.Position + s.Group.Rear * Sr.RunToRearDistance, 2f));
+        if (Vector2.Distance(spot, s.Position) < 10f) return false;
+        _b.ReleaseCover(s);
+        if (!_b.SetMove(s, spot, MoveMode.Run)) return false;
+        SetAction(s, SoldierAction.TakeCover, $"Too hot, no cover near: running to the rear ({Vector2.Distance(s.Position, spot):0} m)");
+        return true;
     }
 
     private void GoToGround(Soldier s, string why)
@@ -231,11 +280,10 @@ public sealed class SoldierBrain
 
     /// <summary>The best cover within reach that is no nearer the enemy than he is now and clearly better than
     /// where he stands. This is the "fall back to the cover behind me" of the spec.</summary>
-    private CoverPoint? FindFallBackCover(Soldier s, float curProt)
+    private CoverPoint? FindFallBackCover(Soldier s, float curProt, float r)
     {
         CoverPoint? best = null;
         float bestScore = float.MinValue;
-        float r = Rr.FallBackRadius;
         float nearestThreat = _threats.Min(t => Vector2.Distance(t, s.Position));
         foreach (var c in _b.Map.CoverNear(s.Position, r))
         {
@@ -371,6 +419,12 @@ public sealed class SoldierBrain
     /// With no rally point, or with the enemy on top of it, he runs off the field.</summary>
     private void Flee(Soldier s)
     {
+        // A broken man the enemy catches up with gives himself up (docs/systems/surrender.md).
+        if (Sr.Enabled && !s.InTank && _b.CaptorOf(s, Sr.BrokenRange) is { } captor && _b.Rng.Chance(Sr.ChancePerThink))
+        {
+            _b.Surrender(s, captor, "broken, and caught");
+            return;
+        }
         var co = _b.Rules.Cohesion;
         if (_b.RallyPointFor(s.Group) is Vector2 rally)
         {

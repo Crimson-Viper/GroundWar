@@ -45,6 +45,17 @@
     "leaderRadius": 25, "aloneDrainPerSecond": 0.3, "aloneRadius": 15, "noAmmoDrainPerSecond": 0.5, "quietSuppression": 10
   },
   // Risk tolerance and danger: when staying alive beats orders (docs/systems/risk-tolerance.md).
+  // Surrender and running to the rear (spec open question 1, docs/systems/surrender.md).
+  "surrender": {
+    "enabled": true,
+    "range": 30,                 // a man past his tolerance gives up when an enemy this close can see him...
+    "brokenRange": 25,           // ...(a broken man: this close)...
+    "chancePerThink": 0.35,      // ...with this chance each time he thinks, if he has no way out:
+    "matesRadius": 20,           //    out of ammo, no squad mate fit to fight this close, or no cover he can reach
+    "groupRadius": 15,           // men this close who are just as cornered give up with him
+    "runToRearRatio": 1.6,       // danger this many times his tolerance and no cover in reach: he runs for the rear,
+    "runToRearRadius": 100, "runToRearDistance": 60 // to cover up to 100 m back, or 60 m straight back
+  },
   "risk": {
     "leaderNearby": 8, "leaderRadius": 30, // tolerance up while his sergeant or an officer is this close...
     "veteranRadius": 20,         // ...or a veteran of his side this close (spec Q5, leaders-and-veterans.md)

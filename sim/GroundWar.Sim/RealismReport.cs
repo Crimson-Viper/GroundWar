@@ -46,7 +46,7 @@ public sealed class RealismTotals
     public readonly SortedDictionary<string, int> Endings = new();
 
     // Men (infantry on foot; tanks and their crews are left out)
-    public int Men, Killed, Wounded, Fled;
+    public int Men, Killed, Wounded, Fled, Surrendered;
     public int LoserMen, LoserCasualties, WinnerMen, WinnerCasualties;
     public int MenWhoBroke, MenWhoRallied;
 
@@ -70,7 +70,7 @@ public sealed class RealismTotals
     {
         Battles += o.Battles; Decisive += o.Decisive; FightSeconds += o.FightSeconds;
         foreach (var (k, v) in o.Endings) Endings[k] = Endings.GetValueOrDefault(k) + v;
-        Men += o.Men; Killed += o.Killed; Wounded += o.Wounded; Fled += o.Fled;
+        Men += o.Men; Killed += o.Killed; Wounded += o.Wounded; Fled += o.Fled; Surrendered += o.Surrendered;
         LoserMen += o.LoserMen; LoserCasualties += o.LoserCasualties;
         WinnerMen += o.WinnerMen; WinnerCasualties += o.WinnerCasualties;
         MenWhoBroke += o.MenWhoBroke; MenWhoRallied += o.MenWhoRallied;
@@ -127,6 +127,7 @@ public sealed class RealismTotals
         // For information: no target.
         Line("hitRange", "Typical range at which men are hit", Median(HitRanges), "m");
         Line("rallied", "Broken men who rally", Pct(MenWhoRallied, MenWhoBroke));
+        Line("surrendered", "Men who surrendered", Pct(Surrendered, Men));
         int by = ByRifle + ByMachineGun + ByGrenade + ByShell + ByTank;
         Line("byRifle", "Hit by rifles and SMGs", Pct(ByRifle, by));
         Line("byMachineGun", "Hit by machine guns", Pct(ByMachineGun, by));
@@ -305,7 +306,8 @@ public sealed class RealismProbe
             bool hit = s.Status is SoldierStatus.Dead or SoldierStatus.Wounded;
             if (s.Status == SoldierStatus.Dead) t.Killed++;
             else if (s.Status == SoldierStatus.Wounded) t.Wounded++;
-            else if (s.Status == SoldierStatus.Routed || s.MoraleState == MoraleState.Broken) t.Fled++;
+            else if (s.Status is SoldierStatus.Routed or SoldierStatus.Surrendered || s.MoraleState == MoraleState.Broken) t.Fled++; // out of the fight without being hit
+            if (s.Status == SoldierStatus.Surrendered) t.Surrendered++;
             if (_everBroke[i]) t.MenWhoBroke++;
             if (_rallied[i]) t.MenWhoRallied++;
             if (result?.Winner is Side winner)

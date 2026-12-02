@@ -152,7 +152,7 @@ public partial class Hud : CanvasLayer
             int pinned = men.Count(s => s.IsActive && s.MoraleState == MoraleState.Pinned);
             int broken = men.Count(s => s.IsActive && s.MoraleState == MoraleState.Broken);
             int down = men.Count(s => s.Status is SoldierStatus.Dead or SoldierStatus.Wounded);
-            int fled = men.Count(s => s.Status == SoldierStatus.Routed);
+            int fled = men.Count(s => s.Status is SoldierStatus.Routed or SoldierStatus.Surrendered);
             if (Details) sb.AppendLine($"{side,-4}  fighting {fighting,2}  pinned {pinned,2}  broken {broken,2}  down {down,2}  fled {fled,2}");
             else sb.Append($"{side} {fighting} fighting · {pinned + broken} pinned · {down} down").Append(side == Side.Blue ? "    " : "\n");
         }
@@ -653,6 +653,7 @@ public partial class Hud : CanvasLayer
         SoldierStatus.Mounted => "ok",
         SoldierStatus.Dead => "killed",
         SoldierStatus.Wounded => "wounded",
+        SoldierStatus.Surrendered => "surrendered",
         SoldierStatus.OnTrain => "on the train",
         _ => "bailed out",
     };

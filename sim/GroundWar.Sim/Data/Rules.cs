@@ -10,6 +10,7 @@ public sealed class Rules
     public CombatRules Combat { get; set; } = new();
     public MoraleRules Morale { get; set; } = new();
     public RiskRules Risk { get; set; } = new();
+    public SurrenderRules Surrender { get; set; } = new();
     public CrewRiskRules CrewRisk { get; set; } = new();
     public HullDownRules HullDown { get; set; } = new();
     public VehicleSupplyRules VehicleSupply { get; set; } = new();
@@ -324,6 +325,27 @@ public sealed class StandingRules
 
 /// <summary>Risk tolerance and danger: when self-preservation takes over from orders.
 /// See docs/systems/risk-tolerance.md.</summary>
+/// <summary>Surrender and running to the rear (Core AI Spec open question 1; docs/systems/surrender.md).</summary>
+public sealed class SurrenderRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>An enemy this close who can see him can take him.</summary>
+    public float Range { get; set; } = 30f;
+    /// <summary>A broken man gives up when an enemy who can see him is this close.</summary>
+    public float BrokenRange { get; set; } = 25f;
+    /// <summary>Chance he gives up each time he thinks while cornered (so not every cornered man gives up at once).</summary>
+    public float ChancePerThink { get; set; } = 0.35f;
+    /// <summary>No effective squad mate this close: the men round him are gone.</summary>
+    public float MatesRadius { get; set; } = 20f;
+    /// <summary>Men this close who are just as cornered give up with him.</summary>
+    public float GroupRadius { get; set; } = 15f;
+    /// <summary>Running to the rear: past tolerance this many times over with no cover in reach, he runs back...</summary>
+    public float RunToRearRatio { get; set; } = 1.6f;
+    /// <summary>...to cover up to this far that is no nearer the enemy, or else this far straight back.</summary>
+    public float RunToRearRadius { get; set; } = 100f;
+    public float RunToRearDistance { get; set; } = 60f;
+}
+
 public sealed class RiskRules
 {
     // Tolerance = nerve + leader nearby - squad losses - out of ammunition.
