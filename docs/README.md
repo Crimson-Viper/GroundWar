@@ -52,6 +52,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Commander routes](systems/commander-routes.md) | March routes on the area-and-road graph given with long-move orders; men faster on roads |
 | [Company defence](systems/company-defence.md) | The defender brain: the reserve, backing up a pressed post, counterattacking a lost one |
 | [Battalion support](systems/support-fire.md) | Mortar sections and fire missions, smoke screens that block sight, commanders calling for fire, MG sections you attach to a company |
+| [Garrisons and the HQ guard](systems/garrisons-and-hq-guard.md) | A company taken off a town leaves a squad to hold it; every battalion commander, attacking or defending, brings a company back when enemy are near his HQ |
 | [The battalion battle](systems/battalion-commander.md) | Battalion commanders (the enemy's, and your second in command), key points, artillery, HQs that can be overrun |
 | [Who wins](systems/battle-results.md) | How a battle ends and who is given the win |
 | [Spectacle](systems/spectacle.md) | Sounds, lingering smoke and burning wrecks, the map table, the battle cam and slow motion |

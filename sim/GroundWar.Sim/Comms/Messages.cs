@@ -32,6 +32,10 @@ public sealed class Order
     /// The defenders' fire is split between them, which the company commander counts on when he plans.</summary>
     public int Alongside { get; init; }
 
+    /// <summary>From battalion to a company it is taking off a place it holds: leave one squad here as a garrison
+    /// (the company commander picks which). Null = take everyone. See docs/systems/garrisons-and-hq-guard.md.</summary>
+    public Vector2? Garrison { get; init; }
+
     /// <summary>For Advance: just a place to get to (a start line, a support position), not an objective to take.</summary>
     public bool IsWaypoint { get; init; }
 

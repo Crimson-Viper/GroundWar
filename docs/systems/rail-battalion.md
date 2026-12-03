@@ -110,7 +110,7 @@ Every 900 battle-seconds it prints a block (`sim/GroundWar.Sim/BattalionWatch.cs
 - **STUCK**: a group with an order to advance or attack, not there yet, that hasn't moved 25 m in 20 minutes while
   out of any fight (not under fire for 5 minutes, not in contact) and not immobilised. A healthy run has none.
 
-Between the blocks come the battalion commanders' log lines, trains, trucks wrecked, the hub and HQs. (The battle
+Between the blocks come the battalion commanders' log lines, garrisons left in towns, trains, trucks wrecked, the hub and HQs. (The battle
 log keeps only its last 20,000 lines and a battalion fills that in well under an hour, so the watch counts lines by
 `BattleLog.Added`, not by index; before, it skipped the commanders' news once old lines were dropped.)
 
@@ -219,6 +219,9 @@ Still open:
 - the squad standing on the embankment line (seed 3, A 1st Squad at 1429, 2522 for 45 minutes);
 - a battalion commander strips the garrison of a town once it is quiet (a company holding a quiet town is free for
   the next attack), so towns behind the front are often left empty and change hands to small raiding parties.
+  **Fixed 3 Dec 2026:** a company sent on from a town leaves a squad to hold it, and an attacking commander now
+  brings a company back when enemy are near his hub ([Garrisons and the HQ guard](garrisons-and-hq-guard.md)).
+  The four-hour results above are from before this change.
 
 Seed 1 at 1:30, 2:30 and 3:53 (Blue's base on the left, Red's on the right; dots are men, pale ones broken, grey
 ones down; squares are tanks):

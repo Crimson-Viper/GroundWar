@@ -89,6 +89,23 @@ public sealed partial class Battle
         }
     }
 
+    /// <summary>A company commander leaves one of his squads to hold a place the company is being taken off. The squad
+    /// leaves the company and answers to battalion from now on.</summary>
+    internal void LeaveGarrison(Company c, Group g, Vector2 at)
+    {
+        c.Squads.Remove(g);
+        c.Reports.Remove(g);
+        c.PinnedSquads.Remove(g);
+        g.Company = null;
+        g.IsGarrison = true;
+        ApplyOrder(g, new Order { Kind = OrderKind.Hold, Objective = at, Radius = 30f });
+        var bn = BattalionOf(c.Side);
+        var p = bn?.Points.Where(k => !k.IsHq && Vector2.Distance(k.Position, at) <= k.Radius + 150f)
+            .OrderBy(k => Vector2.Distance(k.Position, at)).FirstOrDefault();
+        if (bn != null && p != null) bn.Garrisons[p] = g;
+        Note(c.HqGroup, $"{c.CommanderName}: leaves {g.Name} to hold {(p != null ? p.Name : "the place")}", LogKind.Key);
+    }
+
     /// <summary>The player hands his battalion over to his staff (or takes it back). Recorded, so a replay does the same.</summary>
     public void PlayerHandOver(bool staffInCommand)
     {

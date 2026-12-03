@@ -329,7 +329,10 @@
     "attackMarchBeyond": 1000, "attackMarchSecondsPerMetre": 1, // a march longer than 1 km (big maps): the limit counts from...
     "attackArriveRange": 500,    // ...when the company gets this close to the place (never there: limit + 2 x 1 s per metre beyond 1 km)
     "keyPointRange": 40,         // enemy this close to a key point are "at" it
-    "hqThreatRange": 350,        // enemy this close to a defender's HQ bring his reserve back to guard it
+    "hqThreatRange": 350,        // enemy this close to his HQ: a company comes back to guard it (attackers too)
+    "hqGuardStandDown": 600,     // an attacker's HQ guard is free again after this long with no enemy near the HQ
+    "garrisonTowns": true,       // a company taken off a key point it holds leaves one squad there as a garrison...
+    "garrisonMinSquads": 5, "garrisonMinMen": 5, // ...if it has this many steady rifle squads of at least this many fit men
     "artilleryCooldown": 120, "artilleryMinTargets": 5, "artilleryDangerClose": 110,
     "contactAge": 90             // sightings older than this are too stale to act on
   },

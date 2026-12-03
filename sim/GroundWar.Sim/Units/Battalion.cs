@@ -44,6 +44,8 @@ public sealed class BattalionTask
     /// <summary>The company has said it refused this order, and when.</summary>
     public float RefusedAt { get; set; } = -1f;
     public bool Insisted { get; set; }
+    /// <summary>For a company guarding its own HQ: it was his reserve before, and goes back to being it.</summary>
+    public bool WasReserve { get; init; }
 }
 
 /// <summary>What battalion HQ last heard from a company. Battalion only knows what its companies tell it: a
@@ -103,6 +105,11 @@ public sealed class Battalion
     public Dictionary<KeyPoint, float> FailedAt { get; } = new();
     /// <summary>How many attacks on each key point have failed: each one raises his threshold there.</summary>
     public Dictionary<KeyPoint, int> Failures { get; } = new();
+    /// <summary>The squad left behind to hold each key point when its company was sent elsewhere.
+    /// See docs/systems/garrisons-and-hq-guard.md.</summary>
+    public Dictionary<KeyPoint, Group> Garrisons { get; } = new();
+    /// <summary>When enemy were last known near his own HQ.</summary>
+    public float LastHqThreat { get; set; } = -999f;
     /// <summary>The enemy groups he knows of (his strength map). See docs/systems/strength-map.md.</summary>
     public List<EnemyGroup> EnemyGroups { get; } = new();
     /// <summary>When he last said he was waiting for better odds at each place (so he doesn't repeat it every look).</summary>

@@ -33,7 +33,7 @@ public sealed partial class BattalionCommander
         CheckTasks(bn);
         CheckOdds(bn);
         UpdateHeld(bn);
-        if (bn.Posture == Posture.Attack) Attack(bn);
+        if (bn.Posture == Posture.Attack) { GuardHq(bn); Attack(bn); }
         else Defend(bn);
         Artillery(bn);
         SendPatrols(bn);
@@ -141,7 +141,7 @@ public sealed partial class BattalionCommander
             if (p.IsHq) continue;
             var before = bn.Held[p];
             bool ours = bn.Tasks.Any(kv => kv.Value.Kind == BattalionTaskKind.Hold && kv.Value.Point == p && !kv.Key.CommanderDown
-                && bn.StrengthOf(kv.Key) >= R.SpentStrength);
+                && bn.StrengthOf(kv.Key) >= R.SpentStrength) || HasGarrison(bn, p);
             int enemy = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange);
             if (ours) bn.Held[p] = bn.Side;
             else if (enemy > 0) bn.Held[p] = Battle.Enemy(bn.Side);
@@ -154,6 +154,22 @@ public sealed partial class BattalionCommander
                         bn.Tasks[kv.Key] = new BattalionTask { Kind = BattalionTaskKind.Hold, Issued = Time };
             }
         }
+    }
+
+    // ---------------------------------------------------------------- garrisons
+
+    /// <summary>A squad left behind still holds the place (his own men are always on his map).</summary>
+    private static bool HasGarrison(Battalion bn, KeyPoint p) =>
+        bn.Garrisons.TryGetValue(p, out var g) && g.CountEffective >= 2 && Vector2.Distance(g.Centroid, p.Position) <= p.Radius + 150f;
+
+    /// <summary>Where a company he is about to send elsewhere should leave a squad: the key point it holds, unless
+    /// another company or a garrison stays there. Null: nothing to leave.</summary>
+    private Vector2? GarrisonFor(Battalion bn, Company c)
+    {
+        if (!R.GarrisonTowns || !bn.Tasks.TryGetValue(c, out var t) || t.Kind != BattalionTaskKind.Hold || t.Point is not { IsHq: false } p) return null;
+        if (HasGarrison(bn, p)) return null;
+        if (bn.Tasks.Any(kv => kv.Key != c && kv.Value.Kind == BattalionTaskKind.Hold && kv.Value.Point == p)) return null;
+        return p.Position;
     }
 
     // ---------------------------------------------------------------- attacking
@@ -221,7 +237,7 @@ public sealed partial class BattalionCommander
             int alongside = chosen.Count + alreadyN - 1;
             foreach (var (c, _) in chosen)
             {
-                _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside });
+                _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside, Garrison = GarrisonFor(bn, c) });
                 bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
             }
             attackedPoints.Add(p);
@@ -288,24 +304,46 @@ public sealed partial class BattalionCommander
 
     private bool AnyFresh(Battalion bn, bool reserve) => bn.Companies.Any(c => Free(bn, c, reserve));
 
+    // ---------------------------------------------------------------- guarding his own HQ
+
+    /// <summary>The enemy close to his HQ: a company comes back to guard it (a cautious man sends for one at the first
+    /// sight of them). Losing the HQ loses the battle, so this goes for an attacker as much as a defender: his reserve
+    /// if it is free, else a company holding somewhere quiet, else he calls the nearest one off whatever it is doing.
+    /// An attacker lets the guard go again once the HQ has been quiet for a while. True if he sent for a guard.</summary>
+    private bool GuardHq(Battalion bn)
+    {
+        int nearHq = EnemyNear(bn, bn.OwnHq.Position, R.HqThreatRange);
+        if (nearHq > 0) bn.LastHqThreat = Time;
+        var guards = bn.Tasks.Where(kv => kv.Value.Point == bn.OwnHq).Select(kv => kv.Key).ToList();
+        if (guards.Count == 0 && nearHq >= (bn.Traits.Caution >= 4 ? 1 : 3))
+        {
+            var guard = Pick(bn, bn.OwnHq, reserve: true) ?? Pick(bn, bn.OwnHq, reserve: false);
+            bool recalled = guard == null;
+            guard ??= bn.Companies.Where(c => !c.CommanderDown && c.HqGroup.CountEffective > 0 && bn.StrengthOf(c) >= R.SpentStrength)
+                .OrderBy(c => _b.MarchCost(c.Centroid, bn.OwnHq.Position)).FirstOrDefault();
+            if (guard == null) return false;
+            bool wasReserve = bn.Tasks.TryGetValue(guard, out var old) && old.Kind == BattalionTaskKind.Reserve;
+            _b.SendOrder(guard, new Order { Kind = OrderKind.Hold, Objective = bn.OwnHq.Position, Radius = 30f, Garrison = GarrisonFor(bn, guard) });
+            bn.Tasks[guard] = new BattalionTask { Kind = BattalionTaskKind.Hold, Point = bn.OwnHq, Issued = Time, WasReserve = wasReserve };
+            Say(bn, recalled ? $"Enemy close to HQ ({nearHq} seen) and nobody to spare: calls {guard.Name} back to guard it."
+                : $"Enemy close to HQ ({nearHq} seen): {guard.Name} is to guard it.");
+            return true;
+        }
+        if (bn.Posture == Posture.Attack && guards.Count > 0 && Time - bn.LastHqThreat > R.HqGuardStandDown)
+            foreach (var c in guards)
+            {
+                bool back = bn.Tasks[c].WasReserve;
+                bn.Tasks[c] = new BattalionTask { Kind = back ? BattalionTaskKind.Reserve : BattalionTaskKind.Hold, Issued = Time };
+                Say(bn, $"HQ quiet again: {c.Name} is {(back ? "his reserve" : "free")} again.");
+            }
+        return false;
+    }
+
     // ---------------------------------------------------------------- defending
 
     private void Defend(Battalion bn)
     {
-        // The enemy close to HQ: the reserve comes back to guard it (a cautious man does so at the first sight of them).
-        int nearHq = EnemyNear(bn, bn.OwnHq.Position, R.HqThreatRange);
-        bool guarded = bn.Tasks.Values.Any(t => t.Point == bn.OwnHq);
-        if (!guarded && nearHq >= (bn.Traits.Caution >= 4 ? 1 : 3))
-        {
-            var guard = Pick(bn, bn.OwnHq, reserve: true) ?? Pick(bn, bn.OwnHq, reserve: false);
-            if (guard != null)
-            {
-                _b.SendOrder(guard, new Order { Kind = OrderKind.Hold, Objective = bn.OwnHq.Position, Radius = 30f });
-                bn.Tasks[guard] = new BattalionTask { Kind = BattalionTaskKind.Hold, Point = bn.OwnHq, Issued = Time };
-                Say(bn, $"Enemy close to HQ ({nearHq} seen): {guard.Name} is to guard it.");
-                return;
-            }
-        }
+        if (GuardHq(bn)) return;
         // A key point has fallen: retake it with the reserve if the enemy there aren't too many for it.
         if (bn.Tasks.Values.Any(t => t.Kind == BattalionTaskKind.Counterattack) && bn.Traits.Aggression < 4) return;
         foreach (var p in bn.Points.Where(k => !k.IsHq && bn.Held[k] == Battle.Enemy(bn.Side)).OrderBy(k => Vector2.Distance(k.Position, bn.OwnHq.Position)))
@@ -319,7 +357,7 @@ public sealed partial class BattalionCommander
             float enemy = EnemyStrengthAt(bn, p, assumeGarrison: false);
             float odds = 0.7f + 0.2f * (bn.Traits.Aggression - 3) - 0.1f * (bn.Traits.Caution - 3);
             if (enemy > bn.NewsOf(c).Strength * odds) continue;
-            _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) });
+            _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Garrison = GarrisonFor(bn, c) });
             bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Counterattack, Point = p, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
             bool fired = FireOn(bn, p.Position, $"{p.Name}, before {c.Name}'s counterattack");
             Say(bn, $"Orders {c.Name} to counterattack {p.Name} (enemy strength there about {enemy:0}).{(fired ? " Artillery on it first." : "")}");

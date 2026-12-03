@@ -168,6 +168,7 @@ public sealed partial class CompanyCommander
         c.RefusalFires = 0;
         c.Defence = null;
         CancelPlanned(c, "a new order");
+        if (o.Garrison is { } garrisonAt) LeaveGarrison(c, garrisonAt);
         if (insisted) _b.Note(c.HqGroup, $"{c.CommanderName}: HQ insists. \"Understood. We'll do it.\"", LogKind.Key);
 
         if (o.Kind is OrderKind.Halt or OrderKind.FallBack)

@@ -131,7 +131,7 @@ public static class BattalionWatch
 
     private static readonly string[] Words =
     {
-        "Train in", "can't come in", "has been overrun", "Battle over", "wrecked", "hub", "railhead", "out of fuel",
+        "Train in", "can't come in", "has been overrun", "Battle over", "wrecked", "hub", "railhead", "out of fuel", "to hold", "to leave one behind",
     };
 
     /// <summary>Lines worth showing: the battalion commanders' (they start "Maj."), trains, trucks wrecked, the hub.</summary>
