@@ -240,6 +240,10 @@ What that shows against the list above:
 7. **Speed**: a battle on its own runs about 16 times real time while the battalions march, and slows to 2 to 4
    times once both are fighting; three battles at once on a 4-core machine take about two hours for the four hours.
 
+**3 Dec 2026:** a closer look at seed 1 found attacks on empty towns being reported as failed (three by 0:35),
+because company commanders gave a 2 km march five minutes before calling it stalled.
+Fixed in [Attacks after a long march](long-marches.md). The table above has not been re-run yet.
+
 Still open:
 - the squad standing on the embankment line (seed 3, A 1st Squad at 1429, 2522 for 45 minutes);
 - a battalion commander strips the garrison of a town once it is quiet (a company holding a quiet town is free for

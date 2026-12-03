@@ -101,6 +101,7 @@ public sealed partial class Battle
         var m = NewMessage(c.HqGroup, method, down: false, text, null, null, kind, plan);
         m.Strength = c.Effective; // the whole company, not just his HQ group
         m.Readiness = Readiness(c);
+        m.About = c.CurrentOrder;
         if (withContacts)
             foreach (var k in c.Knowledge.Contacts)
                 m.Contacts.Add(new ReportedContact(k.EnemyId, k.LastPosition, k.LastSeen, k.Confidence));

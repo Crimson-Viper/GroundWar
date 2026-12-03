@@ -34,6 +34,8 @@ public sealed class BattalionTask
 {
     public BattalionTaskKind Kind { get; init; }
     public KeyPoint? Point { get; init; }
+    /// <summary>The order he sent for this task (null for a task with no order of its own).</summary>
+    public Order? Order { get; init; }
     /// <summary>When the order was sent.</summary>
     public float Issued { get; init; }
     /// <summary>Extra seconds an attack is given for a long march to the place (on top of battalion.attackTimeLimit).</summary>

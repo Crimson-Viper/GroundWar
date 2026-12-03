@@ -96,6 +96,9 @@ public sealed class Message
     public string Text { get; init; } = "";
     public List<ReportedContact> Contacts { get; init; } = new();
     public float SentTime { get; init; }
+    /// <summary>For a company's report to battalion: the order it was working on when it wrote this. A report about
+    /// an order battalion has since replaced is old news, and doesn't count against the new one.</summary>
+    public Order? About { get; set; }
     /// <summary>For phone, radio and flare: when it arrives. A runner arrives when he gets there.</summary>
     public float ArriveTime { get; set; }
     public MessageStatus Status { get; set; }

@@ -117,8 +117,9 @@ public sealed partial class BattalionCommander
                         && (!_b.Rules.Readiness.Enabled || bn.NewsOf(c).Readiness >= _b.Rules.Readiness.BattalionMinimum))
                     {
                         // Send the same order again: the company commander obeys an order he is given twice.
-                        _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) });
-                        bn.Tasks[c] = new BattalionTask { Kind = t.Kind, Point = p, Issued = Time, Insisted = true, MarchAllowance = MarchAllowance(c, p) };
+                        var again = new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p) };
+                        _b.SendOrder(c, again);
+                        bn.Tasks[c] = new BattalionTask { Kind = t.Kind, Point = p, Order = again, Issued = Time, Insisted = true, MarchAllowance = MarchAllowance(c, p) };
                         Say(bn, $"Insists: {c.Name} is to attack {p.Name}.");
                     }
                     else
@@ -237,8 +238,9 @@ public sealed partial class BattalionCommander
             int alongside = chosen.Count + alreadyN - 1;
             foreach (var (c, _) in chosen)
             {
-                _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside, Garrison = GarrisonFor(bn, c) });
-                bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
+                var order = new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside, Garrison = GarrisonFor(bn, c) };
+                _b.SendOrder(c, order);
+                bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Order = order, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
             }
             attackedPoints.Add(p);
             bool fired = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange) > 0 && FireOn(bn, p.Position, $"{p.Name}, ahead of the attack");
@@ -357,8 +359,9 @@ public sealed partial class BattalionCommander
             float enemy = EnemyStrengthAt(bn, p, assumeGarrison: false);
             float odds = 0.7f + 0.2f * (bn.Traits.Aggression - 3) - 0.1f * (bn.Traits.Caution - 3);
             if (enemy > bn.NewsOf(c).Strength * odds) continue;
-            _b.SendOrder(c, new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Garrison = GarrisonFor(bn, c) });
-            bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Counterattack, Point = p, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
+            var order = new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Garrison = GarrisonFor(bn, c) };
+            _b.SendOrder(c, order);
+            bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Counterattack, Point = p, Order = order, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
             bool fired = FireOn(bn, p.Position, $"{p.Name}, before {c.Name}'s counterattack");
             Say(bn, $"Orders {c.Name} to counterattack {p.Name} (enemy strength there about {enemy:0}).{(fired ? " Artillery on it first." : "")}");
             return;

@@ -532,6 +532,12 @@ public sealed class CompanyRules
     public float AssumedEnemyFire { get; set; } = 6f;
     /// <summary>How deadly a second of exposure to one point of enemy fire is (tunes expected losses).</summary>
     public float ExposureLethality { get; set; } = 0.00045f;
+    /// <summary>A move-up phase is given extra time for a long march: for the squad with furthest to go, this many
+    /// seconds per metre (by the commander's reckoning of the march) beyond the first <see cref="MarchFree"/> metres.</summary>
+    public float MarchSecondsPerMetre { get; set; } = 1f;
+    public float MarchFree { get; set; } = 300f;
+    /// <summary>Moving up: once two thirds of his squads are in place he waits this long (s) for the rest, then goes on.</summary>
+    public float StragglerWait { get; set; } = 90f;
     /// <summary>Distance from the objective of the start line, the support position and the flank assembly area.</summary>
     public float StartLineDistance { get; set; } = 170f;
     public float SupportDistance { get; set; } = 130f;

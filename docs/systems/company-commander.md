@@ -102,7 +102,7 @@ position is a **waypoint** order: getting there isn't "taking" anything. He move
 
 | Phase | Done when |
 |---|---|
-| Move up | Every squad has its order and has got there. After its time limit (5–6 min), if at least half are there he goes on anyway; once he has had to think again about the plan, he goes on with anyone who has got there |
+| Move up | Every squad has its order and has got there. With two thirds of them there, he waits 90 s for the rest and goes on. After its time limit (5–6 min, plus a second a metre for a march over 300 m), if at least half are there he goes on anyway; once he has had to think again about the plan, he goes on with anyone who has got there. See [Attacks after a long march](long-marches.md) |
 | Covering fire | 20 s have passed and the support squad is firing |
 | Assault | A squad reports the objective taken (then everyone consolidates). If every assaulting squad reports failure or breaks, the assault has failed |
 | Consolidate / Hold | Straight away: he reports "objective taken" to battalion |
