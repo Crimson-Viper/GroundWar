@@ -26,7 +26,9 @@ public partial class CameraRig : Node3D
     private Vector2 _bounds = new(300, 200);
 
     private const float MinDistance = 4f;
-    private const float MaxDistance = 520f;
+    /// <summary>How far out the camera can zoom: 520 m on a battle-sized map, enough to see the whole map on a big one
+    /// (an 8 km map zooms out to about 7 km, where the map table shows every company; docs/systems/rail-battalion.md).</summary>
+    private float _maxDistance = 520f;
 
     public override void _Ready()
     {
@@ -41,6 +43,8 @@ public partial class CameraRig : Node3D
     public void Frame(float width, float height)
     {
         _bounds = new Vector2(width, height);
+        _maxDistance = Mathf.Max(520f, Mathf.Max(width, height) * 0.9f);
+        Camera.Far = Mathf.Max(3000f, _maxDistance * 2.5f);
         Position = new Vector3(width * 0.5f, 0, height * 0.55f);
         _yaw = 0f;
         _pitch = Mathf.DegToRad(-50f);
@@ -115,7 +119,7 @@ public partial class CameraRig : Node3D
             Position = Position.Lerp(new Vector3(p.X, 0, p.Z), Mathf.Min(1f, 6f * dt));
         }
 
-        _targetDistance = Mathf.Clamp(_targetDistance, MinDistance, MaxDistance);
+        _targetDistance = Mathf.Clamp(_targetDistance, MinDistance, _maxDistance);
         _distance = Mathf.Lerp(_distance, _targetDistance, Mathf.Min(1f, 10f * dt));
         var pos = Position;
         pos.X = Mathf.Clamp(pos.X, -100f, _bounds.X + 100f);

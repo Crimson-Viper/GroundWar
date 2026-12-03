@@ -65,7 +65,24 @@ public partial class TableView : Node3D
         _markMat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.12f, 0.1f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _marks = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh { Size = new Vector3(3.2f, 0.1f, 0.6f) }, InstanceCount = 512, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _marks, MaterialOverride = _markMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        foreach (var town in _battle.MapDef.Towns) AddName(town.Name, new SVec2(town.Position[0], town.Position[1] - town.Radius - 20f));
+        foreach (var b in _battle.MapDef.Bases) AddName(b.Name, new SVec2(b.Position[0], b.Position[1] - b.Radius - 20f));
         Visible = false;
+    }
+
+    private readonly List<Label3D> _names = new();
+
+    /// <summary>A place name inked on the paper (towns and main bases); it grows as the camera zooms out.</summary>
+    private void AddName(string text, SVec2 at)
+    {
+        var label = new Label3D
+        {
+            Text = text, FontSize = 40, OutlineSize = 0, PixelSize = 0.06f, Modulate = new Color(0.3f, 0.12f, 0.08f),
+            RotationDegrees = new Vector3(-90, 0, 0), HorizontalAlignment = HorizontalAlignment.Center,
+            Position = Draw.To3Flat(at, Height + 0.2f),
+        };
+        _names.Add(label);
+        AddChild(label);
     }
 
     /// <summary>The paper map, inked from the battle map once at the start (into a byte buffer: fast).</summary>
@@ -81,8 +98,10 @@ public partial class TableView : Node3D
             ink.Data[i] = (byte)(219 + n); ink.Data[i + 1] = (byte)(206 + n); ink.Data[i + 2] = (byte)(168 + n); ink.Data[i + 3] = 255;
         }
         var grid = new Color(0.62f, 0.58f, 0.46f);
-        for (float gx = 0; gx <= w; gx += 50f) ink.Line(new SVec2(gx, 0), new SVec2(gx, h), 0.6f, grid);
-        for (float gy = 0; gy <= h; gy += 50f) ink.Line(new SVec2(0, gy), new SVec2(w, gy), 0.6f, grid);
+        // A 50 m grid on a battle-sized map; on a big one (over 2 km) a 1 km grid, or the paper is all grid.
+        float gridStep = Mathf.Max(w, h) > 2000f ? 1000f : 50f, gridWidth = Mathf.Max(0.6f, 1.5f / scale);
+        for (float gx = 0; gx <= w; gx += gridStep) ink.Line(new SVec2(gx, 0), new SVec2(gx, h), gridWidth, grid);
+        for (float gy = 0; gy <= h; gy += gridStep) ink.Line(new SVec2(0, gy), new SVec2(w, gy), gridWidth, grid);
         // Woods in green, crops in straw, and form lines every 2 m of height, as on a staff map.
         var terrain = _battle.Map.Terrain;
         if (terrain.HasWoods || terrain.HasCrops || !terrain.Flat)
@@ -105,6 +124,20 @@ public partial class TableView : Node3D
             foreach (var t in terrain.Trees) if (terrain.KindAt(t.Position) != GroundKind.Woods) ink.Ring(t.Position, 1.2f, new Color(0.3f, 0.45f, 0.25f));
         }
         foreach (var c in _battle.Map.Craters) ink.Ring(c.Center, c.Radius, new Color(0.45f, 0.38f, 0.28f));
+        // Roads, railways, towns and main bases (big maps): what a commander finds his way by.
+        var def = _battle.MapDef;
+        float pixel = 1f / scale; // one pixel of paper, in metres
+        foreach (var town in def.Towns)
+            ink.Disc(new SVec2(town.Position[0], town.Position[1]), town.Radius, new Color(0.62f, 0.32f, 0.26f), 0.35f);
+        foreach (var road in def.Roads)
+            for (int i = 1; i < road.Points.Count; i++)
+                ink.Line(new SVec2(road.Points[i - 1][0], road.Points[i - 1][1]), new SVec2(road.Points[i][0], road.Points[i][1]),
+                    Mathf.Max(road.Kind == "road" ? 5f : 3f, (road.Kind == "road" ? 3f : 2f) * pixel), road.Kind == "road" ? new Color(0.45f, 0.3f, 0.18f) : new Color(0.6f, 0.47f, 0.3f));
+        foreach (var rail in def.Railways)
+            for (int i = 1; i < rail.Points.Count; i++)
+                ink.Line(new SVec2(rail.Points[i - 1][0], rail.Points[i - 1][1]), new SVec2(rail.Points[i][0], rail.Points[i][1]), Mathf.Max(3f, 3f * pixel), new Color(0.1f, 0.1f, 0.1f));
+        foreach (var b in def.Bases)
+            ink.Disc(new SVec2(b.Position[0], b.Position[1]), b.Radius, b.Side == "Red" ? new Color(0.7f, 0.2f, 0.15f) : new Color(0.2f, 0.3f, 0.7f), 0.45f);
         foreach (var wall in _battle.Map.Walls)
             ink.Line(wall.A, wall.B, wall.High || wall.Hedge ? 1.6f : 0.9f, wall.High ? new Color(0.18f, 0.15f, 0.12f) : wall.Hedge ? new Color(0.2f, 0.36f, 0.16f) : new Color(0.35f, 0.42f, 0.25f));
         return Image.CreateFromData(ink.W, ink.H, false, Image.Format.Rgba8, ink.Data);
@@ -146,6 +179,15 @@ public partial class TableView : Node3D
             }
         }
 
+        public void Disc(SVec2 centre, float radius, Color c, float amount)
+        {
+            int r = Mathf.Max(1, (int)(radius * Scale));
+            int cx = (int)(centre.X * Scale), cy = (int)(centre.Y * Scale);
+            for (int y = cy - r; y <= cy + r; y++)
+            for (int x = cx - r; x <= cx + r; x++)
+                if (x >= 0 && y >= 0 && x < W && y < H && (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) Tint(x, y, c, amount);
+        }
+
         public void Ring(SVec2 centre, float radius, Color c)
         {
             int steps = Mathf.Max(8, (int)(radius * Scale * 6));
@@ -167,6 +209,9 @@ public partial class TableView : Node3D
         _paperMat.AlbedoColor = new Color(1, 1, 1, Opacity);
         ((StandardMaterial3D)((MeshInstance3D)GetNode("Board")).MaterialOverride).AlbedoColor = new Color(0.22f, 0.14f, 0.08f, Opacity);
         bool counters = Opacity > 0.4f;
+        // On a big map the camera goes out kilometres: counters and names grow with it so they stay readable.
+        float grow = Mathf.Max(1f, cameraDistance / 600f);
+        foreach (var name in _names) { name.Scale = Vector3.One * grow * 1.5f; name.Modulate = new Color(0.3f, 0.12f, 0.08f, Opacity); }
 
         foreach (var g in _battle.Groups)
         {
@@ -189,6 +234,7 @@ public partial class TableView : Node3D
             ctr.Block.Visible = show;
             if (!show) continue;
             ctr.Block.Position = Draw.To3Flat(g.Centroid, Height + 0.7f);
+            ctr.Block.Scale = new Vector3(grow, 1f, grow);
             string name = g.IsCompanyHq ? $"{g.Company!.Name} HQ" : g.Name.Replace(" Squad", "");
             ctr.Label.Text = g.IsVehicles ? $"{name}\n▲" : g.IsTrucks ? $"{name}\n■" : $"{name}\n{g.CountEffective}/{g.Members.Count}";
         }

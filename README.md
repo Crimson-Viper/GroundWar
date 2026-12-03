@@ -69,6 +69,11 @@ Each of these has its own page in [docs/](docs/README.md).
      (a Blue squad marching down a lane past a wood where a Red squad lies in wait).
    - **Company defence drill**: the farmhouse attack, watched for how Red's company commander uses his reserve, backs up a pressed post
      and counterattacks a lost one. See [docs/systems/company-defence.md](docs/systems/company-defence.md).
+   - **Rail battalion battle** (the last scenario: press **Shift+Tab** once from the start): a full battalion a side (about 1,000 men,
+     16 tanks each) on an 8 km map with ten towns, each side's main base a rail hub, both battalions attacking, for four hours.
+     The game starts zoomed right out on the map table (roads, railways, towns, a counter for each of your squads); press **V** to
+     see Red's counters too, **7** or **8** to fast-forward the march, and zoom in on the fighting with the mouse wheel. It takes
+     a little while to load. See [docs/systems/rail-battalion.md](docs/systems/rail-battalion.md#watching-it-in-the-game).
 
 To get a new version: download the zip again (or in GitHub Desktop press **Fetch origin**, then **Pull**), then press F5 in Godot again.
 To try a pull request before it is merged: download its branch as a zip from
@@ -79,7 +84,7 @@ To try a pull request before it is merged: download its branch as a zip from
 | | |
 |---|---|
 | **Camera** | WASD or arrows pan · Q / E rotate · mouse wheel or + / − zoom · right-drag orbit · middle-drag pan · Shift faster |
-| **Battle** | Space pause · `.` step one tick · 1–8 speed (¼× to 8×; 7 and 8 fast-forward at 30× and 120× for the quiet hours of a long hold) · R restart · N new battle (different dice) · Tab next scenario |
+| **Battle** | Space pause · `.` step one tick · 1–8 speed (¼× to 8×; 7 and 8 fast-forward at 30× and 120× for the quiet hours of a long hold) · R restart · N new battle (different dice) · Tab next scenario · Shift+Tab previous scenario |
 | **Soldier** | Left-click a soldier to see what he's thinking · F follow him · Esc deselect |
 | **Orders** | With one of your soldiers selected (in a scenario with an HQ): press Advance, Attack, Suppress or Hold, then click the map; Halt and Fall back go at once. Esc cancels. A man in a company: the order goes to his company commander |
 | **Company** | Enter approve the brief-back · Backspace reject it |
