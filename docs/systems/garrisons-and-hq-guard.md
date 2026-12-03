@@ -133,6 +133,5 @@ cover it.
   reinforce it.
 - A garrison reports to battalion by runner unless a telephone line ends at the town, so on a big map battalion
   hears from it late. (He still sees it on his map, as he sees all his own men.)
-- He guards only his HQ. He doesn't yet send help to a company that reports "hard pressed, no reserve left".
 - The player's own companies don't leave garrisons on the player's orders; only a battalion commander's orders
   (the enemy's, or your second in command's) ask for one.

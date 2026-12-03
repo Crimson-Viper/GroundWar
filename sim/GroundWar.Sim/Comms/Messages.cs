@@ -10,7 +10,7 @@ public enum MessageStatus { InTransit, Delivered, Lost }
 
 /// <summary>What a message is about. Company commanders read reports by kind (a squad saying it is pinned, or has
 /// taken the objective), and battalion HQ answers a brief-back with Approve or Reject.</summary>
-public enum MessageKind { Order, Contact, Sitrep, Losses, Pinned, Broken, Taken, Failed, BriefBack, Refusal, Approve, Reject, Note, FireRequest, FellBack }
+public enum MessageKind { Order, Contact, Sitrep, Losses, Pinned, Broken, Taken, Failed, BriefBack, Refusal, Approve, Reject, Note, FireRequest, FellBack, HardPressed }
 
 /// <summary>What an order tells a squad to do. Halt and FallBack need no place; the rest do. FireMission is for a
 /// mortar section (fire on a place); Attach puts a battalion asset (an MG section) under a company.</summary>

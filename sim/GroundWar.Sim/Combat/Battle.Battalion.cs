@@ -79,6 +79,7 @@ public sealed partial class Battle
         n.Strength = m.Strength;
         n.Readiness = m.Readiness;
         n.Last = m.Kind;
+        if (m.Kind == MessageKind.HardPressed) n.HelpAt = Time;
         // "Taken", "failed" or "refused" about an order he has since replaced is old news: it crossed with the new
         // order on the way, and says nothing about the new one.
         if (m.About != null && bn.Tasks.TryGetValue(c, out var task) && task.Order != null && !ReferenceEquals(m.About, task.Order)

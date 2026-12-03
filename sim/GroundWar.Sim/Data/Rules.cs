@@ -650,6 +650,10 @@ public sealed class BattalionRules
     public float HqThreatRange { get; set; } = 350f;
     /// <summary>An attacker whose HQ guard has seen no enemy near the HQ for this long (s) is free again.</summary>
     public float HqGuardStandDown { get; set; } = 600f;
+    /// <summary>A company's "hard pressed, no reserve left" is acted on if it is no older than this (s).</summary>
+    public float HelpFresh { get; set; } = 240f;
+    /// <summary>He helps a hard-pressed company with guns on enemy known within this far (m) of it.</summary>
+    public float HelpFireRange { get; set; } = 300f;
     /// <summary>A company taken off a key point it holds is told to leave a squad there as a garrison.</summary>
     public bool GarrisonTowns { get; set; } = true;
     /// <summary>A company leaves a garrison only if it has at least this many steady rifle squads...</summary>

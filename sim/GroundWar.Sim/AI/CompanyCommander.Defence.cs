@@ -172,7 +172,7 @@ public sealed partial class CompanyCommander
                      || d.Posts.Count(kv => kv.Key.CountEffective > 0 && Pressure(c, kv.Key, kv.Value) > 0) * 2 >= d.Posts.Count;
         if (!going) return;
         d.LastHelp = Time;
-        _b.SendUp(c, $"hard pressed, no reserve left: {c.Effective}/{c.StartStrength} fit", MessageKind.Note, null, withContacts: true);
+        _b.SendUp(c, $"hard pressed, no reserve left: {c.Effective}/{c.StartStrength} fit", MessageKind.HardPressed, null, withContacts: true);
         _b.Note(c.HqGroup, $"{c.CommanderName}: hard pressed and no reserve left, telling battalion", LogKind.Key);
     }
 
