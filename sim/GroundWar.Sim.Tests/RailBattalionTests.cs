@@ -146,6 +146,24 @@ public class RailBattalionTests
         Assert.Contains(BattalionWatch.Stuck(b, st), s => s.StartsWith(g.Name + " ("));
     }
 
+    /// <summary>A baked map is shared by every battle on it, and battles run side by side (the runner's --battles,
+    /// the tests). Commanders' march reckoning on one must not disturb another's: it used to share working arrays
+    /// and could throw or give wrong costs.</summary>
+    [Fact]
+    public void CommandersRoutesCanBeReckonedInSeveralBattlesAtOnce()
+    {
+        var b = Battle.Load(TestData.Source, Scenario, 1);
+        var towns = b.KeyPoints.Select(p => p.Position).ToList();
+        var pairs = (from x in towns from y in towns where x != y select (x, y)).ToList();
+        var alone = pairs.Select(p => b.MarchCost(p.x, p.y)).ToList();
+        Parallel.For(0, 8, _ =>
+        {
+            for (int round = 0; round < 3; round++)
+                for (int i = 0; i < pairs.Count; i++)
+                    Assert.Equal(alone[i], b.MarchCost(pairs[i].x, pairs[i].y));
+        });
+    }
+
     /// <summary>On a big map a company can be half an hour on the road before its attack starts: an attack on a
     /// town 2 km away is given time for the march and to form up, and isn't called off as "got nowhere" while still on the way
     /// (docs/systems/battalion-commander.md). On the small valley map nothing changes.</summary>

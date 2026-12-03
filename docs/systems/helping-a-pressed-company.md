@@ -81,7 +81,9 @@ The small battalion battle (three companies a side), seeds 1 to 6, 3 December 20
 - Winners: Blue 3, Red 3. Before this change the same battle ran at 5 or 6 Blue wins in 12, so no shift that
   six battles can show.
 
-Not yet checked in the 1,000-a-side battle.
+In the 1,000-a-side battle (four hours, seeds 1 to 3, 3 December 2026, table in
+[The rail battalion battle](rail-battalion.md)): a battalion commander heard "hard pressed" in two of the three battles, twice in each. What he
+did about it each time was not pulled out of the logs.
 
 ## Not done yet
 - He never tells a hard-pressed company to **pull back**. A company that can't be helped holds until it breaks.

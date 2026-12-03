@@ -111,4 +111,6 @@ realism suite has not been re-run with this change.
   and Dunton "got nowhere". Not yet looked into.
 - When two companies attack a town and one reports it taken, the other can be marked "got nowhere" in the same
   look. It makes no difference to what happens (both are free for the next job) but the log line is wrong.
-- The full four-hour battles have not been run with these changes yet.
+- Four-hour battles, seeds 1 to 3, with this change (table in [The rail battalion battle](rail-battalion.md)): attacks that "got nowhere" 3, 4
+  and 5 a battle, and attacks reported failed 4, 2 and 3, against 19, 17 and 16 towns taken. These were not sorted
+  into real failures and marches that ran out of time.

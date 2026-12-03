@@ -293,9 +293,11 @@ public sealed class CommanderGraph
         // The first and last stretches are searched properly on the pocket graph, out to the middles of the areas
         // in the 3 x 3 regions round each end (and straight to the goal if it is that close). Without this every
         // route would detour through the middle of its start and goal areas.
-        _search ??= new PocketSearch(bake.Nodes.Length);
-        var startLinks = EndLinks(bake, startPocket, goalPocket);
-        var goalLinks = EndLinks(bake, goalPocket, startPocket);
+        // One search per thread: a baked map is shared by every battle on it, and battles run side by side (the
+        // runner's --battles, the tests), so the search's working arrays must not be shared between them.
+        var search = (_search ??= new ThreadLocal<PocketSearch>()).Value ??= new PocketSearch(bake.Nodes.Length);
+        var startLinks = EndLinks(search, bake, startPocket, goalPocket);
+        var goalLinks = EndLinks(search, bake, goalPocket, startPocket);
         float startOffset = Vector2.Distance(from, bake.Nodes[startPocket].Point) * startCost;
         float goalOffset = Vector2.Distance(bake.Nodes[goalPocket].Point, to) * goalCost;
 
@@ -344,10 +346,10 @@ public sealed class CommanderGraph
     }
 
     private const int GoalKey = -2;
-    private PocketSearch? _search;
+    private ThreadLocal<PocketSearch>? _search;
 
     /// <summary>Costs from one end pocket to the middles of the areas round it (and to the other end, as GoalKey).</summary>
-    private Dictionary<int, float> EndLinks(MapBake bake, int pocket, int otherEnd)
+    private Dictionary<int, float> EndLinks(PocketSearch search, MapBake bake, int pocket, int otherEnd)
     {
         int region = RegionOfSector(bake, bake.Nodes[pocket].Sector), rx = region % Width, ry = region / Width;
         var targets = new Dictionary<int, int>();
@@ -356,7 +358,7 @@ public sealed class CommanderGraph
             for (int a = 0; a < AreaCount; a++)
                 if (Nodes[a].Region == y * Width + x) targets[AreaPocket[a]] = a;
         targets[otherEnd] = GoalKey;
-        var found = _search!.Run(bake, pocket, targets, p =>
+        var found = search.Run(bake, pocket, targets, p =>
         {
             int pr = RegionOfSector(bake, bake.Nodes[p].Sector);
             return Math.Abs(pr % Width - rx) <= 1 && Math.Abs(pr / Width - ry) <= 1;

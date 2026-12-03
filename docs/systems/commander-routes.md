@@ -69,6 +69,12 @@ Code:
 - **Speed:** a commander route costs about a millisecond even on a 20 km map ([Huge maps](map-bake.md)), and one is
   asked for per squad per long move.
 
+**Battles side by side.** A baked map is shared by every battle on it, and battles run side by side (the runner's
+`--battles`, the tests). The search for the first and last stretch keeps its working arrays per thread
+(`CommanderGraph._search`). Until 3 December 2026 it shared one set, so two battles reckoning a route at the same
+moment could crash or get a wrong cost; `RailBattalionTests.CommandersRoutesCanBeReckonedInSeveralBattlesAtOnce`
+covers it.
+
 ## Not done yet
 - Squads march one by one along the same route, not as a company column with an order of march and spacing.
 - The march route isn't redone if the enemy turns up on it. The squad level still steers each leg round enemy it
