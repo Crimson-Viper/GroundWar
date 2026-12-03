@@ -288,8 +288,8 @@ What this does and doesn't show:
   left over the four hours. Most towns at 4:00 are held by about 10 men: a garrison.
 - **The HQ guard was never needed**: no enemy got near either hub in any of the six battles.
 - **Three seeds can't say who is favoured.** Red won three of three before the last four changes and one of three
-  after, on a mirrored map. Nothing in those changes favours a side, so this is most likely the spread between
-  battles; it needs more seeds before anything is read into it.
+  after, on a mirrored map. Part of that was a real lean towards Red, found afterwards: Blue's captains still waited
+  for the player to approve their plans after the battalion was handed over (see the next section; fixed).
 - **H-hour, the machine guns and "hard pressed" all happen** in a full battle (the counts above). Whether a
   company waited for its H-hour, and what a captain did with his section, was not in the watch output for these
   runs: those are the captains' own lines, and the watch only showed the battalion commanders'. It shows them now
@@ -312,7 +312,8 @@ ones down; squares are tanks):
 
 ### 3 Dec 2026: with the Core AI answers, garrisons and HQ guards
 Re-run on main after the Core AI answers (surrender and running to the rear, leaders steadying men, holding fire to
-save ammunition, digging in unordered: PRs #85 to #88) and garrisons with HQ guards (#90). Seeds 1 to 3, four hours:
+save ammunition, digging in unordered: PRs #85 to #88) and garrisons with HQ guards (#90), before #91 to #98 (run at
+the same time as the section above). Seeds 1 to 3, four hours:
 
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
