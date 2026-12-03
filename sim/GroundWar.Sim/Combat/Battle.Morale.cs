@@ -94,9 +94,7 @@ public sealed partial class Battle
     private bool FriendlyTankNear(Soldier s)
     {
         if (!_sideHasTanks[(int)s.Side] || s.CrewOf != null) return false;
-        foreach (var f in Hash.Near(s.Side, s.Position, Rules.Risk.FriendlyTankRadius))
-            if (f.IsTank && f.IsActive) return true;
-        return false;
+        return Hash.AnyTankNear(s.Side, s.Position, Rules.Risk.FriendlyTankRadius);
     }
     private readonly bool[] _sideHasTanks = new bool[2];
 

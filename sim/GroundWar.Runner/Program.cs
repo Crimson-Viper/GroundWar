@@ -33,6 +33,7 @@ float writeMapSize = 0f;
 string writeMapPath = "";
 float timeline = 0f;
 float watch = 0f;
+float perf = 0f, perfUntil = 0f;
 List<float>? snapshots = null;
 string snapshotPrefix = "units";
 for (int i = 0; i < args.Length; i++)
@@ -50,6 +51,8 @@ for (int i = 0; i < args.Length; i++)
         case "--snapshots": snapshots = args[++i].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToList(); snapshotPrefix = args[++i]; break;
         case "--watch": watch = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         case "--timeline": timeline = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+        case "--perf": perf = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+        case "--until": perfUntil = float.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         case "--profile": GroundWar.Sim.Core.Profile.Enabled = true; break;
         case "--bake": bakeAll = true; break;
         case "--bench-paths": benchPaths = i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[++i] : "2000,5000,10000,20000"; break;
@@ -79,6 +82,15 @@ if (bakeGenerated > 0f) { BakeTool.BakeGenerated(bakeGenerated, seed); return; }
 if (suite)
 {
     RealismSuite.Run(sourceCwd, battlesGiven ? battles : 30, seed);
+    return;
+}
+if (perf > 0f)
+{
+    var pb = Battle.Load(sourceCwd, scenario, seed, mapOverride);
+    pb.PlayerHandOver(true);
+    Console.WriteLine($"Scenario: {scenario}   seed {seed}   speed report every {perf:0} battle-seconds");
+    var pr = PerfTimeline.Run(pb, perf, perfUntil, Console.Out);
+    Console.WriteLine(pr == null ? "Stopped before the end." : $"Result: {pr.Winner?.ToString() ?? "draw"} at {pr.Time:0} s");
     return;
 }
 var realismTotals = new RealismTotals();
