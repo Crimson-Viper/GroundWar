@@ -129,7 +129,8 @@ grey, tanks as squares, trucks as diamonds, and the battle time in the corner.
 The battle is the last scenario in the game (`game/Main.cs`, `Scenarios`): start the game and press **Shift+Tab** once
 (Shift+Tab goes back through the list, so the last one is one press from the first), or start it with
 `godot --path . -- --scenario=16`. It loads in 10 to 30 seconds and runs at the game's normal speeds; 7 and 8
-fast-forward the first hour's march.
+fast-forward the first hour's march. In the game you are Blue's battalion commander, so Blue does nothing until you
+give orders; press **K** to hand Blue to your second in command (the runner does this at the start).
 
 The game was made for battle-sized maps (a few hundred metres), so a few things change on a map this big, all
 decided by the map's size, so small maps look exactly as before:

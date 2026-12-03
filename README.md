@@ -71,7 +71,8 @@ Each of these has its own page in [docs/](docs/README.md).
      and counterattacks a lost one. See [docs/systems/company-defence.md](docs/systems/company-defence.md).
    - **Rail battalion battle** (the last scenario: press **Shift+Tab** once from the start): a full battalion a side (about 1,000 men,
      16 tanks each) on an 8 km map with ten towns, each side's main base a rail hub, both battalions attacking, for four hours.
-     The game starts zoomed right out on the map table (roads, railways, towns, a counter for each of your squads); press **V** to
+     You are Blue's battalion commander, so Blue waits for your orders: press **K** to hand Blue to Maj. Ashford and watch the two
+     commanders fight it out. The game starts zoomed right out on the map table (roads, railways, towns, a counter for each of your squads); press **V** to
      see Red's counters too, **7** or **8** to fast-forward the march, and zoom in on the fighting with the mouse wheel. It takes
      a little while to load. See [docs/systems/rail-battalion.md](docs/systems/rail-battalion.md#watching-it-in-the-game).
 
