@@ -29,7 +29,7 @@ public static class BattalionWatch
 
     public readonly record struct SideSnapshot(int Fit, int Strength, int Tanks, int TanksAlive, int TanksStuck,
         int TanksOutOfFuel, int Trucks, int TrucksWrecked, int TruckTrips, int Squads, int SquadsSupplied,
-        bool HubLost, float FurthestX);
+        bool HubLost, float FurthestX, int Surrendered = 0, int Fled = 0);
 
     public readonly record struct Snapshot(SideSnapshot Blue, SideSnapshot Red, Dictionary<string, string> Towns,
         List<string> Stuck);
@@ -74,7 +74,8 @@ public static class BattalionWatch
                 tanks.Count(t => t.Status == SoldierStatus.Active && t.Immobilised),
                 tanks.Count(t => t.Status == SoldierStatus.Active && t.Fuel <= 0f),
                 trucks.Count, trucks.Count(t => t.State == TruckState.Wrecked), trucks.Sum(t => t.Trips),
-                squads.Count, squads.Count(g => g.Supplied), b.Hub(side)?.Lost ?? false, furthest);
+                squads.Count, squads.Count(g => g.Supplied), b.Hub(side)?.Lost ?? false, furthest,
+                men.Count(s => s.Status == SoldierStatus.Surrendered), men.Count(s => s.Status == SoldierStatus.Routed));
         }
         var towns = new Dictionary<string, string>();
         foreach (var t in b.Towns)
@@ -119,7 +120,8 @@ public static class BattalionWatch
         int min = (int)(b.Time / 60f);
         string Side(string name, SideSnapshot s) =>
             $"{name} {s.Fit}/{s.Strength} fit, tanks {s.TanksAlive}/{s.Tanks}{(s.TanksStuck > 0 ? $" ({s.TanksStuck} stuck)" : "")}{(s.TanksOutOfFuel > 0 ? $" ({s.TanksOutOfFuel} dry)" : "")}" +
-            $", trucks {s.Trucks - s.TrucksWrecked}/{s.Trucks} ({s.TruckTrips} trips), squads supplied {s.SquadsSupplied}/{s.Squads}{(s.HubLost ? ", HUB LOST" : "")}";
+            $", trucks {s.Trucks - s.TrucksWrecked}/{s.Trucks} ({s.TruckTrips} trips), squads supplied {s.SquadsSupplied}/{s.Squads}{(s.HubLost ? ", HUB LOST" : "")}" +
+            $"{(s.Surrendered > 0 ? $", {s.Surrendered} surrendered" : "")}{(s.Fled > 0 ? $", {s.Fled} fled the field" : "")}";
         sb.Append($"=== {min / 60}:{min % 60:00}  {Side("Blue", snap.Blue)} | {Side("Red", snap.Red)}\n");
         sb.Append($"    towns: {string.Join(", ", snap.Towns.Select(kv => $"{kv.Key} {kv.Value}"))}\n");
         sb.Append($"    front:{Front(b)}\n");

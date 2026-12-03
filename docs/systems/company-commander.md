@@ -94,7 +94,8 @@ the company panel (top middle) shows the plan, its phases, what he expects to lo
 (`comms.briefBackReplyDelay`); without a radio it goes by runner. Reject and he stands down to wait for a new order.
 If no answer reaches him in 150 s (a runner shot) he goes ahead.
 
-The enemy's commanders don't brief back to anyone: they start at once.
+The enemy's commanders don't brief back to anyone: they start at once. Neither do yours once you have handed the
+battalion to your second in command (K): nobody is waiting at the radio for the brief-back, so they get on with it.
 
 ## Running the plan
 Each phase, he sends every squad its order (see below for how). Moving to a start line, assembly area or support

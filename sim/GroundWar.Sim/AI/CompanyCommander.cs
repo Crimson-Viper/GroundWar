@@ -248,8 +248,11 @@ public sealed partial class CompanyCommander
             StartPlan(c, null);
             return;
         }
-        // The player's commanders brief back and wait; the enemy's just get on with it.
-        bool waits = _b.Hq(c.Side) != null && c.Side == _b.PlayerSide;
+        // The player's commanders brief back and wait; the enemy's just get on with it. Once the player has handed
+        // the battalion to his second in command, nobody is there to answer, so they get on with it too: before, they
+        // still waited (the message up, 10 s, the reply down) for every plan, which made the battalion a step slower
+        // than the enemy's in every fight (docs/systems/rail-battalion.md, 3 Dec 2026).
+        bool waits = _b.Hq(c.Side) != null && c.Side == _b.PlayerSide && !(_b.BattalionOf(c.Side)?.Active ?? false);
         if (waits)
         {
             c.State = CompanyState.BriefBack;
