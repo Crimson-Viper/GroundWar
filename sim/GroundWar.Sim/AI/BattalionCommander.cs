@@ -236,17 +236,20 @@ public sealed partial class BattalionCommander
             bn.WaitingSaid.Remove(p);
             int alreadyN = already.Count;
             int alongside = chosen.Count + alreadyN - 1;
+            // Going in together means at the same time: he sets H-hour by the company with furthest to march.
+            float hHour = R.HHour && chosen.Count >= 2 && alreadyN == 0
+                ? Time + R.HHourMargin + chosen.Max(x => _b.MarchCost(x.C.Centroid, p.Position)) * R.HHourSecondsPerMetre : 0f;
             foreach (var (c, _) in chosen)
             {
-                var order = new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside, Garrison = GarrisonFor(bn, c) };
+                var order = new Order { Kind = OrderKind.Attack, Objective = p.Position, Radius = AttackRadius(p), Alongside = alongside, Garrison = GarrisonFor(bn, c), NotBefore = hHour };
                 _b.SendOrder(c, order);
-                bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Order = order, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
+                bn.Tasks[c] = new BattalionTask { Kind = BattalionTaskKind.Attack, Point = p, Order = order, HHour = hHour, Issued = Time, MarchAllowance = MarchAllowance(c, p) };
             }
             attackedPoints.Add(p);
             bool fired = EnemyNear(bn, p.Position, p.Radius + R.KeyPointRange) > 0 && FireOn(bn, p.Position, $"{p.Name}, ahead of the attack");
             string who = string.Join(" and ", chosen.Select(x => x.C.Name + (x.Reserve ? " (his reserve)" : "")));
             string odds = enemy > 0f ? $" (odds {OwnStrength(bn, chosen.Select(x => x.C)):0} against {enemy:0})" : "";
-            Say(bn, $"Orders {who} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}{(chosen.Count + alreadyN > 1 ? " together" : "")}{odds}.{(fired ? " Artillery on it first." : "")}");
+            Say(bn, $"Orders {who} to attack {(p.IsHq ? "the enemy HQ" : p.Name)}{(chosen.Count + alreadyN > 1 ? " together" : "")}{(hHour > 0f ? $", H-hour {AfterActionReport.Clock(hHour)}" : "")}{odds}.{(fired ? " Artillery on it first." : "")}");
         }
     }
 
@@ -260,9 +263,11 @@ public sealed partial class BattalionCommander
     /// given the time limit plus twice the march allowance.</summary>
     private bool TimedOut(Company c, BattalionTask t, KeyPoint p)
     {
-        if (t.MarchAllowance <= 0f) return Time - t.Issued > R.AttackTimeLimit;
+        // With an H-hour the attack can't be late before it was due to start.
+        if (t.MarchAllowance <= 0f) return Time - MathF.Max(t.Issued, t.HHour) > R.AttackTimeLimit;
         if (t.ArrivedAt < 0f && Vector2.Distance(c.Centroid, p.Position) <= R.AttackArriveRange) t.ArrivedAt = Time;
-        return t.ArrivedAt >= 0f ? Time - t.ArrivedAt > R.AttackTimeLimit : Time - t.Issued > R.AttackTimeLimit + 2f * t.MarchAllowance;
+        return t.ArrivedAt >= 0f ? Time - MathF.Max(t.ArrivedAt, t.HHour) > R.AttackTimeLimit
+            : Time - MathF.Max(t.Issued, t.HHour) > R.AttackTimeLimit + 2f * t.MarchAllowance;
     }
 
     /// <summary>Extra time for a long march to the place: on a big map a company can be half an hour on the road

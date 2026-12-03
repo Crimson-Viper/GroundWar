@@ -334,6 +334,7 @@
     "keyPointRange": 40,         // enemy this close to a key point are "at" it
     "hqThreatRange": 350,        // enemy this close to his HQ: a company comes back to guard it (attackers too)
     "hqGuardStandDown": 600,     // an attacker's HQ guard is free again after this long with no enemy near the HQ
+    "hHour": true, "hHourSecondsPerMetre": 0.9, "hHourMargin": 300, // companies sent in together assault at H-hour: now + margin + s per metre of the longest march
     "helpFresh": 240, "helpFireRange": 300, // a company's "hard pressed" is answered if this fresh (s); guns on enemy this close to it (m)
     "garrisonTowns": true,       // a company taken off a key point it holds leaves one squad there as a garrison...
     "garrisonMinSquads": 5, "garrisonMinMen": 5, // ...if it has this many steady rifle squads of at least this many fit men
