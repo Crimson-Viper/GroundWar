@@ -168,6 +168,8 @@ public partial class Main : Node3D
             if (Time.GetTicksMsec() / 1000f < _slowmoUntil) speed = SlowMoSpeed;
             else _slowmoUntil = 0f;
         }
+        long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
+        int stepsThisFrame = 0;
         if (!_paused || _stepOnce)
         {
             _accumulator += _stepOnce ? Battle.Dt : (float)delta * speed;
@@ -183,17 +185,21 @@ public partial class Main : Node3D
                 _accumulator -= Battle.Dt;
                 steps++;
             }
-            if (steps == 40) _accumulator = 0; // can't keep up; slow down rather than spiral
+            if (steps == 40) { _accumulator = 0; _meter.Behind++; } // can't keep up; slow down rather than spiral
+            stepsThisFrame = steps;
         }
+        long simEnd = System.Diagnostics.Stopwatch.GetTimestamp();
         long drawStart = System.Diagnostics.Stopwatch.GetTimestamp();
         _battleView!.UpdateVisuals(_accumulator / Battle.Dt, (float)delta, speed, _paused);
         _drawMs += System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds;
         _drawFrames++;
+        long effectsStart = System.Diagnostics.Stopwatch.GetTimestamp();
         _commsView!.UpdateVisuals(Time.GetTicksMsec() / 1000f);
         _smokeView!.UpdateVisuals(_paused ? 0f : (float)delta * speed);
         _tableView!.UpdateVisuals(_camera.Distance);
         _soundView!.UpdateAudio((float)delta, _battleView.PlayerSide);
         UpdateActionCam((float)delta);
+        long hudStart = System.Diagnostics.Stopwatch.GetTimestamp();
         if (_battle.Result != null && !_reportShown) { _reportShown = true; _hud.ShowReport(AfterActionReport.Build(_battle).ToText()); }
         _hud.UpdateHud(_battle, _slowmoUntil > 0f ? SlowMoSpeed : speed, _paused, _battleView.Selected, OverlayNames(), _battleView.Fog, _battleView.PlayerSide);
         _hud.UpdateOrders(_battle, _battleView.Selected, _battleView.PlayerSide, _pendingOrder, _pendingFire);
@@ -202,8 +208,14 @@ public partial class Main : Node3D
         _keyPointView!.UpdateVisuals();
         _hud.UpdateCompany(_battle, _battleView.Selected, _battleView.PlayerSide);
         _hud.UpdateBattalion(_battle, _battleView.PlayerSide, _fog, _pendingArtillery);
+        long hudEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+        _meter.Add(delta, stepsThisFrame, frameStart, simEnd, drawStart, effectsStart, hudStart, hudEnd);
         RunAutomation((float)delta);
     }
+
+    // ---------------------------------------------------------------- frame meter (F3, docs/systems/performance.md)
+
+    private readonly FrameMeter _meter = new();
 
     private string OverlayNames()
     {
@@ -275,6 +287,7 @@ public partial class Main : Node3D
                 case Key.H: _hud.ToggleHelp(); break;
                 case Key.I: _hud.Details = !_hud.Details; break;
                 case Key.F1: _hud.Visible = !_hud.Visible; break; // clear view: nothing on screen but the battle
+                case Key.F3: _meter.Toggle(this); break; // frame meter: where each frame's time goes
                 case Key.F:
                     if (_battleView!.Selected != null)
                         _camera.FollowTarget = _camera.FollowTarget == null ? _battleView.SelectedAnchor : null;
@@ -428,6 +441,7 @@ public partial class Main : Node3D
                 if (_autoOverlays.Contains('f')) { _fog = false; _battleView!.Fog = false; _commsView!.Fog = false; _companyView!.Fog = false; _supportView!.Fog = false; _keyPointView!.Fog = false; _tableView!.Fog = false; }
                 if (_autoOverlays.Contains('j')) { _actionCam = true; _actionClock = 999f; }
                 if (_autoOverlays.Contains('r')) _autoReport = true;
+                if (_autoOverlays.Contains('m')) _meter.Toggle(this); // frame meter
             }
             // --camera=x,y,distance,yaw,pitch
             if (_autoCamera != null)

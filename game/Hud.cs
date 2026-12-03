@@ -39,7 +39,7 @@ public partial class Hud : CanvasLayer
         "BATTALION  Y / U artillery HE / smoke, then click the target · K hand the battle to your second in command (or take it back)\n" +
         "WATCH    J battle cam · Z map table · O after-action report · M mute · Shift+R replay with your orders · [ ] back / on 30 s\n" +
         "OVERLAYS G grid (cover / visibility / control) · C cover points · L aim and path lines · P squad plans · T thoughts · B morale bars · V fog of war on/off\n" +
-        "SCREEN   H this help · I details on/off · F1 clear view (hide everything) · Esc deselect";
+        "SCREEN   H this help · I details on/off · F1 clear view (hide everything) · F3 frame meter · Esc deselect";
 
     public override void _Ready()
     {

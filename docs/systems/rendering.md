@@ -57,6 +57,7 @@ The screen is for watching the battle, so the HUD starts small and opens up only
 | Bottom right | Stacked from the bottom: the order panel (only with one of your men selected), messages (only while some are on their way or have arrived in the last 20 s of battle), the battalion panel (who runs it, artillery left, buttons) | Messages: the last four even when quiet. Battalion: each key point and the enemy commander's intent (fog off) |
 | Bottom left | The last 4 log lines and a hint line ("H keys · I details · F1 clear view") | 8 log lines |
 
+**F3** shows the frame meter: where each frame's time goes ([Performance](performance.md#in-the-game-the-frame-meter-f3)).
 **H** shows the key list in a panel in the middle of the screen (hidden at the start). **F1** hides the whole HUD
 for a clear view of the battle; brief-backs still go ahead by themselves after 10 s.
 
