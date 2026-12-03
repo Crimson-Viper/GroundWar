@@ -642,6 +642,14 @@ public sealed class BattalionRules
     public float KeyPointRange { get; set; } = 40f;
     /// <summary>Enemy known this close to his HQ make a defender send his reserve to guard it.</summary>
     public float HqThreatRange { get; set; } = 350f;
+    /// <summary>An attacker whose HQ guard has seen no enemy near the HQ for this long (s) is free again.</summary>
+    public float HqGuardStandDown { get; set; } = 600f;
+    /// <summary>A company taken off a key point it holds is told to leave a squad there as a garrison.</summary>
+    public bool GarrisonTowns { get; set; } = true;
+    /// <summary>A company leaves a garrison only if it has at least this many steady rifle squads...</summary>
+    public int GarrisonMinSquads { get; set; } = 5;
+    /// <summary>...each with at least this many fit men (a squad smaller than this is no garrison).</summary>
+    public int GarrisonMinMen { get; set; } = 5;
     /// <summary>Seconds between his artillery missions, the fewest enemy known together worth one, and how close to
     /// his own men he won't fire.</summary>
     public float ArtilleryCooldown { get; set; } = 120f;

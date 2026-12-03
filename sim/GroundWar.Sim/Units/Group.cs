@@ -163,6 +163,8 @@ public sealed class Group
     public GroupOrder? GaveUpOrder { get; set; }
     /// <summary>The battalion HQ's own men: they stand and defend it whatever happens.</summary>
     public bool IsHqStaff { get; set; }
+    /// <summary>A squad its company left behind to hold a key point; it answers to battalion now.</summary>
+    public bool IsGarrison { get; set; }
     internal int CohesionCasualties { get; set; }
     internal float CohesionLeaderLost { get; set; } = -999f;
     internal float LastUnderFire { get; set; } = -999f;

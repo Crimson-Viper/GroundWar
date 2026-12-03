@@ -86,12 +86,18 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
 - when a company **refuses** ("a death trap"), he calls the artillery on the place at once. After 2 minutes
   (`battalion.refusalWait`), if the company hasn't changed its mind, a man of aggression 3 or more **insists** (sends the
   same order again, which the company commander obeys); a more careful man calls the attack off;
-- once every key point is his, he sends up to three companies at the enemy HQ.
+- once every key point is his, he sends up to three companies at the enemy HQ;
+- a company he takes off a key point it holds is told to **leave a squad there as a garrison**, and the place
+  stays his while that squad is there;
+- he **guards his own HQ** like a defender: enemy within 350 m of it bring his reserve back, or a company holding
+  somewhere quiet, or (with nobody free) the nearest company off its attack. Ten quiet minutes later it is free
+  again. See [Garrisons and the HQ guard](garrisons-and-hq-guard.md).
 
 **A defender** (posture `Defend`):
 - holds his key points;
 - if enemy come within 350 m of his HQ (`battalion.hqThreatRange`), he brings his reserve back to guard it. A
-  careful man (caution 4+) does this at the first sighting; others when three or more are seen;
+  careful man (caution 4+) does this at the first sighting; others when three or more are seen. With no reserve
+  and nobody holding somewhere quiet, he calls the nearest company back ([Garrisons and the HQ guard](garrisons-and-hq-guard.md));
 - when a key point falls, he **counterattacks** it with his reserve, if the enemy known there aren't too many (he goes by what he has seen there, from his strength map):
   no more than 70% of the reserve's strength, more for a bold man, less for a careful one. A very bold man
   (aggression 4+) will also counterattack with a company that is holding somewhere quiet;
@@ -133,7 +139,7 @@ battalion commander is doing.
 `shell_105`. The scenario sets each commander's personality (`battalions` → `traits`), posture and reserve.
 
 ## Tests
-`BattalionTests.cs`: the player's battalion waits for him until he hands it over; an attacker sends two companies
+`GarrisonTests.cs` covers garrisons and the HQ guard. `BattalionTests.cs`: the player's battalion waits for him until he hands it over; an attacker sends two companies
 together at the nearest key point, tells each that the other goes in with it, and keeps his reserve; a defender holds his key points; when a key point falls, the reserve
 counterattacks it; artillery takes time to arrive and lands around the target; enemy at an undefended HQ overrun it
 and win the battle; an HQ still defended is not overrun; older scenarios aren't won that way.
