@@ -89,9 +89,14 @@ public partial class MapView : Node3D
     {
         var map = _battle.Map;
         var t = map.Terrain;
-        const float cell = Terrain.CellSize, margin = 200f;
+        const float margin = 200f;
+        // On a big map the 4 m grid would be millions of points (an 8 km map: 4.4 million), too slow to build and
+        // draw, so the grid is coarsened to keep about 1,000 squares a side (8 km: 12 m squares). Seen from far enough
+        // out to take in a map that size, nobody can tell.
+        int step = Mathf.Max(1, Mathf.CeilToInt((Mathf.Max(t.Width, t.Height) + 2 * margin / Terrain.CellSize) / 1000f));
+        float cell = Terrain.CellSize * step;
         int x0 = -(int)(margin / cell), y0 = x0;
-        int nx = t.Width + 2 * (int)(margin / cell), ny = t.Height + 2 * (int)(margin / cell);
+        int nx = (t.Width + step - 1) / step + 2 * (int)(margin / cell), ny = (t.Height + step - 1) / step + 2 * (int)(margin / cell);
         var verts = new Vector3[(nx + 1) * (ny + 1)];
         var normals = new Vector3[verts.Length];
         var colors = new Color[verts.Length];

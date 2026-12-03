@@ -9,6 +9,9 @@ public sealed partial class Battle
 {
     private RoadNetwork? _roads;
 
+    /// <summary>The map as loaded from its file (roads, railways, towns, bases), for drawing. Don't change it.</summary>
+    public Data.MapDef MapDef => _mapDef;
+
     /// <summary>The map's roads as a graph for vehicles (made the first time a vehicle asks).</summary>
     public RoadNetwork Roads => _roads ??= new RoadNetwork(_mapDef, Rules.Terrain);
 

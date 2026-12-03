@@ -14,7 +14,7 @@ public partial class Main : Node3D
 {
     private static readonly string[] Scenarios = { "scenarios/squad_attack.json", "scenarios/firefight.json", "scenarios/meeting.json", "scenarios/town_attack.json", "scenarios/tank_support.json", "scenarios/orders_under_fire.json", "scenarios/farmhouse.json", "scenarios/farmhouse_support.json", "scenarios/battalion.json", "scenarios/tank_platoons.json", "scenarios/stress_1000.json",
         "scenarios/drill_mg.json", "scenarios/drill_flanked.json", "scenarios/drill_ambush.json",
-        "scenarios/drill_defence.json", "scenarios/long_hold.json" };
+        "scenarios/drill_defence.json", "scenarios/long_hold.json", "scenarios/rail_battalion.json" };
     // 7 and 8 are fast-forward, for the quiet hours of a long hold (docs/systems/long-hold.md). If the computer can't keep
     // up, the battle runs as fast as it can (at most 40 ticks a frame) rather than skipping time.
     private static readonly float[] Speeds = { 0.25f, 0.5f, 1f, 2f, 4f, 8f, 30f, 120f };
@@ -88,6 +88,7 @@ public partial class Main : Node3D
             GlowEnabled = true,
             GlowHdrThreshold = 1.2f,
         };
+        _env = env;
         AddChild(new WorldEnvironment { Environment = env });
         AddChild(new DirectionalLight3D
         {
@@ -152,8 +153,14 @@ public partial class Main : Node3D
         GD.Print($"Started '{_battle.Scenario.Name}' seed {_seed}: {_battle.Soldiers.Count} soldiers, {_battle.Map.CoverPoints.Count} cover points");
     }
 
+    private Godot.Environment? _env;
+    /// <summary>The haze that softens the distance on a battle-sized map. Zoomed out further than that (a big map seen
+    /// from kilometres up), it thins out with the camera's distance, or the whole map would be lost in it.</summary>
+    private const float HazeDensity = 0.0004f, HazeFullUpTo = 500f;
+
     public override void _Process(double delta)
     {
+        if (_env != null) _env.FogDensity = HazeDensity * Mathf.Min(1f, HazeFullUpTo / Mathf.Max(1f, _camera.Distance));
         float speed = Speeds[_speedIndex];
         // Battle cam slow motion: a moment of drama near the man we're watching plays at a quarter speed.
         if (_slowmoUntil > 0f)
@@ -244,7 +251,9 @@ public partial class Main : Node3D
                     if (!_actionCam) { _slowmoUntil = 0f; _camera.FollowTarget = null; }
                     break;
                 case Key.N: _seed++; StartBattle(frameCamera: false); break;
-                case Key.Tab: _scenario = (_scenario + 1) % Scenarios.Length; StartBattle(frameCamera: true); break;
+                case Key.Tab: // Shift+Tab goes back, so the last one (the rail battalion battle) is one press from the first
+                    _scenario = (_scenario + (key.ShiftPressed ? Scenarios.Length - 1 : 1)) % Scenarios.Length;
+                    StartBattle(frameCamera: true); break;
                 case Key.G: _mapView!.CycleGrid(); break;
                 case Key.C: _mapView!.ToggleCover(); break;
                 case Key.L: _battleView!.ShowLines = !_battleView.ShowLines; break;

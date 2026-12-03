@@ -13,7 +13,7 @@ show over hours, which no other scenario reaches:
 - men tiring over hours of work ([Tiredness](tiredness.md)).
 
 The four-hour run takes about one to three minutes in the runner (100 to 300 times real time; quiet hours run
-fastest). In the game it is the last scenario (Tab round to it), and keys 7 and 8 fast-forward at 30× and 120×.
+fastest). In the game it is the last scenario (Tab round to it; it is now the one before last, after it comes the rail battalion battle), and keys 7 and 8 fast-forward at 30× and 120×.
 
 ## Why
 Every scenario we had lasted an hour or less, and most under 25 minutes. Holes take an hour to dig deep, wire comes
