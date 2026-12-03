@@ -36,12 +36,13 @@ public sealed partial class CompanyCommander
     public void Think(Company c)
     {
         c.NextThink = Time + ThinkInterval(c.Traits) * _b.Rng.Range(0.9f, 1.1f);
-        if (c.CommanderDown) return;
+        if (c.CommanderDown && !TakeOver(c)) return;
         if (c.HqGroup.CountEffective == 0)
         {
             c.CommanderDown = true;
+            c.CommanderDownAt = Time;
             c.Status = "Commander down: squads carry on with their last orders";
-            _b.Note(c.HqGroup, $"{c.CommanderName} of {c.Name} is down: the squads carry on with their last orders", LogKind.Key);
+            _b.Note(c.HqGroup, $"{c.CommanderName}{(c.Successions > 0 ? "" : $" of {c.Name}")} is down: the squads carry on with their last orders", LogKind.Key);
             return;
         }
         // What he and his radio operator see themselves goes straight into his picture.
