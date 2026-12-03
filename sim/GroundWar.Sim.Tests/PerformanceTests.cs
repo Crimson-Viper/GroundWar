@@ -63,4 +63,28 @@ public class PerformanceTests
         }
         Assert.True(near > 0 && near < checks, $"{near} of {checks} checks found a tank: the test must see both answers");
     }
+
+    [Fact]
+    public void WideSearchesGiveTheSameMenInTheSameOrderAsTheRingWalk()
+    {
+        var battle = Battle.Load(TestData.Source, "scenarios/tank_support.json", 5);
+        var rng = new Random(7);
+        int compared = 0;
+        for (int tick = 0; tick < 600; tick++)
+        {
+            battle.Step();
+            if (tick % 50 != 0) continue;
+            foreach (var s in battle.Soldiers.Where(m => m.IsActive).Take(40))
+            foreach (float radius in new[] { 15f, 60f, 400f, 900f })
+            foreach (var side in new[] { Side.Blue, Side.Red })
+            {
+                var p = s.Position + new Vector2(rng.NextSingle() * 40f - 20f, rng.NextSingle() * 40f - 20f);
+                var fast = battle.Hash.Near(side, p, radius).ToList();
+                var slow = battle.Hash.NearByRings(SoldierHash.Rings(), side, p, radius).ToList();
+                Assert.Equal(slow, fast);
+                compared += slow.Count;
+            }
+        }
+        Assert.True(compared > 1000, $"only {compared} men compared");
+    }
 }

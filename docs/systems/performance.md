@@ -90,6 +90,34 @@ about 93% from 0:25 on. Fingerprints identical.
 
 **How to tune.** `FoundLimit` in `NavGrid.cs` (8,192). There is nothing else to tune; it can't change a battle.
 
+### 3. Looking 400 m: only the squares with men in them (Dec 2026)
+**What was slow.** Each look round (`Battle.Perceive`) asks the soldier hash for enemies within 400 m, nearest
+first. The hash walked every 20 m square in that radius in ring order, about 1,400 squares per look, nearly all of them
+empty. In the fight this was a quarter of the whole tick.
+
+**What it does now.** As the hash is rebuilt each tick it also lists, per side, the squares that hold men. When that
+list is shorter than the number of squares in the radius, `SoldierHash.Near` goes through the list instead: it keeps
+the squares inside the radius, puts them in the same ring order the walk would have used (each square's place in the
+ring order is worked out once, in `_ringIndex`), and gives the men in exactly the same order. Small searches (a friend
+within 15 m) still walk the rings, which is quicker for them. Same men, same order, so the same battle.
+
+**Where.** `sim/GroundWar.Sim/Units/SoldierHash.cs` (`Near`, `NearByOccupied`, `NearByRings`, `RingsWithin`).
+
+**Result.** Rail battle (seed 1, on `main` after PR #90's garrisons), `perceive` in the fight (1:50 to 2:10): 15-20 →
+5-8 ms per battle-second; the first 2:10 ran in 232 s instead of 266 s. Fingerprints identical to `main` up to 2:10;
+realism suite identical at 100 battles.
+
+## In the game: the frame meter (F3)
+F3 in the game shows, averaged over the last second: frames per second; milliseconds per frame spent running the battle
+(and how many 0.1 s steps each frame ran), updating the soldiers and tanks, the effects (smoke, comms, map table,
+sound, battle cam) and the HUD; the renderer's own CPU and GPU time and draw calls; and how many frames the battle
+couldn't keep up with the chosen speed (it is slowed down then rather than freezing). It only reads clocks.
+In screenshot mode `--overlays=m` turns it on. Code: `game/FrameMeter.cs`, timed in `Main._Process`.
+
+Reading it: if **battle** is most of the frame, the simulation is the limit (the speed-ups above help, and higher game
+speeds run more steps a frame); if **render GPU** is, it is the graphics card; **soldiers**, **effects** or **HUD**
+point at the Godot code in `game/`.
+
 ## Open: still to look at
 See the profile report linked from the performance thread; this list is updated as speed-ups land.
 - The contact phase (1:30 on): perception, the soldier brain's choice of what to do (`think.execute`) and cover search.
