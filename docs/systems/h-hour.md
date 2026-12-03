@@ -85,7 +85,10 @@ In a battle: `--scenario scenarios/rail_battalion.json --seed 1 --watch 900`, an
 and "waiting for H-hour" from the captains. (Set `GW_WATCH_WORDS="H-hour"` to see only those lines.)
 
 ## Results
-Checked on 3 December 2026 with one short run. The full four-hour battles are still to be run with this change.
+Checked on 3 December 2026 with one short run, and then in the four-hour battles (seeds 1 to 3, table in
+[The rail battalion battle](rail-battalion.md)): 19, 20 and 21 attack orders carried an H-hour, and the battles ran their full length with 15 to
+17 towns taken each. The watch output for those runs did not show the captains' "waiting for H-hour" lines (it
+does now), so how often a company waited, and for how long, is only known from the short run below.
 
 **Rail battalion battle, seed 1, first 45 minutes** (both battalions attack, every first attack is two companies):
 

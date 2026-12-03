@@ -107,7 +107,11 @@ order has gone out), or put it in a company from the start.
 In a battle: `--scenario scenarios/rail_battalion.json --seed 1 --watch 900` and look for "Gives" and "has joined".
 
 ## Results
-Checked on 3 December 2026 with one short run. The full four-hour battles are still to be run with this change.
+Checked on 3 December 2026 with one short run, and then in the four-hour battles (seeds 1 to 3, table in
+[The rail battalion battle](rail-battalion.md)): all four sections were given out in every battle. The watch output for those runs did not show
+the captains' "has joined" lines (it does now), so what they did with the sections later in the battle was not
+seen. Blue's supply truck was lost in all three of those battles and in none of the three before this change;
+whether the hub being emptier has anything to do with it has not been looked into.
 
 **Rail battalion battle, seed 1, first 20 minutes:**
 

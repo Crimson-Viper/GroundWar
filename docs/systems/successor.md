@@ -84,7 +84,9 @@ The small battalion battle, seeds 1 to 6, 3 December 2026:
 - Winners: Blue 2, Red 4. Before, the same six seeds gave Blue 3, Red 3. Six battles can't tell those apart;
   Red, the defender, is the side whose company HQs get overrun, so if anything it should help Red a little.
 
-Not yet checked in the 1,000-a-side battle.
+The 1,000-a-side battle has been run for four hours with this change (seeds 1 to 3, 3 December 2026, see
+[The rail battalion battle](rail-battalion.md)) and nothing broke, but the watch output for those runs did not show a squad leader taking
+over (it does now), so how often it happened there is not known.
 
 ## Not done yet
 - The successor is "the strongest squad's leader". There are no platoon leaders or a named second in command.

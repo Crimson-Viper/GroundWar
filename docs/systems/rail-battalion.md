@@ -242,7 +242,7 @@ What that shows against the list above:
 
 **3 Dec 2026:** a closer look at seed 1 found attacks on empty towns being reported as failed (three by 0:35),
 because company commanders gave a 2 km march five minutes before calling it stalled.
-Fixed in [Attacks after a long march](long-marches.md). The table above has not been re-run yet.
+Fixed in [Attacks after a long march](long-marches.md). Re-run below ("With the battalion command layer").
 
 Still open:
 - the squad standing on the embankment line (seed 3, A 1st Squad at 1429, 2522 for 45 minutes);
@@ -250,9 +250,59 @@ Still open:
   the next attack), so towns behind the front are often left empty and change hands to small raiding parties.
   **Fixed 3 Dec 2026:** a company sent on from a town leaves a squad to hold it, and an attacking commander now
   brings a company back when enemy are near his hub ([Garrisons and the HQ guard](garrisons-and-hq-guard.md)).
-  The four-hour results above are from before this change.
+  The four-hour results above are from before this change; the ones below are with it.
 
-Seed 1 at 1:30, 2:30 and 3:53 (Blue's base on the left, Red's on the right; dots are men, pale ones broken, grey
+### With the battalion command layer (3 Dec 2026)
+Seeds 1 to 3, four hours, run twice: once with only the first two changes (garrisons and the HQ guard; attacks
+after a long march), and once with all six (those two, plus
+[help for a hard-pressed company](helping-a-pressed-company.md), [successors](successor.md), [H-hour](h-hour.md)
+and [the commander giving out his machine guns](attaching-support.md)). Every battle ran the full four hours and
+ended on time; none crashed.
+
+| | Seed | Winner | Lost Blue | Lost Red | Broke Blue / Red | Tanks knocked out (of 24) |
+|---|---|---|---|---|---|---|
+| First two changes | 1 | Red | 303 | 296 | 155 / 165 | 14 |
+| | 2 | Red | 322 | 320 | 193 / 97 | 7 |
+| | 3 | Red | 229 | 284 | 129 / 135 | 7 |
+| All six | 1 | Blue | 234 | 267 | 124 / 165 | 8 |
+| | 2 | Red | 262 | 263 | 120 / 144 | 9 |
+| | 3 | Blue | 333 | 281 | 207 / 157 | 13 |
+
+What the battalion watch shows (seed 1 / 2 / 3):
+
+| Lines | First two changes | All six |
+|---|---|---|
+| "has taken" (a town taken) | 19 / 17 / 16 | 17 / 15 / 17 |
+| attacks that "got nowhere" | 3 / 4 / 5 | 4 / 2 / 2 |
+| attacks reported failed | 4 / 2 / 3 | 2 / 2 / 3 |
+| garrisons left ("leaves ... to hold") | 15 / 14 / 12 | 13 / 13 / 14 |
+| attack called off, "the odds have turned" | 4 / 4 / 2 | not counted |
+| HQ guard called back | 0 / 0 / 0 | 0 / 0 / 0 |
+| orders with an H-hour | | 19 / 20 / 21 |
+| machine-gun sections given out | | 4 / 4 / 4 |
+| battalion hears "hard pressed" | | 0 / 2 / 2 |
+
+What this does and doesn't show:
+- **Garrisons work.** In every battle the first four towns had a squad in them by 0:35, and 12 to 15 squads were
+  left over the four hours. Most towns at 4:00 are held by about 10 men: a garrison.
+- **The HQ guard was never needed**: no enemy got near either hub in any of the six battles.
+- **Three seeds can't say who is favoured.** Red won three of three before the last four changes and one of three
+  after, on a mirrored map. Nothing in those changes favours a side, so this is most likely the spread between
+  battles; it needs more seeds before anything is read into it.
+- **H-hour, the machine guns and "hard pressed" all happen** in a full battle (the counts above). Whether a
+  company waited for its H-hour, and what a captain did with his section, was not in the watch output for these
+  runs: those are the captains' own lines, and the watch only showed the battalion commanders'. It shows them now
+  ("H-hour", "has joined", "leader takes over").
+- **Late in the battle attacks are called off "10 against 20"**: after about 2:40 a worn company (strength about
+  10) is sent at a town he assumes is garrisoned (20), and he calls it off again. Two to four times a battle. Not
+  looked into yet.
+- **Blue's supply truck was lost in all three battles with all six changes** (Red's in none; neither side's in the
+  first batch). Not looked into yet. It may be chance, or the hub being emptier now that its machine-gun sections
+  go forward.
+- **Speed**: the second batch took 14 minutes a battle against 42 to 97 for the first, on the same machine. The
+  wide-search speed-up that merged between the two is the likely reason; it was not measured separately.
+
+Seed 1 at 1:30, 2:30 and 3:53 from the 30 November runs (Blue's base on the left, Red's on the right; dots are men, pale ones broken, grey
 ones down; squares are tanks):
 
 ![Seed 1 at 1:30](../screenshots/rail-battalion-seed1-1h30.png)

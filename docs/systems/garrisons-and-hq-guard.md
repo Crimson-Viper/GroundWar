@@ -107,8 +107,15 @@ In a battle: `--scenario scenarios/rail_battalion.json --seed 1 --watch 900` and
 "is to guard it" and "HQ quiet again" lines.
 
 ## Results
-Checked on 3 December 2026 with short runs only. The full four-hour rail battalion battles are still to be run
-with this change; this section gets those numbers when they are in.
+Checked on 3 December 2026.
+
+**Rail battalion battle, four hours, seeds 1 to 3** (with this change and
+[Attacks after a long march](long-marches.md); full table in [The rail battalion battle](rail-battalion.md)):
+- garrisons left per battle: 15, 14 and 12. In every seed Dunstead, Dunby, Belcourt and Marmere had a squad in
+  them by 0:35, and each town taken later got one as its company moved on;
+- at 4:00 most towns are held by about 10 men, which is a garrison;
+- **no enemy came near either hub**, so no HQ guard was called back in a battle. That part is still only covered
+  by the tests.
 
 **Rail battalion battle, seed 1, first 70 minutes** (both battalions attack):
 
@@ -125,8 +132,8 @@ the company's anti-tank team (five men, his "weakest squad"); now only a full ri
 Its companies are too small to leave garrisons. Red is the defender there and guarded his HQ as before, once in each
 battle.
 
-Not yet seen in a battle: an attacker's HQ guard (nobody got near either hub in the first 70 minutes). The tests
-cover it.
+Not yet seen in a battle: an attacker's HQ guard (nobody got near either hub, in the first 70 minutes or in
+the four-hour battles). The tests cover it.
 
 ## Not done yet
 - A garrison stays for the rest of the battle. It never rejoins its company, and battalion doesn't relieve or
