@@ -356,6 +356,7 @@ public sealed partial class CompanyCommander
         var ph = c.Phase;
         if (ph == null) { c.State = CompanyState.Holding; return; }
         c.PhaseStarted = Time;
+        c.PhaseMarchAllowance = MarchAllowance(ph);
         foreach (var t in ph.Tasks)
             if (t.Squad.CountEffective > 0) { GiveMarchRoute(c, t); _b.SendCompanyOrder(c, t.Squad, t.Order); }
         foreach (var f in c.Plan!.Fires)
@@ -415,8 +416,18 @@ public sealed partial class CompanyCommander
             Rethink(c, "the assault failed");
             return;
         }
+        // Most of the company is in place: he doesn't hold the attack for the last few squads on the road.
+        if (!done && ph.Kind == PhaseKind.MoveUp && live.Count >= 3 && live.Count(Arrived) * 3 >= live.Count * 2)
+        {
+            if (c.PhaseQuorumAt < c.PhaseStarted) c.PhaseQuorumAt = Time;
+            else if (Time - c.PhaseQuorumAt > R.StragglerWait)
+            {
+                _b.Note(c.HqGroup, $"{c.CommanderName}: {live.Count(Arrived)} of {live.Count} squads in place, going on without the rest", LogKind.Key);
+                done = true;
+            }
+        }
         if (done) { c.PhaseIndex++; StartPhase(c); return; }
-        if (elapsed > ph.TimeLimit)
+        if (elapsed > ph.TimeLimit + c.PhaseMarchAllowance)
         {
             // Moving up too slowly: go on with whoever has got there (half the squads at least, or anyone at all once
             // the plan has already been weighed up again once).
@@ -424,6 +435,18 @@ public sealed partial class CompanyCommander
             if (ph.Kind == PhaseKind.MoveUp && arrived > 0 && (arrived * 2 >= live.Count || c.Replans > 0)) { c.PhaseIndex++; StartPhase(c); }
             else Rethink(c, $"{ph.Name.ToLowerInvariant()} has stalled");
         }
+    }
+
+    /// <summary>Extra time for moving up when the march is long: a phase's own time limit is for forming up, and on
+    /// a big map the squads can be half an hour on the road before that. He reckons it for the squad with furthest
+    /// to go. Without it he called a march "stalled" after five minutes, made new plans and gave the attack up.</summary>
+    private float MarchAllowance(PlanPhase ph)
+    {
+        if (ph.Kind != PhaseKind.MoveUp) return 0f;
+        float furthest = 0f;
+        foreach (var t in ph.Tasks)
+            if (t.Squad.CountEffective > 0) furthest = MathF.Max(furthest, _b.MarchCost(t.Squad.Centroid, t.Order.Objective));
+        return MathF.Max(0f, furthest - R.MarchFree) * R.MarchSecondsPerMetre;
     }
 
     /// <summary>A long move: he works out the way on the map (roads, bridges, gaps in the hedgerows) and gives it with
@@ -598,7 +621,7 @@ public sealed partial class CompanyCommander
         {
             // A stalled phase still counts against him (so a plan that keeps stalling is called off in the end),
             // and the phase gets a fresh time limit rather than being judged stalled again on his next look.
-            if (why.EndsWith("has stalled")) c.PhaseStarted = Time;
+            if (why.EndsWith("has stalled")) { c.PhaseStarted = Time; c.PhaseMarchAllowance = c.Phase is { } stalled ? MarchAllowance(stalled) : 0f; }
             else c.Replans--;
             c.Plan.ExpectedLoss = options[0].ExpectedLoss;
             c.Plan.Success = options[0].Success;

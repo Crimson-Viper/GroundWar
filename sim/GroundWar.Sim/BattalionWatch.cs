@@ -136,7 +136,12 @@ public static class BattalionWatch
 
     /// <summary>Lines worth showing: the battalion commanders' (they start "Maj."), trains, trucks wrecked, the hub.</summary>
     public static bool IsKey(LogEntry e) =>
-        e.Kind != LogKind.Thought && (e.Text.StartsWith("Maj.", StringComparison.Ordinal) || Words.Any(w => e.Text.Contains(w, StringComparison.Ordinal)));
+        e.Kind != LogKind.Thought && (e.Text.StartsWith("Maj.", StringComparison.Ordinal) || Words.Any(w => e.Text.Contains(w, StringComparison.Ordinal)))
+        || Extra.Any(w => e.Text.Contains(w, StringComparison.Ordinal));
+
+    /// <summary>More words to follow, for looking into one company or squad: GW_WATCH_WORDS="E Company,Capt. Reed".</summary>
+    private static readonly string[] Extra = (Environment.GetEnvironmentVariable("GW_WATCH_WORDS") ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     /// <summary>Where every man, tank and truck is now, as JSON, for tools/render_map.py --units (top-down pictures of
     /// the battle without the game).</summary>

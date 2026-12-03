@@ -136,6 +136,10 @@ public sealed class Company
     public List<CompanyPlan> Options { get; } = new();
     public int PhaseIndex { get; set; }
     public float PhaseStarted { get; set; }
+    /// <summary>When two thirds of the squads were first in place in the current move-up phase (before PhaseStarted: not yet).</summary>
+    public float PhaseQuorumAt { get; set; } = -999f;
+    /// <summary>Extra seconds the current move-up phase has for a long march, on top of its time limit.</summary>
+    public float PhaseMarchAllowance { get; set; }
     public float PlanStarted { get; set; }
     public int StrengthAtPlan { get; set; }
     /// <summary>The enemy machine guns he knew of when he made (or last checked) the plan.</summary>

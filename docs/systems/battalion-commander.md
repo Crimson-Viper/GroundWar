@@ -110,6 +110,9 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
 Everything he decides goes in the log, in his name ("Maj. Kessler: The village has fallen. Orders 3rd Company to
 counterattack the village (6 enemy known there)."). With fog of war on you see only your own side's.
 
+A company's "taken", "failed" or "refused" only counts if it is about the order he last gave that company. A report
+that crossed with a newer order on the way is old news ([Attacks after a long march](long-marches.md)).
+
 ## HQs and how one is overrun
 A battalion HQ in a scenario can have `"staff"`: its own men, who hold at the HQ like a squad. An HQ is **overrun**
 when enemy men are within 30 m of it (`battalion.hqCaptureRadius`) and none of its own are, for 15 s
