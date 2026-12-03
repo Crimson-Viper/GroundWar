@@ -116,7 +116,8 @@ but the plan still holds".)
 
 **Going in with another company.** When battalion sends two companies at the same place (`Order.Alongside`), each
 commander counts on the defenders splitting their fire: the fire he expects from near the objective is divided by the
-number of companies going in. Otherwise he makes a new one and goes straight into it (telling
+number of companies going in. The order also carries an H-hour (`Order.NotBefore`): in place early, he waits at his
+start line until then ([H-hour](h-hour.md)). Otherwise he makes a new one and goes straight into it (telling
 battalion, no brief-back). After two new plans for one order, or if his initiative is low, he halts and asks for
 orders. If the new best plan is a death trap he refuses mid-attack: halts, or with poor composure pulls back.
 

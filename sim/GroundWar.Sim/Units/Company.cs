@@ -138,6 +138,8 @@ public sealed class Company
     public float PhaseStarted { get; set; }
     /// <summary>When two thirds of the squads were first in place in the current move-up phase (before PhaseStarted: not yet).</summary>
     public float PhaseQuorumAt { get; set; } = -999f;
+    /// <summary>He has said he is in place and waiting for H-hour (so he says it once).</summary>
+    public bool WaitingForHHour { get; set; }
     /// <summary>Extra seconds the current move-up phase has for a long march, on top of its time limit.</summary>
     public float PhaseMarchAllowance { get; set; }
     public float PlanStarted { get; set; }

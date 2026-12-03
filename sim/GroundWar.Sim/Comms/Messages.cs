@@ -36,6 +36,10 @@ public sealed class Order
     /// (the company commander picks which). Null = take everyone. See docs/systems/garrisons-and-hq-guard.md.</summary>
     public Vector2? Garrison { get; init; }
 
+    /// <summary>For Attack, from battalion to companies going in together: H-hour, the battle time (s) before which
+    /// the assault is not to start. 0 = as soon as ready. See docs/systems/h-hour.md.</summary>
+    public float NotBefore { get; init; }
+
     /// <summary>For Advance: just a place to get to (a start line, a support position), not an objective to take.</summary>
     public bool IsWaypoint { get; init; }
 

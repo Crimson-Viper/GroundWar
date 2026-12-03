@@ -357,6 +357,7 @@ public sealed partial class CompanyCommander
         var ph = c.Phase;
         if (ph == null) { c.State = CompanyState.Holding; return; }
         c.PhaseStarted = Time;
+        c.WaitingForHHour = false;
         c.PhaseMarchAllowance = MarchAllowance(ph);
         foreach (var t in ph.Tasks)
             if (t.Squad.CountEffective > 0) { GiveMarchRoute(c, t); _b.SendCompanyOrder(c, t.Squad, t.Order); }
@@ -425,6 +426,23 @@ public sealed partial class CompanyCommander
             {
                 _b.Note(c.HqGroup, $"{c.CommanderName}: {live.Count(Arrived)} of {live.Count} squads in place, going on without the rest", LogKind.Key);
                 done = true;
+            }
+        }
+        // In place early: battalion set an H-hour so the companies going in together assault together. He holds at
+        // his start line until then (less the covering fire, which has to be going when H-hour comes).
+        if (done && ph.Kind == PhaseKind.MoveUp && o.NotBefore > 0f && c.Plan!.Phases.Skip(c.PhaseIndex + 1).FirstOrDefault() is { } next
+            && next.Kind is PhaseKind.EstablishFire or PhaseKind.Assault)
+        {
+            float go = o.NotBefore - (next.Kind == PhaseKind.EstablishFire ? R.EstablishFireTime : 0f);
+            if (Time < go)
+            {
+                if (!c.WaitingForHHour)
+                {
+                    c.WaitingForHHour = true;
+                    _b.Note(c.HqGroup, $"{c.CommanderName}: in place, waiting for H-hour ({AfterActionReport.Clock(o.NotBefore)})", LogKind.Key);
+                }
+                c.Status = $"In place, waiting for H-hour ({AfterActionReport.Clock(o.NotBefore)})";
+                return;
             }
         }
         if (done) { c.PhaseIndex++; StartPhase(c); return; }

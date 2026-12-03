@@ -62,6 +62,8 @@ none of his companies hold it. Otherwise it stays as he last believed. When one 
   key point at a time. Only a bold man (aggression 4 or more) opens a second attack elsewhere, with whatever is left.
   Each company's order says how many others go in with it (`Order.Alongside`), and its commander counts on the
   defenders' fire being split between them when he weighs up his plan (see [Company commander](company-commander.md));
+- **gives them a time**: companies sent in together get the same H-hour, reckoned from the longest march, and none
+  assaults before it ([H-hour](h-hour.md));
 - **attacks only when the odds are good enough**: he weighs the enemy he believes are at the place against the
   companies he would send, and wants 2 to 1 (more for a careful man, less for a bold one, more again after each failed
   attack there). If two companies aren't enough he adds more; if he still can't reach the odds he waits and shells the
@@ -174,8 +176,8 @@ about three times a battle and calls off about one attack a battle when the odds
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
   soldiers, so they need a way to bring men on during the battle.
 - The battalion commander doesn't move his HQ, use his mortars himself, or attach the MG section (the scenario does).
-- He doesn't plan a whole battle (a main effort, a feint, timings); he takes one place at a time with two companies.
-  The two companies make their own plans and don't co-ordinate them (one may be moving up while the other assaults).
+- He doesn't plan a whole battle (a main effort, a feint); he takes one place at a time with two companies. They
+  share an H-hour ([H-hour](h-hour.md)) but make their own plans and don't co-ordinate them beyond that.
 - A company that reports "hard pressed, no reserve left" now gets the guns and, if one is free, a company
   ([Battalion answers a company that is hard pressed](helping-a-pressed-company.md)); he never orders it to pull back.
 - Your battalion panel counts your men on each key point; it doesn't yet let you order companies from it.

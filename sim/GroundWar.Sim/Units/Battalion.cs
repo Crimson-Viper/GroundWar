@@ -43,6 +43,8 @@ public sealed class BattalionTask
     /// <summary>For an attack with a long march (MarchAllowance > 0): when the company first came within
     /// battalion.attackArriveRange of the place, the moment its attack time limit starts counting (-1: not yet).</summary>
     public float ArrivedAt { get; set; } = -1f;
+    /// <summary>H-hour he set for this attack (0: none): its time limit doesn't start before then.</summary>
+    public float HHour { get; init; }
     /// <summary>The company has said it refused this order, and when.</summary>
     public float RefusedAt { get; set; } = -1f;
     public bool Insisted { get; set; }

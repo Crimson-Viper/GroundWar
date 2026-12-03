@@ -654,6 +654,11 @@ public sealed class BattalionRules
     public float HqThreatRange { get; set; } = 350f;
     /// <summary>An attacker whose HQ guard has seen no enemy near the HQ for this long (s) is free again.</summary>
     public float HqGuardStandDown { get; set; } = 600f;
+    /// <summary>Companies sent against a place together are given an H-hour: now + <see cref="HHourMargin"/> seconds
+    /// (orders, planning, forming up) + this many seconds per metre of the longest march among them.</summary>
+    public bool HHour { get; set; } = true;
+    public float HHourSecondsPerMetre { get; set; } = 0.9f;
+    public float HHourMargin { get; set; } = 300f;
     /// <summary>A company's "hard pressed, no reserve left" is acted on if it is no older than this (s).</summary>
     public float HelpFresh { get; set; } = 240f;
     /// <summary>He helps a hard-pressed company with guns on enemy known within this far (m) of it.</summary>
