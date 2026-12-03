@@ -532,6 +532,10 @@ public sealed class CompanyRules
     public float AssumedEnemyFire { get; set; } = 6f;
     /// <summary>How deadly a second of exposure to one point of enemy fire is (tunes expected losses).</summary>
     public float ExposureLethality { get; set; } = 0.00045f;
+    /// <summary>Seconds after a company commander goes down before the leader of his strongest steady squad takes
+    /// over (negative: nobody ever does). The new man is this much worse in competence and initiative.</summary>
+    public float SuccessorDelay { get; set; } = 120f;
+    public int SuccessorPenalty { get; set; } = 1;
     /// <summary>A move-up phase is given extra time for a long march: for the squad with furthest to go, this many
     /// seconds per metre (by the commander's reckoning of the march) beyond the first <see cref="MarchFree"/> metres.</summary>
     public float MarchSecondsPerMetre { get; set; } = 1f;

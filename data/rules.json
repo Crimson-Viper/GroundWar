@@ -267,6 +267,7 @@
     "deathTrapSuccess": 0.3,     // so does a chance of success below this
     "assumedEnemyFire": 6,       // fire he assumes on an objective he knows nothing about (+2 per point of caution)
     "exposureLethality": 0.00045, // how deadly a second under one point of enemy fire is
+    "successorDelay": 120, "successorPenalty": 1, // commander down: a squad leader takes over after this long, this much worse (competence, initiative)
     "marchSecondsPerMetre": 1, "marchFree": 300, // moving up: extra time for a long march, per metre beyond the first 300 m
     "stragglerWait": 90,         // moving up: with two thirds of his squads in place he waits this long for the rest
     "startLineDistance": 170, "supportDistance": 130, "flankWidth": 70,

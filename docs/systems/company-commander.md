@@ -130,7 +130,7 @@ he sees coming while holding. All of this is in [Battalion support](support-fire
 
 **His HQ** stays about 60 m behind the middle of his squads, at whichever of a few spots there is least in view of
 the enemy he knows about. If his HQ group is wiped out or breaks, he is **down**: the squads carry on with their last
-orders and report straight to battalion again.
+orders and report straight to battalion again, until a squad leader takes over ([Successor](successor.md)).
 
 ## Messages inside the company
 Squads in a company report to their **company commander**, not battalion. He gives his orders and hears their
@@ -183,5 +183,6 @@ A company holding ground keeps a squad back where it can, backs up a post that i
 that is lost. See [Company defence](company-defence.md) (`AI/CompanyCommander.Defence.cs`).
 
 ## Not done yet
-- When the commander is down, nobody takes over the company (the senior sergeant should).
+- When the commander is down, the leader of the strongest steady squad takes over two minutes later, a little
+  worse at the job and without the company radio ([Successor](successor.md)).
 - Mortars and MG sections arrived in milestone 7 part 1 ([Battalion support](support-fire.md)); artillery comes with the battalion battle.

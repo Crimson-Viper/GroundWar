@@ -121,11 +121,11 @@ public sealed class Company
 {
     public int Id { get; init; }
     public string Name { get; init; } = "";
-    public string CommanderName { get; init; } = "";
+    public string CommanderName { get; set; } = "";
     public Side Side { get; init; }
-    public Group HqGroup { get; init; } = null!;
+    public Group HqGroup { get; set; } = null!;
     public List<Group> Squads { get; } = new();
-    public TraitsDef Traits { get; init; } = new();
+    public TraitsDef Traits { get; set; } = new();
     /// <summary>What the commander knows of the enemy: what his squads have reported.</summary>
     public SideKnowledge Knowledge { get; init; } = null!;
 
@@ -156,6 +156,9 @@ public sealed class Company
     public Dictionary<Group, SquadReport> Reports { get; } = new();
     /// <summary>The commander (and his HQ) are out of the fight; the squads carry on with their last orders.</summary>
     public bool CommanderDown { get; set; }
+    /// <summary>When he went down, and how many times command of the company has passed on (docs/systems/successor.md).</summary>
+    public float CommanderDownAt { get; set; } = -999f;
+    public int Successions { get; set; }
     /// <summary>New plans made for the current order (after the first).</summary>
     public int Replans { get; set; }
     public float PlanMadeAt { get; set; }
