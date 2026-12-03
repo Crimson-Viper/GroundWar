@@ -53,6 +53,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Company defence](systems/company-defence.md) | The defender brain: the reserve, backing up a pressed post, counterattacking a lost one |
 | [Battalion support](systems/support-fire.md) | Mortar sections and fire missions, smoke screens that block sight, commanders calling for fire, MG sections you attach to a company |
 | [Attacks after a long march](systems/long-marches.md) | Company commanders allow time for the march, go on once two thirds of their squads are in place, and battalion ignores reports about orders it has replaced |
+| [Battalion answers a company that is hard pressed](systems/helping-a-pressed-company.md) | A company that calls "hard pressed, no reserve left" gets the artillery on the enemy in front of it and, if one is free, a company to hold with it |
 | [Garrisons and the HQ guard](systems/garrisons-and-hq-guard.md) | A company taken off a town leaves a squad to hold it; every battalion commander, attacking or defending, brings a company back when enemy are near his HQ |
 | [The battalion battle](systems/battalion-commander.md) | Battalion commanders (the enemy's, and your second in command), key points, artillery, HQs that can be overrun |
 | [Who wins](systems/battle-results.md) | How a battle ends and who is given the win |

@@ -33,7 +33,7 @@ public sealed partial class BattalionCommander
         CheckTasks(bn);
         CheckOdds(bn);
         UpdateHeld(bn);
-        if (bn.Posture == Posture.Attack) { GuardHq(bn); Attack(bn); }
+        if (bn.Posture == Posture.Attack) { if (!GuardHq(bn)) Reinforce(bn); Attack(bn); }
         else Defend(bn);
         Artillery(bn);
         SendPatrols(bn);
@@ -341,11 +341,51 @@ public sealed partial class BattalionCommander
         return false;
     }
 
+    // ---------------------------------------------------------------- helping a company in trouble
+
+    /// <summary>A company holding ground has said "hard pressed, no reserve left" (docs/systems/company-defence.md).
+    /// He turns the guns on the enemy in front of it, and sends a company to hold the place with it: his reserve if it
+    /// is free, else a company holding somewhere quiet. With nobody to send he says so, and the company is on its
+    /// own. One answer per call for help. True if he sent a company. See docs/systems/helping-a-pressed-company.md.</summary>
+    private bool Reinforce(Battalion bn)
+    {
+        foreach (var c in bn.Companies)
+        {
+            var news = bn.NewsOf(c);
+            if (news.HelpAt <= news.HelpAnswered || Time - news.HelpAt > R.HelpFresh) continue;
+            if (c.CommanderDown || !bn.Tasks.TryGetValue(c, out var t) || t.Kind != BattalionTaskKind.Hold) continue;
+            news.HelpAnswered = Time;
+            var at = t.Point?.Position ?? c.Centroid;
+            string where = t.Point is { } kp ? (kp.IsHq ? "HQ" : kp.Name) : "where it is";
+            // The guns first: the biggest enemy group he knows of in front of the company.
+            var target = bn.EnemyGroups.Where(g => g.Confirmed && Time - g.LastSeen <= R.ContactAge && Vector2.Distance(g.Centre, at) <= R.HelpFireRange)
+                .OrderByDescending(g => g.Strength).FirstOrDefault();
+            bool fired = target != null && FireOn(bn, target.Centre, $"enemy pressing {c.Name}", force: true);
+            // Somebody already on the way there, or there with it: no second company.
+            bool coming = bn.Tasks.Any(kv => kv.Key != c && kv.Value.Kind == BattalionTaskKind.Hold
+                && (t.Point != null ? kv.Value.Point == t.Point : Vector2.Distance(kv.Key.Centroid, at) < 200f));
+            var help = coming ? null : Pick(bn, t.Point ?? new KeyPoint { Position = at }, reserve: true, new[] { c })
+                ?? Pick(bn, t.Point ?? new KeyPoint { Position = at }, reserve: false, new[] { c });
+            if (help == null)
+            {
+                Say(bn, $"{c.Name} is hard pressed holding {where}. {(coming ? "Help is already there or on its way." : "Nobody to send.")}{(fired ? " Artillery on the enemy in front of it." : "")}");
+                continue;
+            }
+            var order = new Order { Kind = OrderKind.Hold, Objective = at, Radius = MathF.Min(t.Point?.Radius ?? 35f, 35f), Garrison = GarrisonFor(bn, help) };
+            _b.SendOrder(help, order);
+            bn.Tasks[help] = new BattalionTask { Kind = BattalionTaskKind.Hold, Point = t.Point, Order = order, Issued = Time };
+            Say(bn, $"{c.Name} is hard pressed holding {where}: sends {help.Name} to hold it with them.{(fired ? " Artillery on the enemy in front of it." : "")}");
+            return true;
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- defending
 
     private void Defend(Battalion bn)
     {
         if (GuardHq(bn)) return;
+        if (Reinforce(bn)) return;
         // A key point has fallen: retake it with the reserve if the enemy there aren't too many for it.
         if (bn.Tasks.Values.Any(t => t.Kind == BattalionTaskKind.Counterattack) && bn.Traits.Aggression < 4) return;
         foreach (var p in bn.Points.Where(k => !k.IsHq && bn.Held[k] == Battle.Enemy(bn.Side)).OrderBy(k => Vector2.Distance(k.Position, bn.OwnHq.Position)))

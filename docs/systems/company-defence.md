@@ -131,4 +131,5 @@ has a company with a squad to spare (the farmhouse company has two rifle squads 
 - He doesn't pull the whole company back to a second position; only the battalion commander moves companies.
 - The reserve is one squad. He doesn't make a new one (by thinning the line) once it has been used.
 - He doesn't use a quiet squad from another part of the line to help a pressed one.
-- Battalion hears "hard pressed, no reserve left" but doesn't act on it yet (it reacts to key points falling).
+- Battalion now answers "hard pressed, no reserve left" with the guns and, when it has one free, a company
+  ([Battalion answers a company that is hard pressed](helping-a-pressed-company.md)). It never orders a withdrawal.

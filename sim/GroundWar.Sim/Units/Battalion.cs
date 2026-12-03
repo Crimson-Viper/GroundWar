@@ -63,6 +63,9 @@ public sealed class CompanyNews
     public float RefusedAt { get; set; } = -999f;
     /// <summary>When it last sent a plan (a brief-back, or word that it's going ahead or changing plan).</summary>
     public float PlanAt { get; set; } = -999f;
+    /// <summary>When it last said it was hard pressed with no reserve left, and when he last did something about it.</summary>
+    public float HelpAt { get; set; } = -999f;
+    public float HelpAnswered { get; set; } = -999f;
     /// <summary>How ready for an attack it said it was (0 to 1): rested, steady, with ammunition. 1 until it reports.</summary>
     public float Readiness { get; set; } = 1f;
 }

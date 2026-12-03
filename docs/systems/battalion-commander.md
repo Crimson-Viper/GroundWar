@@ -176,5 +176,6 @@ about three times a battle and calls off about one attack a battle when the odds
 - The battalion commander doesn't move his HQ, use his mortars himself, or attach the MG section (the scenario does).
 - He doesn't plan a whole battle (a main effort, a feint, timings); he takes one place at a time with two companies.
   The two companies make their own plans and don't co-ordinate them (one may be moving up while the other assaults).
-- A company that reports "hard pressed, no reserve left" gets no help from him yet.
+- A company that reports "hard pressed, no reserve left" now gets the guns and, if one is free, a company
+  ([Battalion answers a company that is hard pressed](helping-a-pressed-company.md)); he never orders it to pull back.
 - Your battalion panel counts your men on each key point; it doesn't yet let you order companies from it.
