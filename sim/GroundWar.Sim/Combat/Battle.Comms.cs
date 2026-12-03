@@ -67,6 +67,9 @@ public sealed partial class Battle
         _scheduled.Sort((a, b) => a.time.CompareTo(b.time));
     }
 
+    /// <summary>The scenario (or a re-sent order) still has an order waiting to go out to this group.</summary>
+    internal bool HasScheduledOrder(Group g) => _scheduled.Any(s => s.group == g);
+
     // ---------------------------------------------------------------- sending
 
     /// <summary>HQ sends an order to one of its squads. It goes by the fastest way available and arrives later.

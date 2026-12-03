@@ -115,6 +115,9 @@ public sealed class Battalion
     /// <summary>The squad left behind to hold each key point when its company was sent elsewhere.
     /// See docs/systems/garrisons-and-hq-guard.md.</summary>
     public Dictionary<KeyPoint, Group> Garrisons { get; } = new();
+    /// <summary>Machine-gun sections and tank platoons he has sent to join a company, until they have joined it.
+    /// See docs/systems/attaching-support.md.</summary>
+    public Dictionary<Group, Company> SupportSent { get; } = new();
     /// <summary>When enemy were last known near his own HQ.</summary>
     public float LastHqThreat { get; set; } = -999f;
     /// <summary>The enemy groups he knows of (his strength map). See docs/systems/strength-map.md.</summary>

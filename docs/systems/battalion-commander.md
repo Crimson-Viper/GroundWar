@@ -175,7 +175,8 @@ about three times a battle and calls off about one attack a battle when the odds
 ## Not done yet
 - **Reinforcements** (companies arriving during the battle) are left for later: the game draws a fixed set of
   soldiers, so they need a way to bring men on during the battle.
-- The battalion commander doesn't move his HQ, use his mortars himself, or attach the MG section (the scenario does).
+- The battalion commander doesn't move his HQ or use his mortars himself. He does give out his machine-gun sections
+  and spare tanks ([Attaching support](attaching-support.md)), but never takes one back.
 - He doesn't plan a whole battle (a main effort, a feint); he takes one place at a time with two companies. They
   share an H-hour ([H-hour](h-hour.md)) but make their own plans and don't co-ordinate them beyond that.
 - A company that reports "hard pressed, no reserve left" now gets the guns and, if one is free, a company
