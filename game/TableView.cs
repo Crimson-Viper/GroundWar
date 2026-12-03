@@ -44,12 +44,13 @@ public partial class TableView : Node3D
             AlbedoTexture = ImageTexture.CreateFromImage(Paint()),
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            DisableFog = true, // the paper map is never hazy, however far out the camera is
         };
         // The table: a big dark wooden board under a sheet of map paper.
         var board = new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = new Vector3(w + 120f, 0.5f, h + 120f) }, Position = new Vector3(w / 2, Height - 0.4f, h / 2),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.14f, 0.08f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.14f, 0.08f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, DisableFog = true },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Board",
         };
         AddChild(board);
@@ -60,8 +61,8 @@ public partial class TableView : Node3D
         };
         AddChild(_paper);
 
-        _counterMat = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.45f, 0.75f) };
-        _enemyCounterMat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.3f, 0.25f) };
+        _counterMat = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.45f, 0.75f), DisableFog = true };
+        _enemyCounterMat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.3f, 0.25f), DisableFog = true };
         _markMat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.12f, 0.1f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         _marks = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh { Size = new Vector3(3.2f, 0.1f, 0.6f) }, InstanceCount = 512, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _marks, MaterialOverride = _markMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });

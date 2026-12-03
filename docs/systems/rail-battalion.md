@@ -125,6 +125,30 @@ python3 tools/render_map.py data/maps/rail_battalion.json /tmp/rb_7200.png --px 
 `render_map.py --units` draws them on the map: fit men as dots in their side's colour, broken men pale, men down
 grey, tanks as squares, trucks as diamonds, and the battle time in the corner.
 
+## Watching it in the game
+The battle is the last scenario in the game (`game/Main.cs`, `Scenarios`): start the game and press **Shift+Tab** once
+(Shift+Tab goes back through the list, so the last one is one press from the first), or start it with
+`godot --path . -- --scenario=16`. It loads in 10 to 30 seconds and runs at the game's normal speeds; 7 and 8
+fast-forward the first hour's march.
+
+The game was made for battle-sized maps (a few hundred metres), so a few things change on a map this big, all
+decided by the map's size, so small maps look exactly as before:
+
+- **The camera zooms out far enough to see the whole map** (`game/CameraRig.cs`: the furthest it goes is 0.9 times the
+  map's width, at least 520 m; the camera's far plane is 2.5 times that). It starts out that far, so the first view
+  is the [map table](spectacle.md) with the whole battlefield on it.
+- **The map table shows the roads, railways, towns and main bases**, with the town and base names, and on a map over
+  2 km wide a 1 km grid instead of a 50 m one (`game/TableView.cs`, `Paint`). The counters and names grow as the
+  camera goes out (`cameraDistance / 600`), so they stay readable from 7 km up. V shows the enemy's counters too
+  (fog of war off).
+- **The haze thins out as the camera goes up** (`game/Main.cs`, `HazeDensity`, `HazeFullUpTo`): full strength up to
+  500 m, then less in proportion, so from 7 km the map isn't lost in it (Jimmy, 3 Dec 2026: "very foggy"). The map
+  table ignores the haze altogether.
+- **The ground is drawn with coarser squares** (`game/MapView.cs`, `BuildTerrain`): about 1,000 a side at most, so 12 m
+  squares on 8 km instead of 4 m (4.4 million points would be too slow to build and draw).
+
+The game reads the map's roads, towns and bases through `Battle.MapDef` (read only).
+
 ## What to expect
 A healthy run of this battle shows:
 

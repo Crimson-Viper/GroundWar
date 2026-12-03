@@ -88,6 +88,7 @@ public partial class Main : Node3D
             GlowEnabled = true,
             GlowHdrThreshold = 1.2f,
         };
+        _env = env;
         AddChild(new WorldEnvironment { Environment = env });
         AddChild(new DirectionalLight3D
         {
@@ -152,8 +153,14 @@ public partial class Main : Node3D
         GD.Print($"Started '{_battle.Scenario.Name}' seed {_seed}: {_battle.Soldiers.Count} soldiers, {_battle.Map.CoverPoints.Count} cover points");
     }
 
+    private Godot.Environment? _env;
+    /// <summary>The haze that softens the distance on a battle-sized map. Zoomed out further than that (a big map seen
+    /// from kilometres up), it thins out with the camera's distance, or the whole map would be lost in it.</summary>
+    private const float HazeDensity = 0.0004f, HazeFullUpTo = 500f;
+
     public override void _Process(double delta)
     {
+        if (_env != null) _env.FogDensity = HazeDensity * Mathf.Min(1f, HazeFullUpTo / Mathf.Max(1f, _camera.Distance));
         float speed = Speeds[_speedIndex];
         // Battle cam slow motion: a moment of drama near the man we're watching plays at a quarter speed.
         if (_slowmoUntil > 0f)
