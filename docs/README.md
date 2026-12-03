@@ -56,6 +56,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Who wins](systems/battle-results.md) | How a battle ends and who is given the win |
 | [Spectacle](systems/spectacle.md) | Sounds, lingering smoke and burning wrecks, the map table, the battle cam and slow motion |
 | [Replays and reports](systems/replays-and-reports.md) | Replays from the seed and your orders, rewinding, the after-action report |
+| [Performance](systems/performance.md) | Measuring the simulation's speed (`--perf`, the state fingerprint) and every speed-up, each one checked to leave battles exactly the same |
 | [Drawing the battle](systems/rendering.md) | The Godot side: batched drawing, overlays, the HUD and log |
 | [Tanks](systems/tanks.md) | Armour, guns (HE and AP), anti-tank weapons, crews and bailing out, the tank commander AI, platoons, tanks in company plans |
 | [Crew nerve](systems/crew-nerve.md) | A tank crew's danger (only what can get through the armour) against their nerve; past it they reverse out of the threat's sight, front first, then carry on |

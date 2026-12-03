@@ -48,6 +48,18 @@ public sealed class NavGrid
 
     public int MaxExpansions { get; set; } = 40000;
 
+    // Answers to earlier searches (docs/systems/performance.md). The grid only changes while it is being built, so the
+    // same start and goal always give the same path: a stuck tank asking again every few seconds for a way the search
+    // can't find (40,000 squares searched each time) now gets the answer at once. Any change to the grid empties it.
+    private readonly Dictionary<(Vector2 Start, Vector2 Goal, int Max), Vector2[]?> _found = new();
+    private const int FoundLimit = 8192;
+
+    /// <summary>Searches asked for, searches answered from <see cref="_found"/>, and squares expanded by the rest
+    /// (read by the runner's --perf report).</summary>
+    public long Searches { get; private set; }
+    public long SearchesRemembered { get; private set; }
+    public long Expansions { get; private set; }
+
     public NavGrid(float worldWidth, float worldHeight, IEnumerable<Wall> walls, float agentRadius)
     {
         Width = Math.Max(1, (int)MathF.Ceiling(worldWidth / CellSize));
@@ -78,6 +90,7 @@ public sealed class NavGrid
 
     private void SetBlocked(int x, int y)
     {
+        if (_found.Count > 0) _found.Clear();
         ref var tile = ref _tiles[(y >> TileShift) * TilesX + (x >> TileShift)];
         tile ??= new ulong[TileSize];
         tile[y & TileMask] |= 1UL << (x & TileMask);
@@ -162,6 +175,21 @@ public sealed class NavGrid
     /// (or if the search gives up after <see cref="MaxExpansions"/> squares).</summary>
     public List<Vector2>? FindPath(Vector2 start, Vector2 goal)
     {
+        Searches++;
+        var key = (start, goal, MaxExpansions);
+        if (_found.TryGetValue(key, out var known))
+        {
+            SearchesRemembered++;
+            return known == null ? null : new List<Vector2>(known);
+        }
+        var path = Search(start, goal);
+        if (_found.Count >= FoundLimit) _found.Clear();
+        _found[key] = path?.ToArray();
+        return path;
+    }
+
+    private List<Vector2>? Search(Vector2 start, Vector2 goal)
+    {
         start = NearestWalkable(start);
         goal = NearestWalkable(goal);
         if (StraightLineClear(start, goal)) return new List<Vector2> { goal };
@@ -186,6 +214,7 @@ public sealed class NavGrid
             float g = page.G[Local(x, y)];
             if (f - Heuristic(x, y, gx, gy) > g + 0.001f) continue; // stale queue entry
             if (++expansions > MaxExpansions) break;
+            Expansions++;
             for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
             {

@@ -63,6 +63,7 @@ dotnet run -c Release --project sim/GroundWar.Runner -- --scenario scenarios/str
 | `--report` | Print the after-action report of the first battle |
 | `--map <path>` | Fight the scenario on a different map |
 | `--profile` | Print where the time goes each tick |
+| `--perf n [--until t]` | Play one battle and every n battle-seconds print its speed, where the tick time went, path searches and a state fingerprint (to prove a speed-up changed nothing); stop at battle-second t. See [Performance](../systems/performance.md) |
 | `--realism` | After the table, print the [realism report](../systems/realism-report.md) for the scenario: how the battles were fought, against the targets in `data/realism.json` |
 | `--bake` | Bake every map in `data/maps` (writes `NAME.bake` beside each; skips ones already up to date). See [Huge maps](../systems/map-bake.md) |
 | `--bake-generated <metres>` | Make a square test map that many metres across (e.g. 20000), time its bake, 200 random squad routes and 200 commander routes; `--seed` picks the map |
