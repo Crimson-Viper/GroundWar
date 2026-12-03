@@ -659,6 +659,9 @@ public sealed class BattalionRules
     public bool HHour { get; set; } = true;
     public float HHourSecondsPerMetre { get; set; } = 0.9f;
     public float HHourMargin { get; set; } = 300f;
+    /// <summary>He gives his machine-gun sections and unattached tank platoons to companies himself: an attacker
+    /// to his attacks, a defender to the companies holding key points.</summary>
+    public bool AttachSupport { get; set; } = true;
     /// <summary>A company's "hard pressed, no reserve left" is acted on if it is no older than this (s).</summary>
     public float HelpFresh { get; set; } = 240f;
     /// <summary>He helps a hard-pressed company with guns on enemy known within this far (m) of it.</summary>

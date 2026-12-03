@@ -56,6 +56,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Battalion answers a company that is hard pressed](systems/helping-a-pressed-company.md) | A company that calls "hard pressed, no reserve left" gets the artillery on the enemy in front of it and, if one is free, a company to hold with it |
 | [Successor](systems/successor.md) | When a company commander is down, a squad leader takes over after two minutes: a little worse, and without the company radio |
 | [H-hour](systems/h-hour.md) | Companies sent against a place together are given a time, and none assaults before it: the one that arrives first waits for the other |
+| [The battalion commander gives out his machine guns and tanks](systems/attaching-support.md) | An attacker gives a machine-gun section to each attack, a defender to the companies holding his key points; a captain sent one mid-plan gives it a job at once |
 | [Garrisons and the HQ guard](systems/garrisons-and-hq-guard.md) | A company taken off a town leaves a squad to hold it; every battalion commander, attacking or defending, brings a company back when enemy are near his HQ |
 | [The battalion battle](systems/battalion-commander.md) | Battalion commanders (the enemy's, and your second in command), key points, artillery, HQs that can be overrun |
 | [Who wins](systems/battle-results.md) | How a battle ends and who is given the win |

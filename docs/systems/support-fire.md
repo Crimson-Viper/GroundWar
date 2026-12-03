@@ -118,7 +118,8 @@ rounds have landed.
 
 Select a man of an MG section that isn't with a company: **Attach to a company**, then click any man of the company
 it is to join. When the order arrives, the section joins the company and moves to just behind the company HQ; the
-commander uses it from his next plan. Once attached, selecting its men orders the company (like any of its squads);
+commander gives it a part in the plan he has, or uses it from his next plan
+([The battalion commander gives out his machine guns and tanks](attaching-support.md)). Once attached, selecting its men orders the company (like any of its squads);
 **Back to battalion** takes it out again.
 
 The company panel lists the commander's fire requests and how far along each one is. The after-action report counts

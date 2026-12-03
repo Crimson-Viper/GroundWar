@@ -35,6 +35,7 @@ public sealed partial class BattalionCommander
         UpdateHeld(bn);
         if (bn.Posture == Posture.Attack) { if (!GuardHq(bn)) Reinforce(bn); Attack(bn); }
         else Defend(bn);
+        AttachSupport(bn);
         Artillery(bn);
         SendPatrols(bn);
         // Still pressing: an attack or counterattack under way, or (for an attacker) places still to take and a
