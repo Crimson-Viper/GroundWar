@@ -140,8 +140,20 @@ Check a statistical speed-up on the big battle, not just the suite.
 
 **How to tune.** `"comms"` in `data/rules.json`: `runnerPlanBeyond` (0 = the old way, exactly), `runnerReplanMoved`.
 
-**Result.** Rail battle seed 1, first 3 hours: 506 s → 378 s; squares searched for men in the heaviest 15 minutes:
-430 million → 24 million. (The two battles differ, so the times are not tick-for-tick comparable.)
+**Result** (speed-ups 4 to 6 together; full 4-hour rail battle on Jimmy's PC, an i5-12600K, 4 battles at once):
+
+| Seed | `main` | With speed-ups 4 to 6 |
+|---|---|---|
+| 1 | 470 s (31x), Blue wins | 242 s (60x), Blue wins |
+| 2 | 390 s (37x), Blue wins | 290 s (50x), Red wins |
+| 3 | 514 s (28x), Blue wins | 306 s (47x), Blue wins |
+| 4 | 708 s (20x), Blue wins | 353 s (41x), Red wins |
+
+1.75x faster over the four. `other` (messages and runners) fell from 10-22 to under 3 ms per battle-second. Share of
+squads in contact at 4:00: 43/69/66/75% against 71/67/66/82% on `main`. The battles are different battles (two seeds
+change winner on this mirrored map), which is what "statistically the same" allows; four seeds are too few to say
+anything about which side wins more often. Realism suite at 100 battles: 51 of 60 on both, only the farmhouse scenario
+moved (Blue wins 60 → 63).
 
 ### 5. A stuck tank doesn't ask again (Dec 2026, exact)
 A tank that found no way from where it stands to where it wants to go asked again every time it thought, some 500
