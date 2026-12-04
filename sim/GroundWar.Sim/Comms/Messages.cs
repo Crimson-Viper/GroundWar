@@ -117,6 +117,9 @@ public sealed class Message
     /// for, and where the goal was when it was planned (docs/systems/performance.md, speed-up 4).</summary>
     public List<Vector2>? RunnerRoute { get; set; }
     public int RunnerRouteIndex { get; set; }
+    /// <summary>For the stretch he last planned: after how many of its path points each place on the route is
+    /// behind him (so a place he has passed is never run back to).</summary>
+    public List<(int PathPoints, int RouteIndex)> RunnerRouteMarks { get; } = new();
     public Vector2 RunnerRouteGoal { get; set; }
 
     public string Describe() => Down

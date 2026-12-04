@@ -263,11 +263,18 @@ public sealed partial class Battle
             _runnerRouter ??= new Map.Bake.SquadRouter(Bake); // its own: the squads' queue may be part way through a search
             m.RunnerRoute = _runnerRouter.FindRoute(at, goal)?.Waypoints;
             m.RunnerRouteIndex = 0;
+            m.RunnerRouteMarks.Clear();
             m.RunnerRouteGoal = goal;
+            m.RunnerPath = null;
             if (m.RunnerRoute == null) return Map.Nav.FindPath(at, goal) ?? new List<Vector2> { goal }; // no way known: as before
         }
         var route = m.RunnerRoute;
-        // Places he has reached are behind him.
+        // Places he has passed on the stretch he last planned are behind him (a place inside a wall is only reached
+        // as near as a man can get, so distance alone isn't enough), and so is one he is right by.
+        if (m.RunnerPath != null)
+            foreach (var (points, index) in m.RunnerRouteMarks)
+                if (m.RunnerPathIndex >= points) m.RunnerRouteIndex = Math.Max(m.RunnerRouteIndex, Math.Min(index, route.Count - 1));
+        m.RunnerRouteMarks.Clear();
         while (m.RunnerRouteIndex < route.Count - 1 && Vector2.Distance(at, route[m.RunnerRouteIndex]) < 6f) m.RunnerRouteIndex++;
         var path = new List<Vector2>();
         float ahead = Cr.RunnerSpeed * 12f, length = 0f; // a little more than he runs before he next looks
@@ -277,6 +284,7 @@ public sealed partial class Battle
             var next = i == route.Count - 1 ? goal : route[i];
             var leg = Map.Nav.FindPath(at, next) ?? new List<Vector2> { next };
             foreach (var p in leg) { length += Vector2.Distance(at, p); at = p; path.Add(p); }
+            m.RunnerRouteMarks.Add((path.Count, i + 1));
         }
         if (path.Count == 0) path.Add(goal);
         return path;

@@ -134,4 +134,19 @@ public class PerformanceTests
         // A real destination still works afterwards.
         Assert.True(battle.SetTankMove(tank, tank.Position + new Vector2(15f, 0f)) || battle.Map.TankNav.Searches > before);
     }
+
+    [Fact]
+    public void NoRunnerIsLeftRunningRoundInCirclesInTheRailBattle()
+    {
+        // The first version of the planned runs had runners turning back to a place they had already passed, for ever:
+        // their orders never arrived and the battalions fought far less. Every runner sent in the first 5 minutes of
+        // the rail battalion battle (the furthest has under 1 km to go, 6 minutes at 3 m/s) must be in by minute 20.
+        var b = Battle.Load(TestData.Source, "scenarios/rail_battalion.json", 1);
+        b.PlayerHandOver(true);
+        while (b.Time < 1200f) b.Step();
+        var early = b.Messages.Where(m => m.Method == GroundWar.Sim.Comms.MessageMethod.Runner && m.SentTime < 300f).ToList();
+        Assert.True(early.Count > 3, $"only {early.Count} runners were sent early");
+        var stillOut = early.Where(m => m.Status == GroundWar.Sim.Comms.MessageStatus.InTransit).Select(m => m.Describe()).ToList();
+        Assert.True(stillOut.Count == 0, "still running after 15 minutes: " + string.Join("; ", stillOut));
+    }
 }

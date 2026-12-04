@@ -25,6 +25,7 @@ Plays one battle (no player, as with every runner option) and every 600 battle-s
 | contact/alert/quiet% | Share of squad-ticks at each [activity level](activity-lod.md) |
 | ms per battle-second by part | Where the time went: the parts of `Battle.Step` timed by `Core.Profile` (`squads`, `perceive`, `think`, `weapons`, `move`, `morale`, `other`; `think.*` are parts of `think`). Only parts over 0.5 ms are shown |
 | paths | Path searches on the 1 m grids for men and for tanks: how many were asked for, how many were answered from memory (see Speed-up 2), and how many thousand squares the rest searched |
+| runners out | Runners on their way, and how many have been out over 30 minutes (should be 0: a runner who never arrives means an order that never does) |
 | state | The **fingerprint**: a hash of every man's position, status, nerve and magazine, and of all the log text so far |
 
 At the end it prints the whole run's totals. `--until n` stops at battle-second n.
@@ -127,6 +128,13 @@ watched ground. Every 10 s, or sooner when he reaches the end of the stretch he 
 150 m he searches the whole way as before. He runs at the same speed and is shot at the same way; his route can differ
 (it now goes round woods and through gaps instead of straight), so messages arrive at slightly different times and
 battles differ in detail.
+
+**A lesson from the first version.** A runner only crossed places off his route when he looked again, so one who
+had just passed a place planned his next stretch back through it, and ran to and fro for ever. His order never arrived.
+Small battles hid it (the realism suite barely moved); four seeds of the rail battle showed it at once: much less
+fighting on every seed. Each planned stretch now marks which places it passes, and those are behind him however he
+replans. `--perf` prints runners out over 30 minutes, and `NoRunnerIsLeftRunningRoundInCirclesInTheRailBattle` tests it.
+Check a statistical speed-up on the big battle, not just the suite.
 
 **Where.** `RunnerPath` and `MoveRunner` in `sim/GroundWar.Sim/Combat/Battle.Comms.cs`; `RunnerRoute` on `Message`.
 
