@@ -51,6 +51,24 @@ public class CompanyTests
     }
 
     [Fact]
+    public void WithTheBattalionHandedOverNobodyWaitsForTheBriefBack()
+    {
+        // The player handed the battalion to his second in command: no one is there to answer a brief-back, so the
+        // captains go ahead at once, like the enemy's (before, they waited for every plan: rail battalion, 3 Dec 2026).
+        var b = Battle.Load(TestData.Source, "scenarios/battalion.json", 1);
+        b.PlayerHandOver(true);
+        var blue = b.Companies.Where(c => c.Side == Side.Blue).ToList();
+        bool everWaited = false;
+        RunUntil(b, () =>
+        {
+            everWaited |= blue.Any(c => c.State == CompanyState.BriefBack);
+            return blue.Any(c => c.State == CompanyState.Executing);
+        }, 600f);
+        Assert.False(everWaited);
+        Assert.DoesNotContain(b.Messages, m => !m.Down && m.Kind == MessageKind.BriefBack && m.Group.Side == Side.Blue);
+    }
+
+    [Fact]
     public void RejectingTheBriefBackStandsTheCompanyDown()
     {
         var b = Farm();

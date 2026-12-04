@@ -100,7 +100,8 @@ Every 900 battle-seconds it prints a block (`sim/GroundWar.Sim/BattalionWatch.cs
 
 - **fit**: fighting men not hit or broken, out of those on the battlefield (men still on the train aren't counted;
   tank crews inside their tanks aren't "fit" men, the tanks are counted separately). Tanks alive, how many are stuck
-  (immobilised) or dry (out of fuel). Trucks running and their trips. Squads supplied (a clear line to a depot in
+  (immobilised) or dry (out of fuel). Men who have surrendered and men who fled the field (left on a train or off
+  the map), when there are any. Trucks running and their trips. Squads supplied (a clear line to a depot in
   reach), and `HUB LOST` if the railhead has been taken.
 - **towns**: who has fighting men inside each town's radius right now (the truth, not what either side believes).
 - **front**: for each 1 km band from north to south, the furthest east of Blue's fighting men and the furthest west
@@ -287,8 +288,8 @@ What this does and doesn't show:
   left over the four hours. Most towns at 4:00 are held by about 10 men: a garrison.
 - **The HQ guard was never needed**: no enemy got near either hub in any of the six battles.
 - **Three seeds can't say who is favoured.** Red won three of three before the last four changes and one of three
-  after, on a mirrored map. Nothing in those changes favours a side, so this is most likely the spread between
-  battles; it needs more seeds before anything is read into it.
+  after, on a mirrored map. Part of that was a real lean towards Red, found afterwards: Blue's captains still waited
+  for the player to approve their plans after the battalion was handed over (see the next section; fixed).
 - **H-hour, the machine guns and "hard pressed" all happen** in a full battle (the counts above). Whether a
   company waited for its H-hour, and what a captain did with his section, was not in the watch output for these
   runs: those are the captains' own lines, and the watch only showed the battalion commanders'. It shows them now
@@ -308,6 +309,41 @@ ones down; squares are tanks):
 ![Seed 1 at 1:30](../screenshots/rail-battalion-seed1-1h30.png)
 ![Seed 1 at 2:30](../screenshots/rail-battalion-seed1-2h30.png)
 ![Seed 1 at 3:53](../screenshots/rail-battalion-seed1-3h53.png)
+
+### 3 Dec 2026: with the Core AI answers, garrisons and HQ guards
+Re-run on main after the Core AI answers (surrender and running to the rear, leaders steadying men, holding fire to
+save ammunition, digging in unordered: PRs #85 to #88) and garrisons with HQ guards (#90), before #91 to #98 (run at
+the same time as the section above). Seeds 1 to 3, four hours:
+
+| | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Before #90 (#84 to #88 only) | Blue holds the objective (289 / 483 lost) | draw | not finished |
+| Main with #90 | **Red overran Blue's HQ at 2:14** | **Red overran Blue's HQ at 2:47** | Red holds the objective |
+| With the brief-back fix below | draw (fit 286 / 299) | Blue holds the objective (291 / 229) | Blue holds the objective (439 / 280) |
+| Surrendered by the end, Blue / Red (with the fix) | 192 / 127 | 136 / 223 | 89 / 123 |
+| Groups reported STUCK | none in any run | | |
+
+- **Red won all three on a mirrored map.** In every run Blue lost more men than Red at first contact (seed 1:
+  Blue 841 fit to Red 968 at 1:30). The cause was not the map. Blue is the player's side. The runner (and K in the
+  game) hands Blue to Maj. Ashford, but Blue's captains still **briefed back their plans and waited** for the player
+  to approve: the message up, 10 seconds, the reply down, for every new plan. Red's captains start at once. So Blue
+  was a step behind in every fight. **Fixed:** once the battalion is handed over, the player's captains get on with it
+  like the enemy's (`CompanyCommander`, see [Company commander](company-commander.md#the-brief-back); test
+  `WithTheBattalionHandedOverNobodyWaitsForTheBriefBack`). With the fix: a draw and two Blue wins. Three seeds is too
+  few to call that a Blue bias; the earlier runs gave Red one win and two draws.
+- **Surrender happens but there is no mass surrender**: 90 to 220 men a side by four hours (10 to 20% of the
+  battalion), most of them late in the battle when squads are cut off and broken. A handful of men a side flee the
+  field.
+- **Battle length**: no battle ended early once the fix was in; both sides lose 55 to 75% of their fit men by four
+  hours, as before. Contact at about 1:15 to 1:30, as before. No stuck groups, no stalls, no endless fights.
+- **Speed**: about 4 times real time per battle with three at once on 4 cores (as before).
+- The realism suite is identical with the fix (51 of 60 at 100 battles): its battles have no battalion to hand over.
+
+Seed 1 with the fix at 1:30, 2:30 and 4:00:
+
+![Seed 1 at 1:30](../screenshots/rail-battalion-dec3-seed1-5400.png)
+![Seed 1 at 2:30](../screenshots/rail-battalion-dec3-seed1-9000.png)
+![Seed 1 at 4:00](../screenshots/rail-battalion-dec3-seed1-14400.png)
 
 ## How to tune
 - The battalion: `tools/make_rail_battalion.py` (companies, squads per company, tanks, the train, traits), then run
