@@ -113,6 +113,11 @@ public sealed class Message
     public List<Vector2>? RunnerPath { get; set; }
     public int RunnerPathIndex { get; set; }
     public float RunnerRepath { get; set; }
+    /// <summary>A long run: the places to pass through on the way (planned on the map bake), which of them he is making
+    /// for, and where the goal was when it was planned (docs/systems/performance.md, speed-up 4).</summary>
+    public List<Vector2>? RunnerRoute { get; set; }
+    public int RunnerRouteIndex { get; set; }
+    public Vector2 RunnerRouteGoal { get; set; }
 
     public string Describe() => Down
         ? $"{(Company != null ? Company.CommanderName : "HQ")} to {(Group.IsCompanyHq ? Group.Company!.Name : Group.Name)}: {Text}"

@@ -251,6 +251,8 @@
     "flareRange": 1500,
     "runnerSpeed": 3,            // metres a second
     "runnerDangerRange": 250,    // enemies who can see a runner this close may shoot him
+    "runnerPlanBeyond": 150,     // a runner with further to go plans on the coarse map and searches the 1 m grid only for the next stretch (0 = old way; performance.md)
+    "runnerReplanMoved": 100,    // ...and plans again once the squad he is looking for has moved this far
     "runnerHitPerSecond": 0.004, // per enemy that can see him (and isn't pinned), at point blank
     "runnerLostResend": 60,      // HQ sends a lost order again this long after the runner was shot
     "sitrepInterval": 30,        // squads in contact report this often
