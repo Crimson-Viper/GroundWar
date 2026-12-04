@@ -71,6 +71,11 @@ public static class PerfTimeline
             sb.Append($" | paths: men {nav[0] - lastNav[0]} ({nav[1] - lastNav[1]} remembered, {(nav[2] - lastNav[2]) / 1000}k squares)" +
                       $" tanks {nav[3] - lastNav[3]} ({nav[4] - lastNav[4]} remembered, {(nav[5] - lastNav[5]) / 1000}k squares)");
             lastNav = nav;
+            int runners = 0, lateRunners = 0;
+            foreach (var m in b.Messages)
+                if (m.Method == Comms.MessageMethod.Runner && m.Status == Comms.MessageStatus.InTransit)
+                { runners++; if (b.Time - m.SentTime > 1800f) lateRunners++; }
+            sb.Append($" | runners out {runners} ({lateRunners} over 30 min)");
             sb.Append($"  state {Fingerprint(b):x16}");
             output.WriteLine(sb.ToString());
             next += every;

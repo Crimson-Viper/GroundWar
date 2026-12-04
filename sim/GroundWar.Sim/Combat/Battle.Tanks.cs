@@ -65,11 +65,14 @@ public sealed partial class Battle
     {
         if (t.Immobilised || DriveFactor(t) <= 0f) return false;
         t.Reversing = reverse;
+        // No way was found from this very spot to that very place last time, and the map hasn't changed: there still
+        // isn't one. A stuck tank asks every time it thinks (docs/systems/performance.md, speed-up 5).
+        if (t.NoWayFrom == t.Position && t.NoWayTo == destination) return false;
         var goal = Map.TankNav.NearestWalkable(destination, 15f);
         // A long drive goes by road when that is quicker (roads-for-vehicles.md); otherwise straight there.
         var path = DrivingRoute(t.Position, goal) is { } via ? RoadTankPath(t.Position, goal, via) : null;
         path ??= Map.TankNav.FindPath(t.Position, goal) ?? LongTankPath(t.Position, goal);
-        if (path == null || path.Count == 0) return false;
+        if (path == null || path.Count == 0) { t.NoWayFrom = t.Position; t.NoWayTo = destination; return false; }
         t.Path = path;
         t.PathIndex = 0;
         t.MoveMode = MoveMode.Walk;

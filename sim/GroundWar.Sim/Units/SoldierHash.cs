@@ -79,21 +79,32 @@ public sealed class SoldierHash
         int cx = Math.Clamp((int)(p.X / CellSize), 0, _w - 1), cy = Math.Clamp((int)(p.Y / CellSize), 0, _h - 1);
         float r2 = radius * radius;
         var index = _ringIndex;
-        List<(int Ring, List<Soldier> Men)>? hits = null;
-        foreach (var (x, y, men) in occupied)
+        // The scratch list comes from a small pool and goes back when the caller stops (searches can be nested).
+        var hits = _scratch.Count > 0 ? _scratch.Pop() : new List<(int Ring, List<Soldier> Men)>(64);
+        try
         {
-            int dx = x - cx, dy = y - cy;
-            if (dx < -RingMax || dx > RingMax || dy < -RingMax || dy > RingMax) continue;
-            int ring = index[(dy + RingMax) * RingSide + dx + RingMax];
-            if (ring >= squares) continue;
-            (hits ??= new()).Add((ring, men));
+            foreach (var (x, y, men) in occupied)
+            {
+                int dx = x - cx, dy = y - cy;
+                if (dx < -RingMax || dx > RingMax || dy < -RingMax || dy > RingMax) continue;
+                int ring = index[(dy + RingMax) * RingSide + dx + RingMax];
+                if (ring >= squares) continue;
+                hits.Add((ring, men));
+            }
+            if (hits.Count > 1) hits.Sort(ByRing); // ring places are all different: same order as the ring walk
+            for (int i = 0; i < hits.Count; i++)
+                foreach (var s in hits[i].Men)
+                    if (Vector2.DistanceSquared(s.Position, p) <= r2) yield return s;
         }
-        if (hits == null) yield break;
-        hits.Sort((a, b) => a.Ring.CompareTo(b.Ring)); // ring places are all different: same order as the ring walk
-        foreach (var (_, men) in hits)
-            foreach (var s in men)
-                if (Vector2.DistanceSquared(s.Position, p) <= r2) yield return s;
+        finally
+        {
+            hits.Clear();
+            _scratch.Push(hits);
+        }
     }
+
+    private readonly Stack<List<(int Ring, List<Soldier> Men)>> _scratch = new();
+    private static readonly Comparison<(int Ring, List<Soldier> Men)> ByRing = (a, b) => a.Ring.CompareTo(b.Ring);
 
     /// <summary>How many squares at the start of the ring order the ring walk visits for this radius (it stops at
     /// the first whose nearest point is further than the radius).</summary>

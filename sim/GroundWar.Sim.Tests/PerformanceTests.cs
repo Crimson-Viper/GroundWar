@@ -87,4 +87,66 @@ public class PerformanceTests
         }
         Assert.True(compared > 1000, $"only {compared} men compared");
     }
+
+    [Fact]
+    public void ARunnerOnALongRunPlansOnTheCoarseMapAndStillArrives()
+    {
+        // The same order by runner, the old way (searching the whole way on the 1 m grid) and the new (planned on the
+        // map bake, searched a stretch at a time): both arrive, in about the same time.
+        float Deliver(float planBeyond, out bool planned)
+        {
+            var b = Battle.Load(TestData.Source, "scenarios/orders_under_fire.json", 1);
+            b.Rules.Comms.RunnerPlanBeyond = planBeyond;
+            b.Rules.Comms.RunnerHitPerSecond = 0f; // nobody shoots him: this is about finding the way
+            var g = b.Groups.Single(x => x.Name == "Blue 2nd Squad");
+            planned = false;
+            GroundWar.Sim.Comms.Message? m = null;
+            for (int i = 0; i < 6000; i++)
+            {
+                b.Step();
+                m ??= b.Messages.FirstOrDefault(x => x.Down && x.Group == g && x.Method == GroundWar.Sim.Comms.MessageMethod.Runner);
+                if (m == null) continue;
+                planned |= m.RunnerRoute != null;
+                if (m.Status == GroundWar.Sim.Comms.MessageStatus.Delivered) return m.DoneTime - m.SentTime;
+            }
+            Assert.Fail($"the runner never arrived (planBeyond {planBeyond})");
+            return 0f;
+        }
+        float old = Deliver(0f, out bool oldPlanned);
+        float now = Deliver(20f, out bool nowPlanned);
+        Assert.False(oldPlanned);
+        Assert.True(nowPlanned, "with a low limit the run should have been planned on the map bake");
+        Assert.InRange(now, old * 0.7f, old * 1.3f + 5f);
+    }
+
+    [Fact]
+    public void AStuckTankDoesNotSearchAgainForTheSameWay()
+    {
+        var battle = Battle.Load(TestData.Source, "scenarios/tank_support.json", 3);
+        var tank = battle.Soldiers.Single(s => s.IsTank);
+        var nowhere = new Vector2(-500f, -500f); // off the map: no way there
+        long before = battle.Map.TankNav.Searches;
+        bool first = battle.SetTankMove(tank, nowhere);
+        long afterFirst = battle.Map.TankNav.Searches;
+        bool second = battle.SetTankMove(tank, nowhere);
+        Assert.Equal(first, second);
+        if (!first) Assert.Equal(afterFirst, battle.Map.TankNav.Searches); // the second time nothing was searched
+        // A real destination still works afterwards.
+        Assert.True(battle.SetTankMove(tank, tank.Position + new Vector2(15f, 0f)) || battle.Map.TankNav.Searches > before);
+    }
+
+    [Fact]
+    public void NoRunnerIsLeftRunningRoundInCirclesInTheRailBattle()
+    {
+        // The first version of the planned runs had runners turning back to a place they had already passed, for ever:
+        // their orders never arrived and the battalions fought far less. Every runner sent in the first 5 minutes of
+        // the rail battalion battle (the furthest has under 1 km to go, 6 minutes at 3 m/s) must be in by minute 20.
+        var b = Battle.Load(TestData.Source, "scenarios/rail_battalion.json", 1);
+        b.PlayerHandOver(true);
+        while (b.Time < 1200f) b.Step();
+        var early = b.Messages.Where(m => m.Method == GroundWar.Sim.Comms.MessageMethod.Runner && m.SentTime < 300f).ToList();
+        Assert.True(early.Count > 3, $"only {early.Count} runners were sent early");
+        var stillOut = early.Where(m => m.Status == GroundWar.Sim.Comms.MessageStatus.InTransit).Select(m => m.Describe()).ToList();
+        Assert.True(stillOut.Count == 0, "still running after 15 minutes: " + string.Join("; ", stillOut));
+    }
 }

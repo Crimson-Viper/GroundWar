@@ -495,6 +495,12 @@ public sealed class CommsRules
     public float RunnerSpeed { get; set; } = 3f;
     /// <summary>Enemies who can see a runner within this range may shoot him.</summary>
     public float RunnerDangerRange { get; set; } = 250f;
+    /// <summary>A runner with further than this to go plans his way on the map bake (the squad leaders' 64 m route
+    /// graph) and finds his path on the 1 m grid only for the next stretch. 0 = always search the whole way on the
+    /// 1 m grid, as before. See docs/systems/performance.md.</summary>
+    public float RunnerPlanBeyond { get; set; } = 150f;
+    /// <summary>He plans the long way again once the squad he is looking for has moved this far.</summary>
+    public float RunnerReplanMoved { get; set; } = 100f;
     /// <summary>Chance a second that a runner is hit, per enemy that can see him, at point blank (less further out).</summary>
     public float RunnerHitPerSecond { get; set; } = 0.004f;
     /// <summary>When a runner carrying an order is shot, HQ sends the order again this many seconds later (when he hasn't come back).</summary>

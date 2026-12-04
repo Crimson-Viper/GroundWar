@@ -35,7 +35,7 @@ HQ picks the fastest way that works right now (`Battle.BestMethod`):
 | **Flare** | Only for Halt and Fall back, and only if the squad's sergeant can see HQ within 1.5 km | 6 s | |
 | **Telephone** | A working line ends near the squad's sergeant | 12 s ± 5 | A shell bursting within 3 m of the cable cuts it. If the line is cut before the message is through, it's resent another way |
 | **Radio** | HQ and the squad both have a set | 30 s ± 10 (coding, sending, decoding) | 15% of the time it has to be sent again: double the time |
-| **Runner** | Always | Distance ÷ 3 m/s; he chases the squad if it moves | Enemies who can see him may shoot him. The message is lost. If he carried an order, HQ sends it again a minute later |
+| **Runner** | Always | Distance ÷ 3 m/s; he chases the squad if it moves. On a long run (over 150 m) he plans his way on the coarse map like a squad leader and finds his path a stretch at a time ([Performance](performance.md)) | Enemies who can see him may shoot him. The message is lost. If he carried an order, HQ sends it again a minute later |
 
 A runner's danger: once a second, each enemy within 250 m who can see him and isn't pinned adds 0.4% (less further
 away), capped at 15% a second.

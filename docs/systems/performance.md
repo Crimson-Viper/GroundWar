@@ -25,6 +25,7 @@ Plays one battle (no player, as with every runner option) and every 600 battle-s
 | contact/alert/quiet% | Share of squad-ticks at each [activity level](activity-lod.md) |
 | ms per battle-second by part | Where the time went: the parts of `Battle.Step` timed by `Core.Profile` (`squads`, `perceive`, `think`, `weapons`, `move`, `morale`, `other`; `think.*` are parts of `think`). Only parts over 0.5 ms are shown |
 | paths | Path searches on the 1 m grids for men and for tanks: how many were asked for, how many were answered from memory (see Speed-up 2), and how many thousand squares the rest searched |
+| runners out | Runners on their way, and how many have been out over 30 minutes (should be 0: a runner who never arrives means an order that never does) |
 | state | The **fingerprint**: a hash of every man's position, status, nerve and magazine, and of all the log text so far |
 
 At the end it prints the whole run's totals. `--until n` stops at battle-second n.
@@ -107,6 +108,63 @@ within 15 m) still walk the rings, which is quicker for them. Same men, same ord
 5-8 ms per battle-second; the first 2:10 ran in 232 s instead of 266 s. Fingerprints identical to `main` up to 2:10;
 realism suite identical at 100 battles.
 
+## Two kinds of speed-up (Jimmy, 4 Dec 2026)
+Speed-ups 1 to 3, 5 and 6 are **exact**: the battle plays out tick for tick as before (same fingerprints). From 4 Dec
+2026 speed-ups may also be **statistically the same**: single battles differ in detail, but the realism suite at 100
+battles stays inside its noise against `main`, and the rail battalion battle's outcomes over several seeds look the
+same. Speed-up 4 is the first of that kind. Each such speed-up has a number in `data/rules.json` that turns it off, so
+the old behaviour can always be compared.
+
+### 4. Runners plan on the coarse map (Dec 2026, statistically the same)
+**What was slow.** A runner carrying a message searched the 1 m grid all the way to the squad he was looking for, and
+again every 10 s because the squad moves. On an 8 km map most of those searches gave up after 40,000 squares (he then
+ran in a straight line, through walls). In the heavy fighting of the rail battle (dozens of runners out) this was the
+biggest single cost: 14% of the whole tick, 430 million squares searched in 15 battle-minutes.
+
+**What it does now.** A runner with more than `comms.runnerPlanBeyond` (150 m) to go plans his way once on the map
+bake's 64 m route graph, the same one squad leaders use ([squad routes](squad-routes.md)), with no extra cost for
+watched ground. Every 10 s, or sooner when he reaches the end of the stretch he planned, he searches the 1 m grid only for the next stretch of that route (about
+36 m ahead). He plans the long way again when the squad has moved more than `comms.runnerReplanMoved` (100 m). Inside
+150 m he searches the whole way as before. He runs at the same speed and is shot at the same way; his route can differ
+(it now goes round woods and through gaps instead of straight), so messages arrive at slightly different times and
+battles differ in detail.
+
+**A lesson from the first version.** A runner only crossed places off his route when he looked again, so one who
+had just passed a place planned his next stretch back through it, and ran to and fro for ever. His order never arrived.
+Small battles hid it (the realism suite barely moved); four seeds of the rail battle showed it at once: much less
+fighting on every seed. Each planned stretch now marks which places it passes, and those are behind him however he
+replans. `--perf` prints runners out over 30 minutes, and `NoRunnerIsLeftRunningRoundInCirclesInTheRailBattle` tests it.
+Check a statistical speed-up on the big battle, not just the suite.
+
+**Where.** `RunnerPath` and `MoveRunner` in `sim/GroundWar.Sim/Combat/Battle.Comms.cs`; `RunnerRoute` on `Message`.
+
+**How to tune.** `"comms"` in `data/rules.json`: `runnerPlanBeyond` (0 = the old way, exactly), `runnerReplanMoved`.
+
+**Result** (speed-ups 4 to 6 together; full 4-hour rail battle on Jimmy's PC, an i5-12600K, 4 battles at once):
+
+| Seed | `main` | With speed-ups 4 to 6 |
+|---|---|---|
+| 1 | 470 s (31x), Blue wins | 242 s (60x), Blue wins |
+| 2 | 390 s (37x), Blue wins | 290 s (50x), Red wins |
+| 3 | 514 s (28x), Blue wins | 306 s (47x), Blue wins |
+| 4 | 708 s (20x), Blue wins | 353 s (41x), Red wins |
+
+1.75x faster over the four. `other` (messages and runners) fell from 10-22 to under 3 ms per battle-second. Share of
+squads in contact at 4:00: 43/69/66/75% against 71/67/66/82% on `main`. The battles are different battles (two seeds
+change winner on this mirrored map), which is what "statistically the same" allows; four seeds are too few to say
+anything about which side wins more often. Realism suite at 100 battles: 51 of 60 on both, only the farmhouse scenario
+moved (Blue wins 60 → 63).
+
+### 5. A stuck tank doesn't ask again (Dec 2026, exact)
+A tank that found no way from where it stands to where it wants to go asked again every time it thought, some 500
+times a battle-second across the stuck tanks, and each time worked out a road route and a bake route before the
+remembered path answers said no. `Battle.SetTankMove` now remembers the last question that had no answer
+(`Soldier.NoWayFrom`, `NoWayTo`) and says no at once to the same one. The map doesn't change, so the answer can't.
+
+### 6. The 400 m search borrows its list (Dec 2026, exact)
+Speed-up 3 made a new list for every wide search, which had become 12% of the tick in heavy fighting. The lists now come from a
+small pool in `SoldierHash` and go back when the caller is done.
+
 ## In the game: the frame meter (F3)
 F3 in the game shows, averaged over the last second: frames per second; milliseconds per frame spent running the battle
 (and how many 0.1 s steps each frame ran), updating the soldiers and tanks, the effects (smoke, comms, map table,
@@ -119,6 +177,7 @@ speeds run more steps a frame); if **render GPU** is, it is the graphics card; *
 point at the Godot code in `game/`.
 
 ## Open: still to look at
-See the profile report linked from the performance thread; this list is updated as speed-ups land.
-- The contact phase (1:30 on): perception, the soldier brain's choice of what to do (`think.execute`) and cover search.
-- The Godot side at 1,000 a side on the zoomed-out map table.
+- A runner's danger check (enemies within 250 m who can see him, once a second per runner) is now most of what
+  runners cost.
+- Men's own moves in the fight (`SetMove` on the 1 m grid) and the cover checks against walls.
+- The Godot side: the battle runs on the main thread; on its own thread the frame rate would stop waiting on it.

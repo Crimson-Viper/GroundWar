@@ -243,13 +243,61 @@ public sealed partial class Battle
         again.Contacts.AddRange(m.Contacts);
     }
 
+    private Map.Bake.SquadRouter? _runnerRouter;
+
+    /// <summary>The runner's path on the 1 m grid for the next stretch. A short run is searched all the way, as it
+    /// always was. A long one (over comms.runnerPlanBeyond) is planned on the map bake first, like a squad leader's
+    /// route, and only the legs he will cover before he next looks again (10 s) are searched on the 1 m grid: a search
+    /// of a few dozen metres instead of one that gives up after 40,000 squares (docs/systems/performance.md).</summary>
+    private List<Vector2> RunnerPath(Message m, Vector2 goal)
+    {
+        var at = m.RunnerPosition;
+        float beyond = Cr.RunnerPlanBeyond;
+        if (beyond <= 0f || Vector2.Distance(at, goal) < beyond)
+        {
+            m.RunnerRoute = null;
+            return Map.Nav.FindPath(at, goal) ?? new List<Vector2> { goal };
+        }
+        if (m.RunnerRoute == null || Vector2.Distance(m.RunnerRouteGoal, goal) > Cr.RunnerReplanMoved)
+        {
+            _runnerRouter ??= new Map.Bake.SquadRouter(Bake); // its own: the squads' queue may be part way through a search
+            m.RunnerRoute = _runnerRouter.FindRoute(at, goal)?.Waypoints;
+            m.RunnerRouteIndex = 0;
+            m.RunnerRouteMarks.Clear();
+            m.RunnerRouteGoal = goal;
+            m.RunnerPath = null;
+            if (m.RunnerRoute == null) return Map.Nav.FindPath(at, goal) ?? new List<Vector2> { goal }; // no way known: as before
+        }
+        var route = m.RunnerRoute;
+        // Places he has passed on the stretch he last planned are behind him (a place inside a wall is only reached
+        // as near as a man can get, so distance alone isn't enough), and so is one he is right by.
+        if (m.RunnerPath != null)
+            foreach (var (points, index) in m.RunnerRouteMarks)
+                if (m.RunnerPathIndex >= points) m.RunnerRouteIndex = Math.Max(m.RunnerRouteIndex, Math.Min(index, route.Count - 1));
+        m.RunnerRouteMarks.Clear();
+        while (m.RunnerRouteIndex < route.Count - 1 && Vector2.Distance(at, route[m.RunnerRouteIndex]) < 6f) m.RunnerRouteIndex++;
+        var path = new List<Vector2>();
+        float ahead = Cr.RunnerSpeed * 12f, length = 0f; // a little more than he runs before he next looks
+        for (int i = m.RunnerRouteIndex; i < route.Count && length < ahead; i++)
+        {
+            // The last place is the squad itself, wherever it is now.
+            var next = i == route.Count - 1 ? goal : route[i];
+            var leg = Map.Nav.FindPath(at, next) ?? new List<Vector2> { next };
+            foreach (var p in leg) { length += Vector2.Distance(at, p); at = p; path.Add(p); }
+            m.RunnerRouteMarks.Add((path.Count, i + 1));
+        }
+        if (path.Count == 0) path.Add(goal);
+        return path;
+    }
+
     private void MoveRunner(Message m)
     {
         var goal = m.Down ? SquadPost(m.Group) : UpperEnd(m);
         // Re-plan the route now and then: the squad he's looking for keeps moving.
-        if (m.RunnerPath == null || Time >= m.RunnerRepath)
+        // ...and at once (but not more than once a second) when he has reached the end of the stretch he planned.
+        if (m.RunnerPath == null || Time >= m.RunnerRepath || (m.RunnerRoute != null && m.RunnerPathIndex >= m.RunnerPath.Count && Time >= m.RunnerRepath - 9f))
         {
-            m.RunnerPath = Map.Nav.FindPath(m.RunnerPosition, goal) ?? new List<Vector2> { goal };
+            m.RunnerPath = RunnerPath(m, goal);
             m.RunnerPathIndex = 0;
             m.RunnerRepath = Time + 10f;
         }

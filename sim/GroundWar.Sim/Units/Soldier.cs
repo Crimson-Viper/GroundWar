@@ -50,6 +50,10 @@ public sealed class Soldier
     // Vehicle. A tank is one "soldier" standing for the whole crew: Weapon is its machine gun,
     // MainGun its cannon. Facing is the hull; the turret turns on its own.
     public VehicleDef? Vehicle { get; init; }
+    /// <summary>A vehicle: where it stood and where it wanted to go the last time no way could be found
+    /// (Battle.SetTankMove doesn't search again for the same question).</summary>
+    public System.Numerics.Vector2 NoWayFrom { get; set; } = new(float.NaN, float.NaN);
+    public System.Numerics.Vector2 NoWayTo { get; set; } = new(float.NaN, float.NaN);
     public bool IsTank => Vehicle is { Soft: false };
     /// <summary>A soft vehicle (a supply truck, docs/systems/trucks.md). Not a tank: it has no armour and no gun.</summary>
     public bool IsTruck => Vehicle is { Soft: true };
