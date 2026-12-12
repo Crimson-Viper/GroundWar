@@ -12,6 +12,9 @@ The design (what the game should become) lives in the design docs. These pages d
 |---|---|
 | [Core AI spec](design/core-ai-spec.md) | The soldier's brain as the game should work (redefined November 2026): self-preservation, risk tolerance, orders as objectives, squad leaders, how frontlines form, open questions, and a gap list against the prototype |
 | [Soldier brain design](design/soldier-brain.md) | The from-scratch rewrite of the soldier and squad AI (12 December 2026, not built yet): look/decide/act clocks, reflexes, parts, each man's fading memory, stress/support/resolve morale, surrounded and cut off, ammo states, wounded and prisoners, squad plans that stick |
+| [Commanders and messages design](design/commanders-and-messages.md) | Rewrite of everything above the squad (12 December 2026, not built yet): commanders as men, orders as intent, reports as belief, runners and radios, fire support, the player's place |
+| [Vehicles design](design/vehicles.md) | Rewrite of tank and truck AI (12 December 2026, not built yet): the crew is the brain, tanks with infantry, fuel and ammo, trucks with drivers |
+| [Logistics and works design](design/logistics-and-works.md) | Rewrite of supply, casualties, cut-off units, digging and field works (12 December 2026, not built yet): quartermasters and carrying parties as men, works that decay |
 | [Presentation](design/presentation.md) | Making battles readable without touching the sim: fight tracker, voice calls from soldier state, alerts merged by place, zoom ladder (agreed 2 December 2026) |
 
 ## Systems

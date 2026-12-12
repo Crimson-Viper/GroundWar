@@ -43,7 +43,10 @@
 
 > Updated 12 December 2026: Jimmy asked to zoom back in and rebuild the soldier level from scratch on the ideas in the
 > Defilade reference: "a total rewrite of the current AI we have, not a modification." The detailed design is
-> [Soldier brain design](soldier-brain.md); a short section below says what it adds.
+> [Soldier brain design](soldier-brain.md); a short section below says what it adds. Jimmy then widened it: anything
+> that touched the AI is redone, and the game is built up again from the soldier. The other designs of the rewrite are
+> [Commanders and messages](commanders-and-messages.md), [Vehicles](vehicles.md) and
+> [Logistics and works](logistics-and-works.md).
 
 ## Purpose and status
 
@@ -636,7 +639,9 @@ Answer by commenting on the Claude Doc or in the project chat.
 21. **Throwing grenades back** as a rare reflex? (Default: yes.)
 22. **Hand to hand** within 3 m? (Default: yes.)
 23. **Medics:** two per company, unarmed, no special treatment by enemy fire? (Default: yes.)
-24. **Build the new brain beside the old** with a switch, deleting the old once the new is better? (Default: yes.)
+24. **Where to build:** a fresh project for the rebuild, taking over only what proves useful (maybe the map and
+    ballistics), or inside today's repository after clearing it out? (Default: a fresh project, since most of today's
+    build is likely scrapped. Jimmy: "We are going to build slowly up from the AI.")
 
 Answered: questions 1 to 12 on 2 December 2026, and 14 to 17 on 30 November 2026. Each answer is written into its
 section above, marked with the date and the question number. Question 8 (weighing local strength) was answered "idk"

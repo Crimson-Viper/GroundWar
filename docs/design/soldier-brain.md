@@ -1,9 +1,9 @@
 # Ground War: Soldier Brain Design
 
-> Design for the second soldier brain (12 December 2026). The living copy is the Claude Doc "Ground War: Soldier Brain
-> Design"; if the two differ, the Claude Doc wins and this file should be updated to match. Nothing in it is built yet.
-> The [Core AI Spec](core-ai-spec.md) lists what Jimmy has agreed; this doc is the detailed design for rebuilding the
-> soldier and squad AI from scratch to meet it.
+> Repo copy of the Claude Doc "Ground War: Soldier Brain Design" (https://claude.ai/artifact/RJzL76hTtVrRB4ui78x17c), 12 December 2026. If the two differ, the Claude Doc wins and this
+> file should be updated to match. Nothing in it is built yet. Part of the AI rewrite: see also
+> [soldier brain](soldier-brain.md), [commanders and messages](commanders-and-messages.md), [vehicles](vehicles.md),
+> [logistics and works](logistics-and-works.md) and the [Core AI Spec](core-ai-spec.md).
 
 ## Purpose, rules and status
 
@@ -31,7 +31,9 @@ Everything in this doc is a **Default** unless marked otherwise.
 
 ## Scope: everything the AI touches
 
-Every system in today's simulation, sorted by Jimmy's rule. **Redo** means rewritten from scratch, with no code carried over. **Stays** means kept as it is, because it makes no decisions and holds no beliefs. Where a system is a mix, the split is spelled out.
+Every system in today's simulation, sorted by Jimmy's rule. **Redo** means rewritten from scratch, with no code carried over. **Stays** means kept as it is, because it makes no decisions and holds no beliefs. Where a system is a mix, the split is spelled out. The Stays list is provisional: Jimmy said on 12 December 2026, "We are scrapping the current AI and probably the whole build of the game." If the whole game is rebuilt, the map, path search, ballistics, replays and drawing are kept only if the rebuild chooses to keep them. What does not change either way is the rule: whatever holds a belief or makes a decision is rewritten to these designs.
+
+The rewritten systems are designed in four docs: this one (soldier and squad), [Ground War: Commanders and Messages Design](commanders-and-messages.md), [Ground War: Vehicles Design](vehicles.md) and [Ground War: Logistics and Works Design](logistics-and-works.md). In the table, "Next: commander design" means the commanders and messages doc, "Next: works design" and "Next: logistics design" mean the logistics and works doc.
 
 ### Redone
 
@@ -638,9 +640,9 @@ The realism suite (100 battles a scenario) keeps its current measures and adds t
 
 ## Build order and where it goes in the code
 
-The new brain is written from nothing in its own folder, `sim/GroundWar.Sim/Soldier/`. No code is carried over from today's soldier and squad AI. While it is being built, the old brain keeps running the game so nothing breaks; a rules switch (`"brain": "old"` or `"new"`) picks which one runs a battle, so the two can be compared on the same scenarios. When the new brain beats the old one on the realism suite and the speed budget, it becomes the default and the old code is deleted in one PR.
+**Jimmy (12 December 2026): "We are going to build slowly up from the AI."** The soldier brain is built first, on its own, before anything else exists around it. Then the squad on top of it, then the company, then the battalion, vehicles and logistics, one layer at a time, each layer proven before the next starts. The new brain does not plug into today's game: today's AI is scrapped, and probably most of today's build with it. The file names below are a suggested layout for the new code, not changes to the old.
 
-### What is replaced, file by file
+### Suggested layout, against today's files
 
 | Today | Replaced by |
 | --- | --- |
@@ -653,27 +655,27 @@ The new brain is written from nothing in its own folder, `sim/GroundWar.Sim/Sold
 | (nothing) | `Soldier/Casualties.cs`, `Soldier/Parts/Medic.cs`, `Soldier/Parts/Escort.cs` |
 | `Activity LOD` in `Battle.Activity.cs` | `Soldier/Clocks.cs` |
 
-### How the rest of the rewrite connects
+### Building up from the soldier
 
-- **Everything in "Scope: everything the AI touches" marked Redo** is rewritten, in this order: soldier and squad (this doc), then commanders and messages, then vehicles, then logistics and works. Each gets its own detailed design first.
-- **Until each layer's rewrite lands,** a thin adapter lets the old commanders, tanks and supply drive the new squads (same order kinds in, same report kinds out), so the game stays playable. Each adapter is deleted when the layer above it is rewritten. No old decision code survives the end of the rewrite.
-- **Map, physics, replays and drawing** stay, as listed under Stays. Cover points are rebuilt from the existing map data.
-- **The Godot game** reads each man's activity and thought line for the soldier panel; the panels for squads, companies and battalions are redone with their layers.
+- **Bottom up.** Soldier first, then squad, then company and battalion (see the commanders and messages design), then vehicles, then logistics and works. Each layer gets its own detailed design and is built only when the layer under it works.
+- **A test field, not the game.** While only soldiers and squads exist, they are tried on small test maps with orders written into the scenario by hand ("2nd Squad: take the farm at 00:30"), standing in for the commanders that don't exist yet. Those scripted orders are thrown away when the company layer is built.
+- **No adapters to the old code.** Nothing new talks to today's commanders, tanks or supply.
+- **Whatever the rebuild keeps** of the map, physics, replays and drawing (see the provisional Stays list) is used as it is; whatever it doesn't, is rebuilt simply enough to test the brain on.
 
 ### Build steps, one PR each
 
-Each PR comes with its docs page, tests, a drill scenario and the realism table, old brain against new. Long runs on Jimmy's PC.
+Each step comes with its docs page, tests and a drill on the test field, and is not started until the step before it works. Long runs on Jimmy's PC.
 
-1. **Skeleton.** Clocks, the chooser, activities, each man's memory (seen only), and the parts Follow the plan, Fire, Take cover, Watch. Squads with Approach, Fix, Assault and Defend. A squad of the new brain can fight a squad of the old.
-2. **Morale.** Suppression, danger and tolerance, stress, support and resolve, the Survive and Rally parts.
-3. **Hearing and calling out**, firing at remembered spots, suppressing.
-4. **Surrounded, way back cut and surrender** (hands up only; prisoners stay put).
-5. **The full squad plan.** Flank, Consolidate, Ambush, Counter, Recover, keep-switch-wait, three bounding styles, covering fire on request, the leader falling, habits under Hold, digging.
-6. **Ammunition states** and fetching ammunition.
-7. **Reflexes** and smoke grenades.
+1. **One man.** Clocks, the chooser, activities, cover points, his memory (seen only), and the parts Fire, Take cover and Watch. One man against a target range and a few scripted enemies: he finds cover, fires, remembers, forgets.
+2. **His fear.** Suppression, danger and tolerance, stress, support and resolve, the Survive and Rally parts. A man under an MG goes to ground, crawls, breaks and rallies, for reasons the panel shows.
+3. **Hearing and calling out**, firing at remembered spots. Several men who share what they see by shouting, and can be fooled.
+4. **Reflexes** and smoke grenades.
+5. **Ammunition states** and fetching ammunition.
+6. **The squad.** Squad leader, teams, plan steps, keep-switch-wait, three bounding styles, covering fire on request, the leader falling, ambushes, digging. Squad against squad on the test field, with hand-written orders.
+7. **Surrounded, way back cut and surrender.**
 8. **The wounded, medics and prisoners** (as Jimmy answers the open questions).
-9. **Switches and measuring:** every part switchable, `--parts-off` in the speed report and realism suite.
-10. **Switch over.** New brain becomes the default; the old soldier and squad code is deleted; docs for the old systems are replaced.
+9. **Switches and measuring:** every part switchable, timed in the speed report, and a realism suite with targets set from history.
+10. **Ready for the next layer:** many squads at once within the speed budget. Only then does the company layer start (see the commanders and messages design).
 
 ## Open questions for Jimmy
 
@@ -685,4 +687,4 @@ Answer here in a comment or in the project chat. Until answered, the Default in 
 4. **Throwing grenades back.** Keep it as a rare reflex of a steady man? (Default: yes, 20% within 2 m, 35% for a veteran.)
 5. **Hand to hand.** Should men fight hand to hand within 3 m when a weapon is empty or the enemy is in their trench? (Default: yes.)
 6. **Medics.** Two per company, unarmed, treated like any other man by enemy fire? (Default: yes.)
-7. **Building next to the old brain.** Build the new brain beside the old one with a switch, delete the old code when the new one is better? Or delete the old brain first and build on an empty field? (Default: beside, so the game stays playable and the two can be compared.)
+7. **Where to build.** A fresh project for the rebuild, taking over only what proves useful (maybe the map and ballistics), or start inside today's repository and clear it out? (Default: a fresh project, since most of today's build is likely scrapped.)
