@@ -429,7 +429,7 @@ Jimmy (12 December 2026): "We are going to build slowly up from the AI." This la
 
 ## Open questions for Jimmy
 
-Until answered, the Default in brackets is what the design does.
+All open questions of the rewrite are also gathered in one place: [Open questions for the rewrite](open-questions.md). Until answered, the Default in brackets is what the design does.
 
 1. **Key points.** Should battalion commanders read the places that matter off the map themselves, from the mission, instead of fighting over hand-placed key points? (Default: yes, read them off the map.)
 2. **Order kinds.** Take, Hold, Screen, Pin, Move, Withdraw and Patrol, each with an intent and a limit of loss, instead of today's Attack, Advance, Hold, Suppress, Halt and Fall back? (Default: yes.)

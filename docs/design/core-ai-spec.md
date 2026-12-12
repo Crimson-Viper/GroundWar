@@ -46,7 +46,8 @@
 > [Soldier brain design](soldier-brain.md); a short section below says what it adds. Jimmy then widened it: anything
 > that touched the AI is redone, and the game is built up again from the soldier. The other designs of the rewrite are
 > [Commanders and messages](commanders-and-messages.md), [Vehicles](vehicles.md) and
-> [Logistics and works](logistics-and-works.md).
+> [Logistics and works](logistics-and-works.md). Every open question from them (including 13 and 18 to 24 below) is
+> gathered in [Open questions for the rewrite](open-questions.md).
 
 ## Purpose and status
 

@@ -276,7 +276,7 @@ Built slowly up from the AI (Jimmy, 12 December 2026). Digging comes with the so
 
 ## Open questions for Jimmy
 
-Until answered, the Default in brackets is what the design does.
+All open questions of the rewrite are also gathered in one place: [Open questions for the rewrite](open-questions.md). Until answered, the Default in brackets is what the design does.
 
 1. **Quartermasters.** A company quartermaster sergeant and a battalion quartermaster as new AI thinkers who decide what goes where? (Default: yes.)
 2. **Company supply points** 300 to 800 m behind each company, refilled by truck? (Default: yes.)

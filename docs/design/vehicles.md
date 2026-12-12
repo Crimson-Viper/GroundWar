@@ -316,7 +316,7 @@ Built slowly up from the AI (Jimmy, 12 December 2026). Vehicles come after the s
 
 ## Open questions for Jimmy
 
-Until answered, the Default in brackets is what the design does.
+All open questions of the rewrite are also gathered in one place: [Open questions for the rewrite](open-questions.md). Until answered, the Default in brackets is what the design does.
 
 1. **Hatch open or shut.** Should tank commanders ride with their heads out and button up under fire, trading sight for safety? (Default: yes.)
 2. **Infantry close assault on tanks.** Should steady men be able to place charges or grenade bundles on a tank from its blind side? (Default: yes.)

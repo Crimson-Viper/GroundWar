@@ -679,7 +679,7 @@ Each step comes with its docs page, tests and a drill on the test field, and is 
 
 ## Open questions for Jimmy
 
-Answer here in a comment or in the project chat. Until answered, the Default in brackets is what the design does. In the Core AI Spec these are open questions 18 to 24, in the same order.
+Answer here in a comment or in the project chat. All open questions of the rewrite are also gathered in one place: [Open questions for the rewrite](open-questions.md). Until answered, the Default in brackets is what the design does. In the Core AI Spec these are open questions 18 to 24, in the same order.
 
 1. **Lightly wounded men.** Should a lightly wounded man keep fighting, more frightened and less steady? You agreed on 2 December that any wounded man stops fighting, so this design keeps that. (Default: no, every wound takes him out.)
 2. **Treated men.** After a medic treats a man, can he go back to the fight in the same battle? (Default: no, he goes to the aid post and is out.)

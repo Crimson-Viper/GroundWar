@@ -15,6 +15,7 @@ The design (what the game should become) lives in the design docs. These pages d
 | [Commanders and messages design](design/commanders-and-messages.md) | Rewrite of everything above the squad (12 December 2026, not built yet): commanders as men, orders as intent, reports as belief, runners and radios, fire support, the player's place |
 | [Vehicles design](design/vehicles.md) | Rewrite of tank and truck AI (12 December 2026, not built yet): the crew is the brain, tanks with infantry, fuel and ammo, trucks with drivers |
 | [Logistics and works design](design/logistics-and-works.md) | Rewrite of supply, casualties, cut-off units, digging and field works (12 December 2026, not built yet): quartermasters and carrying parties as men, works that decay |
+| [Open questions for the rewrite](design/open-questions.md) | Every question still waiting on Jimmy from the four rewrite designs, in one list with its Default |
 | [Presentation](design/presentation.md) | Making battles readable without touching the sim: fight tracker, voice calls from soldier state, alerts merged by place, zoom ladder (agreed 2 December 2026) |
 
 ## Systems
