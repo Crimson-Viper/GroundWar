@@ -7,7 +7,7 @@
 
 ## Purpose, requirements and what this replaces
 
-This doc designs, from scratch, everything that keeps a battalion fighting over hours: supply, carrying parties, the casualty chain, units cut off from their side, digging in and field works, and what the player builds. It is the fourth design of the AI rewrite, after the [soldier brain](soldier-brain.md), [commanders and messages](commanders-and-messages.md) and [vehicles](vehicles.md) designs. Nothing here is built yet. It replaces today's depots' decisions, carrying parties, cut-off squads heading home, digging, positions deepening, trenches and wire. No code is carried over.
+**Status (Jimmy, 12 Dec 2026): to be reworked.** "I also think that logistics needs to be reworked, not sure how yet." Treat this design as a first draft until Jimmy settles the direction. This doc designs, from scratch, everything that keeps a battalion fighting over hours: supply, carrying parties, the casualty chain, units cut off from their side, digging in and field works, and what the player builds. It is the fourth design of the AI rewrite, after the [soldier brain](soldier-brain.md), [commanders and messages](commanders-and-messages.md) and [vehicles](vehicles.md) designs. Nothing here is built yet. It replaces today's depots' decisions, carrying parties, cut-off squads heading home, digging, positions deepening, trenches and wire. No code is carried over.
 
 The idea in one line: **logistics is men walking.** Every load, every stretcher, every spade of earth is moved by a man with the soldier brain, on ground that can be fired on. What the player sees in the rear is as alive as the front.
 

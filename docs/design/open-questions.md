@@ -42,6 +42,8 @@ The designs: [Soldier brain](soldier-brain.md), [Commanders and messages](comman
 
 ## Logistics and works
 
+Jimmy (12 Dec 2026): logistics as a whole needs reworking, direction not decided yet. These seven questions may change or be replaced once it is.
+
 21. **Quartermasters.** A company quartermaster sergeant and a battalion quartermaster as new AI thinkers who decide what goes where? (Default: yes.)
 22. **Company supply points** 300 to 800 m behind each company, refilled by truck? (Default: yes.)
 23. **Rations.** Should running out of food and water matter within a battle (after a day)? Battles are usually hours long. (Default: yes, but only felt in long battles.)
