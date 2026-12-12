@@ -42,7 +42,7 @@ The designs: [Soldier brain](soldier-brain.md), [Commanders and messages](comman
 
 ## Logistics and works
 
-Jimmy (12 Dec 2026): logistics as a whole needs reworking, direction not decided yet. These seven questions may change or be replaced once it is.
+Jimmy (12 Dec 2026): logistics as a whole needs reworking. For now supply is kept simple (ammo and fuel refill slowly near the company HQ, nothing carried), and the real design waits until the new squads are seen fighting. These seven questions are parked with it.
 
 21. **Quartermasters.** A company quartermaster sergeant and a battalion quartermaster as new AI thinkers who decide what goes where? (Default: yes.)
 22. **Company supply points** 300 to 800 m behind each company, refilled by truck? (Default: yes.)
