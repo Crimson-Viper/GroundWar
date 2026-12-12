@@ -604,7 +604,9 @@ in the [Presentation](presentation.md) design doc (open question 12, agreed 2 De
 ## The soldier's brain, second pass (December 2026)
 
 **Agreed (12 Dec 2026).** Jimmy: "Time to zoom back in. I want Defilade's AI for our soldier level" and "this is a total
-rewrite of the current AI we have, not a modification." The soldier and squad AI are to be rewritten from scratch. The
+rewrite of the current AI we have, not a modification." The soldier and squad AI are to be rewritten from scratch. Jimmy added: "anything that touched the AI or was touched by the AI needs to be redone" (commanders,
+messages, vehicles, logistics and works too; the map, physics, replays and drawing stay), and "we may need to rethink
+parts of the game with the new system." The
 Agreed rules in this spec are requirements the new brain must meet; today's code is not. The full design, with every
 number and open question, is [Soldier brain design](soldier-brain.md). In short (all **Default** unless marked):
 

@@ -11,13 +11,12 @@ This doc designs a new soldier brain for Ground War from scratch: how one man lo
 
 **Agreed (Jimmy, 12 December 2026):** "Time to zoom back in. I want Defilade's AI for our soldier level." And: "this is a total rewrite of the current AI we have, not a modification." Battalion scaling is paused while the soldier is rebuilt. Jimmy asked for the write-up only, very detailed, before any code.
 
-**What is replaced, and what stays.** The new brain replaces everything at soldier and squad level: the soldier's decision code, his senses and memory, morale, suppression, risk tolerance, cohesion, surrender, the squad leader's tactics and the squad drill. The company and battalion commanders, orders and their delays, the map, weapons, ballistics, supply and vehicles stay. They talk to the new squads through the same kinds of orders (hold, advance, attack, suppress) and get the same kinds of reports back. Tank crews get the same rewrite in a later pass; this doc covers men on foot.
+**What is replaced (Jimmy, 12 December 2026):** "Anything that touched the AI or was touched by the AI needs to be redone." So the rewrite is not only the soldier and squad. Every system that makes a decision, feeds one, or reads one is redone: commanders, tanks and trucks, carrying parties, digging and works, messages and reports, the battle's own score-keeping and the game's panels that show the AI's thinking. What stays is what has no mind of its own: the map, weapons and how bullets and shells fly, the replay machinery, and the drawing. The full list is in "Scope: everything the AI touches" below. This doc designs the soldier and squad in detail; the other rewritten systems get their own detailed designs next, and may change how parts of the game work (Jimmy: "we may need to rethink parts of the game with the new system").
 
 **Why Ground War can do this better than Defilade (Jimmy, 12 December 2026):** in Defilade the player can command soldiers who also run their own AI, and the two pull against each other. In Ground War the player only ever orders commanders. A soldier's brain never shares him with the player, so everything he does comes from him and must look right on its own. There is nothing to hide a weak soldier behind.
 
 ### Rules for this design
 
-- **Ideas only, in our own words and numbers.** Defilade is a reference for ideas. Nothing in this doc or in the code copies its code, formulas, constants, names or data. Every number below is our own starting value, to be tuned with our realism suite.
 - **Jimmy's decisions still hold; the old code does not.** Every Agreed rule in the Core AI Spec (stay alive first, risk tolerance per man, reactions chosen from the situation, surrender, orders as objectives, firing gives you away, and the rest) is a requirement the new brain must meet. Nothing in today's code is a requirement. Where this design would change something Jimmy agreed, it is an open question instead.
 - **Determinism stays.** Same seed and same orders give the same battle. Every new random draw uses the battle's own random stream, in a fixed order; cosmetic effects stay out of it.
 - **Document as we build.** Each build step lands with its `docs/systems` page, tests and before-and-after realism numbers, in the same PR (standing rule).
@@ -29,6 +28,65 @@ This doc designs a new soldier brain for Ground War from scratch: how one man lo
 - **Open question**: listed at the end; not built until Jimmy answers.
 
 Everything in this doc is a **Default** unless marked otherwise.
+
+## Scope: everything the AI touches
+
+Every system in today's simulation, sorted by Jimmy's rule. **Redo** means rewritten from scratch, with no code carried over. **Stays** means kept as it is, because it makes no decisions and holds no beliefs. Where a system is a mix, the split is spelled out.
+
+### Redone
+
+| System | Why it is touched | Designed in |
+| --- | --- | --- |
+| Soldier brain, senses, memory | It is the AI | This doc |
+| Squad leader, tactics, drill, routes, standing orders, ambushes | It is the AI | This doc |
+| Morale, suppression, risk tolerance, cohesion, surrender | It is the AI | This doc |
+| Activity level of detail | Decides how often men think | This doc (Clocks) |
+| Grenades: when to throw | A decision (the blast itself stays) | This doc (parts, reflexes) |
+| Walking a path, keeping spacing | The act step of every man | This doc (Act); path search stays |
+| Tiredness | Feeds his decisions and stress | This doc, folded into Morale and Act |
+| Digging, positions deepening, trenches and wire | Men decide when and where to dig and build | Next: works design |
+| Company commanders: plans, brief-backs, refusals, defence, garrisons, patrols, successors, attachments | They are the AI | Next: commander design |
+| Battalion commanders: key points, strength map, thresholds, reserves, HQ guard, H-hour, support | They are the AI | Next: commander design |
+| The commanders' picture of the enemy, readiness | Feeds commander decisions | Next: commander design |
+| Messages, runners, radio, reports | Runners are men; orders and reports carry what the AI decides and believes | Next: commander design |
+| Mortar, gun and artillery calls | Who asks for fire, on what, and when is a decision (shells in flight stay) | Next: commander design |
+| Tanks: crew brain, nerve, hull-down, fuel and ammo, working with infantry | They are the AI | Next: vehicle design |
+| Trucks | Where to drive, when to turn back | Next: vehicle design |
+| Carrying parties, cut-off squads heading home, depots' decisions | Men walking loads and choosing routes; "line cut" is a belief | Next: logistics design |
+| HQ guard at the rail hub | A decision (the rule that losing the hub ends the battle stays) | Next: commander design |
+| The battlefield grid's control layer | Today it is worked out from where men really are; the AI must only use what its side knows | Next: commander design |
+| Units: soldier, squad, company, battalion data | Shaped around the old brains | Each design defines its own |
+| Rules file sections for all of the above | Tuning for the old brains | Each design |
+| Realism report, timelines, battalion watch, after-action report | They read the AI's state and words | Rewritten alongside each design |
+| Game panels: soldier, squad, company, battalion, plan arrows, comms view | They show the AI's thinking | Rewritten alongside each design |
+| Tests and docs pages for all of the above | They test and describe the old brains | Replaced as each part is rebuilt |
+
+### Stays
+
+| System | Why it stays |
+| --- | --- |
+| Terrain, heights, woods, crops, hedges, buildings, roads, rail hubs as places | The ground has no mind |
+| Path search on the 1 m grid, the map bake, road routes | A tool any brain calls; the brain decides where to go |
+| Sight lines and what blocks them | Physics; who looks, and what he does with it, is redone |
+| The battlefield grid's cover, view and height layers | Facts about the ground (the cover-point graph is rebuilt from them) |
+| Weapons data, firing, bullets, hits, near misses, blasts, shells and smoke in flight | Physics; who fires and at what is redone |
+| Vehicle data (speed, armour, fuel use) and vehicle movement | Physics |
+| Depots and stock as places and numbers | Bookkeeping; who carries what where is redone |
+| Victory rules (the rail hub is the HQ; losing it ends the battle) | Agreed design, not AI |
+| Ticks, random streams, replays, the state fingerprint, the runner, the speed report's timing | The machinery the new AI runs on |
+| Spatial index for finding men near a spot | A tool |
+| Godot drawing of men, tanks, map, effects, sounds, camera | Draws whatever the sim says |
+
+### Parts of the game to rethink
+
+The new brain may change what makes sense above it. These are worth Jimmy's eye before each next design is written:
+
+- **Key points.** Commanders today fight over named places. With men who believe, forget and get fooled, the front can form from what each side knows instead.
+- **What the player orders.** With squads that commit to plans and men who can be fooled, the player's battalion orders may need fewer, broader kinds (take, hold, screen, withdraw) and clearer intent.
+- **Messages.** Runners become real men with this brain: they can be pinned, hit, captured or lost, so an order can fail to arrive for a reason you can watch.
+- **Logistics.** Carrying parties, medics and stretcher-bearers all walk the same ground; supply and casualty care may become one rear-area design.
+- **Tanks.** Crews get the same parts, reflexes and memory, so a tank can be fooled, lose a target or panic like infantry.
+- **Realism targets.** The realism suite's targets were tuned to the old brain; several should be set again from history rather than from what the old code did.
 
 ## One moment in a soldier's head
 
@@ -595,12 +653,12 @@ The new brain is written from nothing in its own folder, `sim/GroundWar.Sim/Sold
 | (nothing) | `Soldier/Casualties.cs`, `Soldier/Parts/Medic.cs`, `Soldier/Parts/Escort.cs` |
 | `Activity LOD` in `Battle.Activity.cs` | `Soldier/Clocks.cs` |
 
-### What stays, and how it connects
+### How the rest of the rewrite connects
 
-- **Company and battalion commanders** keep giving squads the same orders (hold, advance, attack, suppress, with places, rules of engagement, not-before times) and keep reading the same things back: fit men, the squad's state, what it has seen (from the squad leader's memory), and its reports. A thin adapter gives them those, so the commander code does not change.
-- **Map, cover data, weapons, ballistics, supply, carrying parties, trucks, works and digging** stay. Cover points are built from the existing map data.
-- **Tanks** keep their current brain until their own rewrite; the new infantry brain reads tanks for stress, danger and support.
-- **The Godot game** reads each man's activity and thought line for the soldier panel; drawing stays.
+- **Everything in "Scope: everything the AI touches" marked Redo** is rewritten, in this order: soldier and squad (this doc), then commanders and messages, then vehicles, then logistics and works. Each gets its own detailed design first.
+- **Until each layer's rewrite lands,** a thin adapter lets the old commanders, tanks and supply drive the new squads (same order kinds in, same report kinds out), so the game stays playable. Each adapter is deleted when the layer above it is rewritten. No old decision code survives the end of the rewrite.
+- **Map, physics, replays and drawing** stay, as listed under Stays. Cover points are rebuilt from the existing map data.
+- **The Godot game** reads each man's activity and thought line for the soldier panel; the panels for squads, companies and battalions are redone with their layers.
 
 ### Build steps, one PR each
 
