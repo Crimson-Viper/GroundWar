@@ -41,6 +41,14 @@
 > [Presentation](presentation.md) design doc. The weighting of local strength and whether the player sets rules of
 > engagement stay Defaults.
 
+> Updated 12 December 2026: Jimmy asked to zoom back in and rebuild the soldier level from scratch on the ideas in the
+> Defilade reference: "a total rewrite of the current AI we have, not a modification." The detailed design is
+> [Soldier brain design](soldier-brain.md); a short section below says what it adds. Jimmy then widened it: anything
+> that touched the AI is redone, and the game is built up again from the soldier. The other designs of the rewrite are
+> [Commanders and messages](commanders-and-messages.md), [Vehicles](vehicles.md) and
+> [Logistics and works](logistics-and-works.md). Every open question from them (including 13 and 18 to 24 below) is
+> gathered in [Open questions for the rewrite](open-questions.md).
+
 ## Purpose and status
 
 This spec defines the soldier-level brain of Ground War: how one man decides what to do, and how squads of such men
@@ -597,12 +605,44 @@ stay readable, each swap is hidden in a short fade, haze or cloud, and the heigh
 This is drawing only; the simulation never knows where the camera is. How battles are made readable at every rung is
 in the [Presentation](presentation.md) design doc (open question 12, agreed 2 Dec 2026).
 
+## The soldier's brain, second pass (December 2026)
+
+**Agreed (12 Dec 2026).** Jimmy: "Time to zoom back in. I want Defilade's AI for our soldier level" and "this is a total
+rewrite of the current AI we have, not a modification." The soldier and squad AI are to be rewritten from scratch. Jimmy added: "anything that touched the AI or was touched by the AI needs to be redone" (commanders,
+messages, vehicles, logistics and works too; the map, physics, replays and drawing stay), and "we may need to rethink
+parts of the game with the new system." The
+Agreed rules in this spec are requirements the new brain must meet; today's code is not. The full design, with every
+number and open question, is [Soldier brain design](soldier-brain.md). In short (all **Default** unless marked):
+
+- **Look, decide, act** on three clocks, with walls between them; deciding is budgeted, men in contact never wait.
+- **Reflexes before decisions:** grenade, incoming shells, point-blank enemy, a mate down beside him, smoke before a crossing.
+- **A thin brain with parts:** the brain only chooses; each behaviour is a part with its own switch, timed and switchable in the speed report.
+- **Named activities**, including popping up from high cover to fire, and a cover-point graph with claimed points.
+- **Each man's own picture of the enemy**, fading by kind of enemy, shared only by calling out over a short range; men fire at remembered spots and can be fooled.
+- **Morale in two halves:** danger against tolerance (as Agreed) decides pinned; stress against support and resolve drains nerve and breaks men.
+- **Surrounded and way back cut** worked out for each man, as sharp steps towards breaking; surrender only to someone close who sees him.
+- **Five ammunition states** with margins; men fetch rounds from mates, crates and the fallen.
+- **The wounded, medics and prisoners** stay on the field: dragged, treated, carried back, escorted, freed.
+- **A squad plan that sticks:** plan steps per order, keep-switch-wait over three thinks, three bounding styles, covering fire on request.
+
+Open questions 18 to 24 below come from that design.
+
 ## Open questions for Jimmy
 
 Answer by commenting on the Claude Doc or in the project chat.
 
 13. **Rules of engagement.** Should the player be able to set hold fire, return fire only or fire at will on an
     order, or only the AI commanders? (2 Dec 2026: "idk". Until decided, only the AI commanders set them.)
+
+18. **Lightly wounded men** keep fighting? (Default: no, as agreed on 2 Dec; every wound takes him out.)
+19. **Treated men** go back to the fight in the same battle? (Default: no.)
+20. **Prisoners** walked back to the captors' HQ and freed if their side retakes the ground? (Default: yes.)
+21. **Throwing grenades back** as a rare reflex? (Default: yes.)
+22. **Hand to hand** within 3 m? (Default: yes.)
+23. **Medics:** two per company, unarmed, no special treatment by enemy fire? (Default: yes.)
+24. **Where to build:** a fresh project for the rebuild, taking over only what proves useful (maybe the map and
+    ballistics), or inside today's repository after clearing it out? (Default: a fresh project, since most of today's
+    build is likely scrapped. Jimmy: "We are going to build slowly up from the AI.")
 
 Answered: questions 1 to 12 on 2 December 2026, and 14 to 17 on 30 November 2026. Each answer is written into its
 section above, marked with the date and the question number. Question 8 (weighing local strength) was answered "idk"
